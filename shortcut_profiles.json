@@ -1,0 +1,3211 @@
+{
+  "format": "youmi-shortcut-profiles",
+  "version": 1,
+  "about": "常用软件快捷键灯效库。single = 单按键快捷键（默认显示）；combos = 组合键，mods 可写 ctrl / shift / alt，按住所列修饰键时才亮。key 写键名，由程序按当前机型换算灯号。",
+  "base_color": "#0B1420",
+  "modifier_colors": {
+    "ctrl": "#FFB020",
+    "shift": "#FF4FD8",
+    "alt": "#9BFF3D",
+    "ctrl+shift": "#FF7A1A",
+    "ctrl+alt": "#D6FF3D",
+    "shift+alt": "#FF8A5C",
+    "ctrl+shift+alt": "#FFFFFF"
+  },
+  "combo_fallback_color": "#FFFFFF",
+  "groups": [
+    {
+      "id": "play",
+      "name": "播放 / 走带",
+      "color": "#3BE8D8"
+    },
+    {
+      "id": "cut",
+      "name": "裁剪 / 分割",
+      "color": "#FF4938"
+    },
+    {
+      "id": "select",
+      "name": "选择",
+      "color": "#2589FF"
+    },
+    {
+      "id": "mark",
+      "name": "标记 / 出入点",
+      "color": "#F5B951"
+    },
+    {
+      "id": "edit",
+      "name": "编辑 / 删除",
+      "color": "#FF5C8A"
+    },
+    {
+      "id": "snap",
+      "name": "吸附 / 磁吸 / 联动",
+      "color": "#7CFF6B"
+    },
+    {
+      "id": "view",
+      "name": "视图 / 缩放 / 定位",
+      "color": "#8E6CFF"
+    },
+    {
+      "id": "panel",
+      "name": "面板 / 窗口",
+      "color": "#FFA94D"
+    },
+    {
+      "id": "file",
+      "name": "文件 / 导出",
+      "color": "#E6F2FF"
+    },
+    {
+      "id": "tool",
+      "name": "工具",
+      "color": "#3BE8D8"
+    },
+    {
+      "id": "brush",
+      "name": "画笔 / 颜色",
+      "color": "#F5B951"
+    },
+    {
+      "id": "nav",
+      "name": "导航 / 输入",
+      "color": "#2589FF"
+    },
+    {
+      "id": "func",
+      "name": "功能键",
+      "color": "#8E6CFF"
+    },
+    {
+      "id": "lol_move",
+      "name": "移动（WASD）",
+      "color": "#00E676"
+    },
+    {
+      "id": "lol_skill",
+      "name": "技能 / 大招 / 角色任务",
+      "color": "#FF3B30"
+    },
+    {
+      "id": "lol_summoner",
+      "name": "召唤师技能",
+      "color": "#FFD60A"
+    },
+    {
+      "id": "lol_item",
+      "name": "物品栏",
+      "color": "#2979FF"
+    },
+    {
+      "id": "lol_trinket",
+      "name": "饰品",
+      "color": "#00E5FF"
+    },
+    {
+      "id": "lol_attack",
+      "name": "攻击移动 / 停止 / 取消施放",
+      "color": "#FF6D00"
+    },
+    {
+      "id": "lol_system",
+      "name": "回城 / 商店",
+      "color": "#E040FB"
+    },
+    {
+      "id": "lol_camera",
+      "name": "镜头 / 记分板 / 属性",
+      "color": "#B388FF"
+    },
+    {
+      "id": "lol_signal",
+      "name": "信号 / 表情 / 聊天",
+      "color": "#C6FF00"
+    },
+    {
+      "id": "lol_level",
+      "name": "升级技能",
+      "color": "#FFFFFF"
+    },
+    {
+      "id": "lol_quick",
+      "name": "快速施放",
+      "color": "#FF80AB"
+    },
+    {
+      "id": "lol_self",
+      "name": "对自己施放",
+      "color": "#18FFFF"
+    }
+  ],
+  "apps": [
+    {
+      "id": "jianying_fcpx",
+      "name": "剪映专业版",
+      "variant": "Final Cut Pro X 预设（剪映预设列表第一项，本机当前使用）",
+      "order": 1,
+      "source": "本机已安装的剪映专业版 12.0.0.15020 自带快捷键预设文件（%LOCALAPPDATA%\\JianyingPro\\User Data\\Config\\Shortcut\\）；功能名称取自同版本 Resources\\po\\zh-Hans.po 文案「Final Cut Pro X.json」",
+      "note": "剪映专业版内置 Final Cut Pro X 与 Premiere Pro 两套快捷键预设，可在剪映「快捷键」窗口切换。本条对应 Final Cut Pro X 预设。",
+      "single": [
+        {
+          "key": "Space",
+          "label": "播放/暂停",
+          "group": "play"
+        },
+        {
+          "key": "J",
+          "label": "逆向播放/倍速",
+          "group": "play"
+        },
+        {
+          "key": "K",
+          "label": "停止播放",
+          "group": "play"
+        },
+        {
+          "key": "L",
+          "label": "正向播放/倍速",
+          "group": "play"
+        },
+        {
+          "key": "Left",
+          "label": "上一帧",
+          "group": "play"
+        },
+        {
+          "key": "Right",
+          "label": "下一帧",
+          "group": "play"
+        },
+        {
+          "key": "S",
+          "label": "预览轴开关",
+          "group": "play"
+        },
+        {
+          "key": "Q",
+          "label": "向左裁剪",
+          "group": "cut"
+        },
+        {
+          "key": "W",
+          "label": "向右裁剪",
+          "group": "cut"
+        },
+        {
+          "key": "B",
+          "label": "鼠标分割模式",
+          "group": "cut"
+        },
+        {
+          "key": "A",
+          "label": "鼠标选择模式",
+          "group": "select"
+        },
+        {
+          "key": "[",
+          "label": "向左全选",
+          "group": "select"
+        },
+        {
+          "key": "]",
+          "label": "向右全选",
+          "group": "select"
+        },
+        {
+          "key": "I",
+          "label": "入点",
+          "group": "mark",
+          "display": "I（入点）"
+        },
+        {
+          "key": "O",
+          "label": "出点",
+          "group": "mark",
+          "display": "O（出点）"
+        },
+        {
+          "key": "M",
+          "label": "添加标记",
+          "group": "mark"
+        },
+        {
+          "key": "Delete",
+          "label": "删除",
+          "group": "edit"
+        },
+        {
+          "key": "Backspace",
+          "label": "删除",
+          "group": "edit"
+        },
+        {
+          "key": "V",
+          "label": "启用/停用片段",
+          "group": "edit"
+        },
+        {
+          "key": "N",
+          "label": "吸附开关",
+          "group": "snap"
+        },
+        {
+          "key": "P",
+          "label": "主轨磁吸",
+          "group": "snap"
+        },
+        {
+          "key": "`",
+          "label": "联动开关",
+          "group": "snap",
+          "display": "`"
+        },
+        {
+          "key": "Up",
+          "label": "上一分割点",
+          "group": "view"
+        },
+        {
+          "key": "Down",
+          "label": "下一分割点",
+          "group": "view"
+        },
+        {
+          "key": "Home",
+          "label": "定位到首帧",
+          "group": "view"
+        },
+        {
+          "key": "End",
+          "label": "定位到尾帧",
+          "group": "view"
+        },
+        {
+          "key": "=",
+          "label": "时间线放大",
+          "group": "view",
+          "display": "+ / ="
+        },
+        {
+          "key": "-",
+          "label": "时间线缩小",
+          "group": "view"
+        },
+        {
+          "key": "Tab",
+          "label": "切换素材面板",
+          "group": "panel"
+        },
+        {
+          "key": "Enter",
+          "label": "字幕拆分（字幕面板）",
+          "group": "edit"
+        },
+        {
+          "key": "Esc",
+          "label": "关闭对话框",
+          "group": "panel"
+        }
+      ],
+      "combos": [
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "B",
+          "label": "分割",
+          "group": "cut"
+        },
+        {
+          "mods": [
+            "ctrl",
+            "shift"
+          ],
+          "key": "B",
+          "label": "批量分割",
+          "group": "cut"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "Z",
+          "label": "撤销",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "ctrl",
+            "shift"
+          ],
+          "key": "Z",
+          "label": "恢复",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "C",
+          "label": "复制",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "X",
+          "label": "剪切",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "V",
+          "label": "粘贴",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "ctrl",
+            "shift"
+          ],
+          "key": "C",
+          "label": "复制片段属性",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "ctrl",
+            "shift"
+          ],
+          "key": "V",
+          "label": "粘贴片段属性",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "A",
+          "label": "全选",
+          "group": "select"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "G",
+          "label": "创建组合",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "ctrl",
+            "shift"
+          ],
+          "key": "G",
+          "label": "解除组合",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "alt"
+          ],
+          "key": "G",
+          "label": "创建复合片段",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "alt",
+            "shift"
+          ],
+          "key": "G",
+          "label": "解除复合片段",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "R",
+          "label": "常规变速",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "shift"
+          ],
+          "key": "B",
+          "label": "曲线变速",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "ctrl",
+            "shift"
+          ],
+          "key": "S",
+          "label": "分离/还原音频",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "J",
+          "label": "手动踩点",
+          "group": "mark"
+        },
+        {
+          "mods": [
+            "alt"
+          ],
+          "key": "M",
+          "label": "标记换色",
+          "group": "mark"
+        },
+        {
+          "mods": [
+            "shift"
+          ],
+          "key": "M",
+          "label": "下一个标记",
+          "group": "mark"
+        },
+        {
+          "mods": [
+            "alt",
+            "shift"
+          ],
+          "key": "M",
+          "label": "上一个标记",
+          "group": "mark"
+        },
+        {
+          "mods": [
+            "shift"
+          ],
+          "key": "X",
+          "label": "以片段选定区域",
+          "group": "mark"
+        },
+        {
+          "mods": [
+            "alt"
+          ],
+          "key": "X",
+          "label": "取消选定区域",
+          "group": "mark"
+        },
+        {
+          "mods": [
+            "shift"
+          ],
+          "key": "L",
+          "label": "延长片段",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "alt"
+          ],
+          "key": "K",
+          "label": "显示关键帧曲线面板",
+          "group": "panel"
+        },
+        {
+          "mods": [
+            "shift",
+            "alt"
+          ],
+          "key": "K",
+          "label": "添加基础关键帧",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "shift"
+          ],
+          "key": "Left",
+          "label": "时间线向后大幅移动",
+          "group": "play"
+        },
+        {
+          "mods": [
+            "shift"
+          ],
+          "key": "Right",
+          "label": "时间线向前大幅移动",
+          "group": "play"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "Right",
+          "label": "裁掉间隙",
+          "group": "cut"
+        },
+        {
+          "mods": [
+            "shift"
+          ],
+          "key": "Z",
+          "label": "全局预览缩放",
+          "group": "view"
+        },
+        {
+          "mods": [
+            "alt",
+            "shift"
+          ],
+          "key": "Z",
+          "label": "播放器适配窗口",
+          "group": "view"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "=",
+          "label": "时间线放大",
+          "group": "view",
+          "display": "Ctrl + + / ="
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "-",
+          "label": "时间线缩小",
+          "group": "view"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "E",
+          "label": "导出",
+          "group": "file"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "I",
+          "label": "导入媒体",
+          "group": "file"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "N",
+          "label": "新建草稿",
+          "group": "file"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "F",
+          "label": "全屏",
+          "group": "view"
+        },
+        {
+          "mods": [
+            "ctrl",
+            "shift"
+          ],
+          "key": "F",
+          "label": "全屏/退出全屏",
+          "group": "view"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "Enter",
+          "label": "字幕折行（字幕面板）",
+          "group": "edit"
+        }
+      ]
+    },
+    {
+      "id": "jianying_pr",
+      "name": "剪映专业版 · Premiere Pro 预设",
+      "variant": "Premiere Pro 预设（在剪映「快捷键」窗口里切换到 Premiere Pro 时使用）",
+      "order": 2,
+      "source": "本机已安装的剪映专业版 12.0.0.15020 自带快捷键预设文件（%LOCALAPPDATA%\\JianyingPro\\User Data\\Config\\Shortcut\\）；功能名称取自同版本 Resources\\po\\zh-Hans.po 文案「Premiere Pro.json」（与「Custom1/2/3.json」内容相同）",
+      "note": "只有在剪映里把快捷键预设切到 Premiere Pro 或自定义时才对应这一套。",
+      "single": [
+        {
+          "key": "Space",
+          "label": "播放/暂停",
+          "group": "play"
+        },
+        {
+          "key": "J",
+          "label": "逆向播放/倍速",
+          "group": "play"
+        },
+        {
+          "key": "K",
+          "label": "停止播放",
+          "group": "play"
+        },
+        {
+          "key": "L",
+          "label": "正向播放/倍速",
+          "group": "play"
+        },
+        {
+          "key": "Left",
+          "label": "上一帧",
+          "group": "play"
+        },
+        {
+          "key": "Right",
+          "label": "下一帧",
+          "group": "play"
+        },
+        {
+          "key": "Q",
+          "label": "向左裁剪",
+          "group": "cut"
+        },
+        {
+          "key": "W",
+          "label": "向右裁剪",
+          "group": "cut"
+        },
+        {
+          "key": "C",
+          "label": "鼠标分割模式",
+          "group": "cut"
+        },
+        {
+          "key": "V",
+          "label": "鼠标选择模式",
+          "group": "select"
+        },
+        {
+          "key": "A",
+          "label": "向右全选",
+          "group": "select"
+        },
+        {
+          "key": "I",
+          "label": "入点",
+          "group": "mark"
+        },
+        {
+          "key": "O",
+          "label": "出点",
+          "group": "mark"
+        },
+        {
+          "key": "M",
+          "label": "添加标记",
+          "group": "mark"
+        },
+        {
+          "key": "Delete",
+          "label": "删除",
+          "group": "edit"
+        },
+        {
+          "key": "Backspace",
+          "label": "删除",
+          "group": "edit"
+        },
+        {
+          "key": "S",
+          "label": "吸附开关",
+          "group": "snap"
+        },
+        {
+          "key": "Up",
+          "label": "上一分割点",
+          "group": "view"
+        },
+        {
+          "key": "Down",
+          "label": "下一分割点",
+          "group": "view"
+        },
+        {
+          "key": "Home",
+          "label": "定位到首帧",
+          "group": "view"
+        },
+        {
+          "key": "End",
+          "label": "定位到尾帧",
+          "group": "view"
+        },
+        {
+          "key": "=",
+          "label": "时间线放大",
+          "group": "view",
+          "display": "+ / ="
+        },
+        {
+          "key": "-",
+          "label": "时间线缩小",
+          "group": "view"
+        },
+        {
+          "key": "`",
+          "label": "全屏/退出全屏",
+          "group": "view",
+          "display": "`"
+        },
+        {
+          "key": "Tab",
+          "label": "切换素材面板",
+          "group": "panel"
+        },
+        {
+          "key": "Enter",
+          "label": "字幕拆分（字幕面板）",
+          "group": "edit"
+        },
+        {
+          "key": "Esc",
+          "label": "关闭对话框",
+          "group": "panel"
+        }
+      ],
+      "combos": [
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "K",
+          "label": "分割",
+          "group": "cut"
+        },
+        {
+          "mods": [
+            "ctrl",
+            "shift"
+          ],
+          "key": "K",
+          "label": "批量分割",
+          "group": "cut"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "Z",
+          "label": "撤销",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "ctrl",
+            "shift"
+          ],
+          "key": "Z",
+          "label": "恢复",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "C",
+          "label": "复制",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "X",
+          "label": "剪切",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "V",
+          "label": "粘贴",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "ctrl",
+            "alt"
+          ],
+          "key": "C",
+          "label": "复制片段属性",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "ctrl",
+            "alt"
+          ],
+          "key": "V",
+          "label": "粘贴片段属性",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "A",
+          "label": "全选",
+          "group": "select"
+        },
+        {
+          "mods": [
+            "shift"
+          ],
+          "key": "A",
+          "label": "向左全选",
+          "group": "select"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "G",
+          "label": "创建组合",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "ctrl",
+            "shift"
+          ],
+          "key": "G",
+          "label": "解除组合",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "alt"
+          ],
+          "key": "G",
+          "label": "创建复合片段",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "alt",
+            "shift"
+          ],
+          "key": "G",
+          "label": "解除复合片段",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "R",
+          "label": "常规变速",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "shift"
+          ],
+          "key": "B",
+          "label": "曲线变速",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "shift"
+          ],
+          "key": "E",
+          "label": "启用/停用片段",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "alt",
+            "shift"
+          ],
+          "key": "L",
+          "label": "分离/还原音频",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "L",
+          "label": "联动开关",
+          "group": "snap"
+        },
+        {
+          "mods": [
+            "shift"
+          ],
+          "key": "P",
+          "label": "预览轴开关",
+          "group": "play"
+        },
+        {
+          "mods": [
+            "shift"
+          ],
+          "key": "Backspace",
+          "label": "主轨磁吸",
+          "group": "snap"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "J",
+          "label": "手动踩点",
+          "group": "mark"
+        },
+        {
+          "mods": [
+            "alt"
+          ],
+          "key": "M",
+          "label": "标记换色",
+          "group": "mark"
+        },
+        {
+          "mods": [
+            "shift"
+          ],
+          "key": "M",
+          "label": "下一个标记",
+          "group": "mark"
+        },
+        {
+          "mods": [
+            "alt",
+            "shift"
+          ],
+          "key": "M",
+          "label": "上一个标记",
+          "group": "mark"
+        },
+        {
+          "mods": [
+            "shift"
+          ],
+          "key": "X",
+          "label": "以片段选定区域",
+          "group": "mark"
+        },
+        {
+          "mods": [
+            "alt"
+          ],
+          "key": "X",
+          "label": "取消选定区域",
+          "group": "mark"
+        },
+        {
+          "mods": [
+            "shift"
+          ],
+          "key": "L",
+          "label": "延长片段",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "alt"
+          ],
+          "key": "K",
+          "label": "显示关键帧曲线面板",
+          "group": "panel"
+        },
+        {
+          "mods": [
+            "shift",
+            "alt"
+          ],
+          "key": "K",
+          "label": "添加基础关键帧",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "shift"
+          ],
+          "key": "Left",
+          "label": "时间线向后大幅移动",
+          "group": "play"
+        },
+        {
+          "mods": [
+            "shift"
+          ],
+          "key": "Right",
+          "label": "时间线向前大幅移动",
+          "group": "play"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "Right",
+          "label": "裁掉间隙",
+          "group": "cut"
+        },
+        {
+          "mods": [
+            "shift"
+          ],
+          "key": "Z",
+          "label": "全局预览缩放",
+          "group": "view"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "M",
+          "label": "导出",
+          "group": "file"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "I",
+          "label": "导入媒体",
+          "group": "file"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "N",
+          "label": "新建草稿",
+          "group": "file"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "F",
+          "label": "全屏",
+          "group": "view"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "Enter",
+          "label": "字幕折行（字幕面板）",
+          "group": "edit"
+        }
+      ]
+    },
+    {
+      "id": "premiere",
+      "name": "Premiere",
+      "variant": "Windows 默认快捷键",
+      "order": 3,
+      "source": "Adobe 官方帮助「Premiere keyboard shortcuts / Default keyboard shortcuts」（Last updated Jan 7, 2026）https://helpx.adobe.com/premiere/desktop/get-started/keyboard-shortcuts/default-keyboard-shortcuts.html ；工具键、J/K/L 与逐帧键取自按 Adobe 帮助中心整理的快捷键表 https://www.shephe.com/tools/premiere-shortcuts/",
+      "single": [
+        {
+          "key": "Space",
+          "label": "播放/停止",
+          "group": "play"
+        },
+        {
+          "key": "J",
+          "label": "倒放",
+          "group": "play"
+        },
+        {
+          "key": "K",
+          "label": "停止",
+          "group": "play"
+        },
+        {
+          "key": "L",
+          "label": "正放",
+          "group": "play"
+        },
+        {
+          "key": "Left",
+          "label": "后退一帧",
+          "group": "play"
+        },
+        {
+          "key": "Right",
+          "label": "前进一帧",
+          "group": "play"
+        },
+        {
+          "key": "V",
+          "label": "选择工具",
+          "group": "tool"
+        },
+        {
+          "key": "A",
+          "label": "向前选择工具",
+          "group": "tool"
+        },
+        {
+          "key": "B",
+          "label": "波纹编辑工具",
+          "group": "tool"
+        },
+        {
+          "key": "N",
+          "label": "滚动编辑工具",
+          "group": "tool"
+        },
+        {
+          "key": "R",
+          "label": "比率拉伸工具",
+          "group": "tool"
+        },
+        {
+          "key": "C",
+          "label": "剃刀工具",
+          "group": "tool"
+        },
+        {
+          "key": "Y",
+          "label": "外滑工具",
+          "group": "tool"
+        },
+        {
+          "key": "U",
+          "label": "内滑工具",
+          "group": "tool"
+        },
+        {
+          "key": "P",
+          "label": "钢笔工具",
+          "group": "tool"
+        },
+        {
+          "key": "H",
+          "label": "手形工具",
+          "group": "tool"
+        },
+        {
+          "key": "Z",
+          "label": "缩放工具",
+          "group": "tool"
+        },
+        {
+          "key": "I",
+          "label": "标记入点",
+          "group": "mark"
+        },
+        {
+          "key": "O",
+          "label": "标记出点",
+          "group": "mark"
+        },
+        {
+          "key": "X",
+          "label": "标记剪辑",
+          "group": "mark"
+        },
+        {
+          "key": "/",
+          "label": "标记选择",
+          "group": "mark"
+        },
+        {
+          "key": "M",
+          "label": "添加标记",
+          "group": "mark"
+        },
+        {
+          "key": ",",
+          "label": "插入",
+          "group": "edit"
+        },
+        {
+          "key": ".",
+          "label": "覆盖",
+          "group": "edit"
+        },
+        {
+          "key": ";",
+          "label": "提升",
+          "group": "edit"
+        },
+        {
+          "key": "'",
+          "label": "提取",
+          "group": "edit"
+        },
+        {
+          "key": "E",
+          "label": "延伸所选编辑到播放头",
+          "group": "edit"
+        },
+        {
+          "key": "F",
+          "label": "匹配帧",
+          "group": "edit"
+        },
+        {
+          "key": "G",
+          "label": "音频增益",
+          "group": "edit"
+        },
+        {
+          "key": "S",
+          "label": "时间线吸附",
+          "group": "snap"
+        },
+        {
+          "key": "Delete",
+          "label": "清除",
+          "group": "edit"
+        },
+        {
+          "key": "Backspace",
+          "label": "清除所选（时间轴）",
+          "group": "edit"
+        },
+        {
+          "key": "=",
+          "label": "放大时间线",
+          "group": "view"
+        },
+        {
+          "key": "-",
+          "label": "缩小时间线",
+          "group": "view"
+        },
+        {
+          "key": "Enter",
+          "label": "渲染入点到出点的效果",
+          "group": "file"
+        }
+      ],
+      "combos": [
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "K",
+          "label": "添加编辑（分割）",
+          "group": "cut"
+        },
+        {
+          "mods": [
+            "ctrl",
+            "shift"
+          ],
+          "key": "K",
+          "label": "给所有轨道添加编辑",
+          "group": "cut"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "Z",
+          "label": "撤销",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "ctrl",
+            "shift"
+          ],
+          "key": "Z",
+          "label": "重做",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "C",
+          "label": "复制",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "X",
+          "label": "剪切",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "V",
+          "label": "粘贴",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "ctrl",
+            "alt"
+          ],
+          "key": "V",
+          "label": "粘贴属性",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "A",
+          "label": "全选",
+          "group": "select"
+        },
+        {
+          "mods": [
+            "ctrl",
+            "shift"
+          ],
+          "key": "A",
+          "label": "取消全选",
+          "group": "select"
+        },
+        {
+          "mods": [
+            "shift"
+          ],
+          "key": "Delete",
+          "label": "波纹删除",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "D",
+          "label": "应用视频过渡",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "ctrl",
+            "shift"
+          ],
+          "key": "D",
+          "label": "应用音频过渡",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "shift"
+          ],
+          "key": "D",
+          "label": "应用默认过渡到所选",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "G",
+          "label": "编组",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "ctrl",
+            "shift"
+          ],
+          "key": "G",
+          "label": "取消编组",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "L",
+          "label": "链接",
+          "group": "snap"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "R",
+          "label": "速度/持续时间",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "shift"
+          ],
+          "key": "R",
+          "label": "反向匹配帧",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "shift"
+          ],
+          "key": "G",
+          "label": "音频声道",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "shift"
+          ],
+          "key": "M",
+          "label": "转到下一个标记",
+          "group": "mark"
+        },
+        {
+          "mods": [
+            "ctrl",
+            "shift"
+          ],
+          "key": "M",
+          "label": "转到上一个标记",
+          "group": "mark"
+        },
+        {
+          "mods": [
+            "shift"
+          ],
+          "key": "I",
+          "label": "转到入点",
+          "group": "mark"
+        },
+        {
+          "mods": [
+            "shift"
+          ],
+          "key": "O",
+          "label": "转到出点",
+          "group": "mark"
+        },
+        {
+          "mods": [
+            "alt"
+          ],
+          "key": "Left",
+          "label": "所选剪辑左移一帧",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "alt"
+          ],
+          "key": "Right",
+          "label": "所选剪辑右移一帧",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "S",
+          "label": "保存",
+          "group": "file"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "M",
+          "label": "导出媒体",
+          "group": "file"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "I",
+          "label": "导入",
+          "group": "file"
+        }
+      ]
+    },
+    {
+      "id": "photoshop",
+      "name": "Photoshop",
+      "variant": "Windows 默认快捷键",
+      "order": 4,
+      "source": "Adobe 官方帮助「在 Photoshop 中查看键盘快捷键」https://helpx.adobe.com/photoshop/using/default-keyboard-shortcuts.html （现版页面改为引导在软件内查看）；具体键位取自按 Adobe 帮助中心中文版整理的快捷键表 https://www.shephe.com/tools/photoshop-shortcuts/",
+      "single": [
+        {
+          "key": "V",
+          "label": "移动工具 / 画板工具",
+          "group": "tool"
+        },
+        {
+          "key": "M",
+          "label": "矩形 / 椭圆选框工具",
+          "group": "select"
+        },
+        {
+          "key": "L",
+          "label": "套索工具",
+          "group": "select"
+        },
+        {
+          "key": "W",
+          "label": "魔棒 / 快速选择 / 对象选择工具",
+          "group": "select"
+        },
+        {
+          "key": "C",
+          "label": "裁剪工具",
+          "group": "tool"
+        },
+        {
+          "key": "I",
+          "label": "吸管工具",
+          "group": "tool"
+        },
+        {
+          "key": "J",
+          "label": "污点修复画笔工具",
+          "group": "tool"
+        },
+        {
+          "key": "B",
+          "label": "画笔工具",
+          "group": "brush"
+        },
+        {
+          "key": "S",
+          "label": "仿制图章工具",
+          "group": "brush"
+        },
+        {
+          "key": "E",
+          "label": "橡皮擦工具",
+          "group": "brush"
+        },
+        {
+          "key": "G",
+          "label": "渐变 / 油漆桶工具",
+          "group": "brush"
+        },
+        {
+          "key": "O",
+          "label": "减淡 / 加深 / 海绵工具",
+          "group": "brush"
+        },
+        {
+          "key": "P",
+          "label": "钢笔工具",
+          "group": "tool"
+        },
+        {
+          "key": "T",
+          "label": "文字工具",
+          "group": "tool"
+        },
+        {
+          "key": "A",
+          "label": "路径选择工具",
+          "group": "tool"
+        },
+        {
+          "key": "U",
+          "label": "形状工具",
+          "group": "tool"
+        },
+        {
+          "key": "H",
+          "label": "抓手工具",
+          "group": "view"
+        },
+        {
+          "key": "R",
+          "label": "旋转视图工具",
+          "group": "view"
+        },
+        {
+          "key": "Z",
+          "label": "缩放工具",
+          "group": "view"
+        },
+        {
+          "key": "Q",
+          "label": "标准 / 快速蒙版模式切换",
+          "group": "select"
+        },
+        {
+          "key": "D",
+          "label": "默认前景色/背景色",
+          "group": "brush"
+        },
+        {
+          "key": "X",
+          "label": "切换前景色/背景色",
+          "group": "brush"
+        },
+        {
+          "key": "[",
+          "label": "减小画笔大小",
+          "group": "brush"
+        },
+        {
+          "key": "]",
+          "label": "增加画笔大小",
+          "group": "brush"
+        },
+        {
+          "key": "F",
+          "label": "切换屏幕模式",
+          "group": "view"
+        },
+        {
+          "key": "Tab",
+          "label": "显示/隐藏面板",
+          "group": "panel"
+        }
+      ],
+      "combos": [
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "T",
+          "label": "自由变换",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "D",
+          "label": "取消选择选区",
+          "group": "select"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "J",
+          "label": "通过拷贝新建图层",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "ctrl",
+            "shift"
+          ],
+          "key": "J",
+          "label": "通过剪切新建图层",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "ctrl",
+            "shift"
+          ],
+          "key": "N",
+          "label": "新建图层",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "G",
+          "label": "图层编组",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "ctrl",
+            "shift"
+          ],
+          "key": "G",
+          "label": "取消图层编组",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "ctrl",
+            "shift"
+          ],
+          "key": "E",
+          "label": "合并可视图层",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "ctrl",
+            "shift",
+            "alt"
+          ],
+          "key": "E",
+          "label": "盖印可视图层到新图层",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "L",
+          "label": "色阶",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "U",
+          "label": "色相/饱和度",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "B",
+          "label": "色彩平衡",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "M",
+          "label": "曲线",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "shift"
+          ],
+          "key": "F5",
+          "label": "填充",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "shift"
+          ],
+          "key": "F6",
+          "label": "羽化选区",
+          "group": "select"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "Space",
+          "label": "临时切换到放大工具",
+          "group": "view"
+        },
+        {
+          "mods": [
+            "alt"
+          ],
+          "key": "Space",
+          "label": "临时切换到缩小工具",
+          "group": "view"
+        }
+      ]
+    },
+    {
+      "id": "excel",
+      "name": "Excel",
+      "variant": "Windows 版",
+      "order": 5,
+      "source": "Microsoft 官方支持「Keyboard shortcuts in Excel」https://support.microsoft.com/en-us/office/keyboard-shortcuts-in-excel-1798d9d5-842a-42b8-9c99-9b7213f0040f",
+      "single": [
+        {
+          "key": "F2",
+          "label": "编辑活动单元格",
+          "group": "edit"
+        },
+        {
+          "key": "F4",
+          "label": "重复上一步操作",
+          "group": "edit"
+        },
+        {
+          "key": "F5",
+          "label": "定位",
+          "group": "nav"
+        },
+        {
+          "key": "F7",
+          "label": "拼写检查",
+          "group": "edit"
+        },
+        {
+          "key": "F8",
+          "label": "扩展选定模式开关",
+          "group": "select"
+        },
+        {
+          "key": "F9",
+          "label": "重新计算",
+          "group": "func"
+        },
+        {
+          "key": "F11",
+          "label": "用当前区域创建图表（新图表工作表）",
+          "group": "func"
+        },
+        {
+          "key": "F12",
+          "label": "另存为",
+          "group": "file"
+        },
+        {
+          "key": "Delete",
+          "label": "清除单元格内容",
+          "group": "edit"
+        },
+        {
+          "key": "Backspace",
+          "label": "清除单元格内容",
+          "group": "edit"
+        },
+        {
+          "key": "Enter",
+          "label": "完成输入并下移一格",
+          "group": "nav"
+        },
+        {
+          "key": "Tab",
+          "label": "右移一格",
+          "group": "nav"
+        },
+        {
+          "key": "Esc",
+          "label": "取消输入",
+          "group": "edit"
+        },
+        {
+          "key": "Home",
+          "label": "移到行首",
+          "group": "nav"
+        },
+        {
+          "key": "End",
+          "label": "End 模式开关",
+          "group": "nav"
+        },
+        {
+          "key": "PageUp",
+          "label": "向上翻一屏",
+          "group": "nav"
+        },
+        {
+          "key": "PageDown",
+          "label": "向下翻一屏",
+          "group": "nav"
+        },
+        {
+          "key": "Up",
+          "label": "上移一格",
+          "group": "nav"
+        },
+        {
+          "key": "Down",
+          "label": "下移一格",
+          "group": "nav"
+        },
+        {
+          "key": "Left",
+          "label": "左移一格",
+          "group": "nav"
+        },
+        {
+          "key": "Right",
+          "label": "右移一格",
+          "group": "nav"
+        }
+      ],
+      "combos": [
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "C",
+          "label": "复制",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "X",
+          "label": "剪切",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "V",
+          "label": "粘贴",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "Z",
+          "label": "撤销",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "Y",
+          "label": "重复 / 恢复",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "S",
+          "label": "保存",
+          "group": "file"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "B",
+          "label": "加粗",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "F",
+          "label": "查找",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "A",
+          "label": "全选",
+          "group": "select"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "1",
+          "label": "设置单元格格式",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "Home",
+          "label": "移到工作表开头",
+          "group": "nav"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "End",
+          "label": "移到最后一个单元格",
+          "group": "nav"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "Space",
+          "label": "选定整列",
+          "group": "select"
+        },
+        {
+          "mods": [
+            "shift"
+          ],
+          "key": "Space",
+          "label": "选定整行",
+          "group": "select"
+        },
+        {
+          "mods": [
+            "alt"
+          ],
+          "key": "Enter",
+          "label": "单元格内换行",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "Enter",
+          "label": "用当前输入填充选定区域",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "shift"
+          ],
+          "key": "F11",
+          "label": "插入新工作表",
+          "group": "edit"
+        },
+        {
+          "mods": [
+            "shift"
+          ],
+          "key": "F3",
+          "label": "插入函数",
+          "group": "edit"
+        }
+      ]
+    },
+    {
+      "id": "browser",
+      "name": "浏览器（Chrome / Edge）",
+      "variant": "Windows 版",
+      "order": 6,
+      "source": "Google 官方帮助「Chrome keyboard shortcuts」Windows & Linux 部分 https://support.google.com/chrome/answer/157179?hl=en",
+      "single": [
+        {
+          "key": "F5",
+          "label": "重新加载当前页",
+          "group": "nav"
+        },
+        {
+          "key": "F11",
+          "label": "全屏开关",
+          "group": "view"
+        },
+        {
+          "key": "F12",
+          "label": "开发者工具",
+          "group": "panel"
+        },
+        {
+          "key": "F3",
+          "label": "打开查找栏",
+          "group": "nav"
+        },
+        {
+          "key": "F6",
+          "label": "跳到地址栏 / 切换焦点",
+          "group": "nav"
+        },
+        {
+          "key": "F1",
+          "label": "帮助中心",
+          "group": "panel"
+        },
+        {
+          "key": "F7",
+          "label": "光标浏览开关",
+          "group": "nav"
+        },
+        {
+          "key": "Esc",
+          "label": "停止加载",
+          "group": "nav"
+        },
+        {
+          "key": "Space",
+          "label": "向下滚动一屏",
+          "group": "nav"
+        },
+        {
+          "key": "Home",
+          "label": "到页面顶部",
+          "group": "nav"
+        },
+        {
+          "key": "End",
+          "label": "到页面底部",
+          "group": "nav"
+        },
+        {
+          "key": "PageDown",
+          "label": "向下滚动一屏",
+          "group": "nav"
+        },
+        {
+          "key": "PageUp",
+          "label": "向上滚动一屏",
+          "group": "nav"
+        },
+        {
+          "key": "Tab",
+          "label": "在可点击项之间向前移动",
+          "group": "nav"
+        }
+      ],
+      "combos": [
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "T",
+          "label": "新建标签页",
+          "group": "panel"
+        },
+        {
+          "mods": [
+            "ctrl",
+            "shift"
+          ],
+          "key": "T",
+          "label": "重新打开关闭的标签页",
+          "group": "panel"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "W",
+          "label": "关闭当前标签页",
+          "group": "panel"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "Tab",
+          "label": "下一个标签页",
+          "group": "panel"
+        },
+        {
+          "mods": [
+            "ctrl",
+            "shift"
+          ],
+          "key": "Tab",
+          "label": "上一个标签页",
+          "group": "panel"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "N",
+          "label": "新建窗口",
+          "group": "panel"
+        },
+        {
+          "mods": [
+            "ctrl",
+            "shift"
+          ],
+          "key": "N",
+          "label": "新建隐身窗口",
+          "group": "panel"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "R",
+          "label": "重新加载",
+          "group": "nav"
+        },
+        {
+          "mods": [
+            "ctrl",
+            "shift"
+          ],
+          "key": "R",
+          "label": "强制刷新（忽略缓存）",
+          "group": "nav"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "F",
+          "label": "查找",
+          "group": "nav"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "G",
+          "label": "查找下一个",
+          "group": "nav"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "L",
+          "label": "跳到地址栏",
+          "group": "nav"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "D",
+          "label": "保存书签",
+          "group": "file"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "H",
+          "label": "历史记录",
+          "group": "panel"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "J",
+          "label": "下载内容",
+          "group": "panel"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "S",
+          "label": "保存页面",
+          "group": "file"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "P",
+          "label": "打印",
+          "group": "file"
+        },
+        {
+          "mods": [
+            "ctrl",
+            "shift"
+          ],
+          "key": "B",
+          "label": "显示/隐藏书签栏",
+          "group": "view"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "=",
+          "label": "放大",
+          "group": "view",
+          "display": "Ctrl + +"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "-",
+          "label": "缩小",
+          "group": "view"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "0",
+          "label": "恢复默认大小",
+          "group": "view"
+        },
+        {
+          "mods": [
+            "shift"
+          ],
+          "key": "Space",
+          "label": "向上滚动一屏",
+          "group": "nav"
+        },
+        {
+          "mods": [
+            "shift"
+          ],
+          "key": "Esc",
+          "label": "任务管理器",
+          "group": "panel"
+        },
+        {
+          "mods": [
+            "alt"
+          ],
+          "key": "Left",
+          "label": "后退",
+          "group": "nav"
+        },
+        {
+          "mods": [
+            "alt"
+          ],
+          "key": "Right",
+          "label": "前进",
+          "group": "nav"
+        },
+        {
+          "mods": [
+            "alt"
+          ],
+          "key": "Home",
+          "label": "打开主页",
+          "group": "nav"
+        }
+      ]
+    },
+    {
+      "id": "lol_classic",
+      "name": "英雄联盟 · 经典 QWER",
+      "variant": "鼠标点击移动模式（默认输入方式）",
+      "order": 7,
+      "source": "英雄联盟 Wiki《Controls and Hotkeys / Click to Move》默认键位表（QWERTY，2026-12 查阅）；召唤师技能 D/F、Ctrl 升级、Alt 自我施放与 keymap.io 英雄联盟默认键位表一致",
+      "note": "经典鼠标点击移动模式的默认键位。移动和普攻用鼠标，所以键盘上没有移动键。镜头方向键未列入。",
+      "single": [
+        {
+          "key": "Q",
+          "label": "技能 1",
+          "group": "lol_skill"
+        },
+        {
+          "key": "W",
+          "label": "技能 2",
+          "group": "lol_skill"
+        },
+        {
+          "key": "E",
+          "label": "技能 3",
+          "group": "lol_skill"
+        },
+        {
+          "key": "R",
+          "label": "大招",
+          "group": "lol_skill"
+        },
+        {
+          "key": "D",
+          "label": "召唤师技能 1",
+          "group": "lol_summoner"
+        },
+        {
+          "key": "F",
+          "label": "召唤师技能 2",
+          "group": "lol_summoner"
+        },
+        {
+          "key": "1",
+          "label": "物品栏 1",
+          "group": "lol_item"
+        },
+        {
+          "key": "2",
+          "label": "物品栏 2",
+          "group": "lol_item"
+        },
+        {
+          "key": "3",
+          "label": "物品栏 3",
+          "group": "lol_item"
+        },
+        {
+          "key": "5",
+          "label": "物品栏 4",
+          "group": "lol_item"
+        },
+        {
+          "key": "6",
+          "label": "物品栏 5",
+          "group": "lol_item"
+        },
+        {
+          "key": "7",
+          "label": "物品栏 6",
+          "group": "lol_item"
+        },
+        {
+          "key": "A",
+          "label": "攻击移动",
+          "group": "lol_attack"
+        },
+        {
+          "key": "X",
+          "label": "攻击移动（备选键）",
+          "group": "lol_attack"
+        },
+        {
+          "key": "S",
+          "label": "停止",
+          "group": "lol_attack"
+        },
+        {
+          "key": "J",
+          "label": "原地待命（按住）",
+          "group": "lol_attack"
+        },
+        {
+          "key": "V",
+          "label": "角色任务主动技能",
+          "group": "lol_skill"
+        },
+        {
+          "key": "4",
+          "label": "饰品（守卫）",
+          "group": "lol_trinket"
+        },
+        {
+          "key": "B",
+          "label": "回城",
+          "group": "lol_system"
+        },
+        {
+          "key": "P",
+          "label": "商店",
+          "group": "lol_system"
+        },
+        {
+          "key": "Y",
+          "label": "锁定 / 解锁镜头",
+          "group": "lol_camera"
+        },
+        {
+          "key": "Space",
+          "label": "镜头回到英雄",
+          "group": "lol_camera"
+        },
+        {
+          "key": "Tab",
+          "label": "按住显示记分板",
+          "group": "lol_camera"
+        },
+        {
+          "key": "O",
+          "label": "切换记分板显示",
+          "group": "lol_camera"
+        },
+        {
+          "key": "G",
+          "label": "信号（按住拖动打开信号轮盘）",
+          "group": "lol_signal"
+        },
+        {
+          "key": "H",
+          "label": "敌方视野信号",
+          "group": "lol_signal"
+        },
+        {
+          "key": "T",
+          "label": "表情轮盘（按住拖动）",
+          "group": "lol_signal"
+        },
+        {
+          "key": "U",
+          "label": "碰拳互动表情",
+          "group": "lol_signal"
+        },
+        {
+          "key": "I",
+          "label": "“我的锅”互动表情",
+          "group": "lol_signal"
+        },
+        {
+          "key": "Z",
+          "label": "聊天记录",
+          "group": "lol_signal"
+        },
+        {
+          "key": "C",
+          "label": "显示详细属性面板",
+          "group": "lol_camera"
+        }
+      ],
+      "combos": [
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "Q",
+          "label": "升级技能 1",
+          "group": "lol_level"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "W",
+          "label": "升级技能 2",
+          "group": "lol_level"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "E",
+          "label": "升级技能 3",
+          "group": "lol_level"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "R",
+          "label": "升级大招",
+          "group": "lol_level"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "1",
+          "label": "搞笑表情",
+          "group": "lol_signal"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "2",
+          "label": "嘲讽表情",
+          "group": "lol_signal"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "3",
+          "label": "跳舞",
+          "group": "lol_signal"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "4",
+          "label": "大笑",
+          "group": "lol_signal"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "5",
+          "label": "切换表情",
+          "group": "lol_signal"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "6",
+          "label": "英雄成就表情",
+          "group": "lol_signal"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "C",
+          "label": "切换属性面板显示",
+          "group": "lol_camera"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "F",
+          "label": "显示 / 隐藏帧数与延迟",
+          "group": "lol_camera"
+        },
+        {
+          "mods": [
+            "shift"
+          ],
+          "key": "Q",
+          "label": "快速施放技能 1",
+          "group": "lol_quick"
+        },
+        {
+          "mods": [
+            "shift"
+          ],
+          "key": "W",
+          "label": "快速施放技能 2",
+          "group": "lol_quick"
+        },
+        {
+          "mods": [
+            "shift"
+          ],
+          "key": "E",
+          "label": "快速施放技能 3",
+          "group": "lol_quick"
+        },
+        {
+          "mods": [
+            "shift"
+          ],
+          "key": "R",
+          "label": "快速施放大招",
+          "group": "lol_quick"
+        },
+        {
+          "mods": [
+            "shift"
+          ],
+          "key": "D",
+          "label": "快速施放召唤师技能 1",
+          "group": "lol_summoner"
+        },
+        {
+          "mods": [
+            "shift"
+          ],
+          "key": "F",
+          "label": "快速施放召唤师技能 2",
+          "group": "lol_summoner"
+        },
+        {
+          "mods": [
+            "shift"
+          ],
+          "key": "V",
+          "label": "快速施放角色任务技能",
+          "group": "lol_quick"
+        },
+        {
+          "mods": [
+            "shift"
+          ],
+          "key": "1",
+          "label": "快速施放物品栏 1",
+          "group": "lol_item"
+        },
+        {
+          "mods": [
+            "shift"
+          ],
+          "key": "2",
+          "label": "快速施放物品栏 2",
+          "group": "lol_item"
+        },
+        {
+          "mods": [
+            "shift"
+          ],
+          "key": "3",
+          "label": "快速施放物品栏 3",
+          "group": "lol_item"
+        },
+        {
+          "mods": [
+            "shift"
+          ],
+          "key": "5",
+          "label": "快速施放物品栏 4",
+          "group": "lol_item"
+        },
+        {
+          "mods": [
+            "shift"
+          ],
+          "key": "6",
+          "label": "快速施放物品栏 5",
+          "group": "lol_item"
+        },
+        {
+          "mods": [
+            "shift"
+          ],
+          "key": "7",
+          "label": "快速施放物品栏 6",
+          "group": "lol_item"
+        },
+        {
+          "mods": [
+            "shift"
+          ],
+          "key": "4",
+          "label": "快速施放饰品",
+          "group": "lol_trinket"
+        },
+        {
+          "mods": [
+            "alt"
+          ],
+          "key": "Q",
+          "label": "对自己施放技能 1",
+          "group": "lol_self"
+        },
+        {
+          "mods": [
+            "alt"
+          ],
+          "key": "W",
+          "label": "对自己施放技能 2",
+          "group": "lol_self"
+        },
+        {
+          "mods": [
+            "alt"
+          ],
+          "key": "E",
+          "label": "对自己施放技能 3",
+          "group": "lol_self"
+        },
+        {
+          "mods": [
+            "alt"
+          ],
+          "key": "R",
+          "label": "对自己施放大招",
+          "group": "lol_self"
+        },
+        {
+          "mods": [
+            "alt"
+          ],
+          "key": "D",
+          "label": "对自己施放召唤师技能 1",
+          "group": "lol_summoner"
+        },
+        {
+          "mods": [
+            "alt"
+          ],
+          "key": "F",
+          "label": "对自己施放召唤师技能 2",
+          "group": "lol_summoner"
+        },
+        {
+          "mods": [
+            "alt"
+          ],
+          "key": "V",
+          "label": "对自己施放角色任务技能",
+          "group": "lol_self"
+        },
+        {
+          "mods": [
+            "alt"
+          ],
+          "key": "1",
+          "label": "对自己使用物品栏 1",
+          "group": "lol_item"
+        },
+        {
+          "mods": [
+            "alt"
+          ],
+          "key": "2",
+          "label": "对自己使用物品栏 2",
+          "group": "lol_item"
+        },
+        {
+          "mods": [
+            "alt"
+          ],
+          "key": "3",
+          "label": "对自己使用物品栏 3",
+          "group": "lol_item"
+        },
+        {
+          "mods": [
+            "alt"
+          ],
+          "key": "5",
+          "label": "对自己使用物品栏 4",
+          "group": "lol_item"
+        },
+        {
+          "mods": [
+            "alt"
+          ],
+          "key": "6",
+          "label": "对自己使用物品栏 5",
+          "group": "lol_item"
+        },
+        {
+          "mods": [
+            "alt"
+          ],
+          "key": "7",
+          "label": "对自己使用物品栏 6",
+          "group": "lol_item"
+        }
+      ]
+    },
+    {
+      "id": "lol_wasd",
+      "name": "英雄联盟 · 2026 WASD",
+      "variant": "键盘 WASD 移动模式（2026 新版）",
+      "order": 8,
+      "source": "Riot 官方支持《英雄联盟 键盘(WASD)操作常见问答》：技能 1=鼠标右键、技能 2=Shift、技能 3=E、大招=R、召唤师技能 1=Q、召唤师技能 2=F、取消施放=C；其余默认键位取自英雄联盟 Wiki《Controls and Hotkeys / Directional Movement》默认键位表",
+      "note": "WASD 移动模式的默认键位。技能 1 默认在鼠标右键，升级技能 1 是 Ctrl+鼠标右键，对自己施放技能 1 是 Alt+鼠标右键，键盘上没有对应按键。Shift 在这个模式里是技能 2；按住 Shift 时键盘会切到 Shift 组合层，这个模式没有默认的 Shift 组合键。",
+      "single": [
+        {
+          "key": "W",
+          "label": "向上移动",
+          "group": "lol_move"
+        },
+        {
+          "key": "A",
+          "label": "向左移动",
+          "group": "lol_move"
+        },
+        {
+          "key": "S",
+          "label": "向下移动",
+          "group": "lol_move"
+        },
+        {
+          "key": "D",
+          "label": "向右移动",
+          "group": "lol_move"
+        },
+        {
+          "key": "Shift",
+          "label": "技能 2（鼠标右键为技能 1）",
+          "group": "lol_skill"
+        },
+        {
+          "key": "E",
+          "label": "技能 3",
+          "group": "lol_skill"
+        },
+        {
+          "key": "R",
+          "label": "大招",
+          "group": "lol_skill"
+        },
+        {
+          "key": "Q",
+          "label": "召唤师技能 1",
+          "group": "lol_summoner"
+        },
+        {
+          "key": "F",
+          "label": "召唤师技能 2",
+          "group": "lol_summoner"
+        },
+        {
+          "key": "1",
+          "label": "物品栏 1",
+          "group": "lol_item"
+        },
+        {
+          "key": "2",
+          "label": "物品栏 2",
+          "group": "lol_item"
+        },
+        {
+          "key": "3",
+          "label": "物品栏 3",
+          "group": "lol_item"
+        },
+        {
+          "key": "5",
+          "label": "物品栏 4",
+          "group": "lol_item"
+        },
+        {
+          "key": "6",
+          "label": "物品栏 5",
+          "group": "lol_item"
+        },
+        {
+          "key": "7",
+          "label": "物品栏 6",
+          "group": "lol_item"
+        },
+        {
+          "key": "C",
+          "label": "取消施放",
+          "group": "lol_attack"
+        },
+        {
+          "key": "V",
+          "label": "角色任务主动技能",
+          "group": "lol_skill"
+        },
+        {
+          "key": "4",
+          "label": "饰品（守卫）",
+          "group": "lol_trinket"
+        },
+        {
+          "key": "B",
+          "label": "回城",
+          "group": "lol_system"
+        },
+        {
+          "key": "P",
+          "label": "商店",
+          "group": "lol_system"
+        },
+        {
+          "key": "Y",
+          "label": "锁定 / 解锁镜头",
+          "group": "lol_camera"
+        },
+        {
+          "key": "Space",
+          "label": "镜头回到英雄",
+          "group": "lol_camera"
+        },
+        {
+          "key": "Tab",
+          "label": "按住显示记分板",
+          "group": "lol_camera"
+        },
+        {
+          "key": "O",
+          "label": "切换记分板显示",
+          "group": "lol_camera"
+        },
+        {
+          "key": "G",
+          "label": "信号（按住拖动打开信号轮盘）",
+          "group": "lol_signal"
+        },
+        {
+          "key": "H",
+          "label": "敌方视野信号",
+          "group": "lol_signal"
+        },
+        {
+          "key": "T",
+          "label": "表情轮盘（按住拖动）",
+          "group": "lol_signal"
+        },
+        {
+          "key": "U",
+          "label": "碰拳互动表情",
+          "group": "lol_signal"
+        },
+        {
+          "key": "I",
+          "label": "“我的锅”互动表情",
+          "group": "lol_signal"
+        },
+        {
+          "key": "Z",
+          "label": "聊天记录",
+          "group": "lol_signal"
+        },
+        {
+          "key": "X",
+          "label": "显示详细属性面板",
+          "group": "lol_camera"
+        }
+      ],
+      "combos": [
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "Shift",
+          "label": "升级技能 2",
+          "group": "lol_level"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "E",
+          "label": "升级技能 3",
+          "group": "lol_level"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "R",
+          "label": "升级大招",
+          "group": "lol_level"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "1",
+          "label": "搞笑表情",
+          "group": "lol_signal"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "2",
+          "label": "嘲讽表情",
+          "group": "lol_signal"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "3",
+          "label": "跳舞",
+          "group": "lol_signal"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "4",
+          "label": "大笑",
+          "group": "lol_signal"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "5",
+          "label": "切换表情",
+          "group": "lol_signal"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "6",
+          "label": "英雄成就表情",
+          "group": "lol_signal"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "X",
+          "label": "切换属性面板显示",
+          "group": "lol_camera"
+        },
+        {
+          "mods": [
+            "ctrl"
+          ],
+          "key": "F",
+          "label": "显示 / 隐藏帧数与延迟",
+          "group": "lol_camera"
+        },
+        {
+          "mods": [
+            "alt"
+          ],
+          "key": "Shift",
+          "label": "对自己施放技能 2",
+          "group": "lol_self"
+        },
+        {
+          "mods": [
+            "alt"
+          ],
+          "key": "E",
+          "label": "对自己施放技能 3",
+          "group": "lol_self"
+        },
+        {
+          "mods": [
+            "alt"
+          ],
+          "key": "R",
+          "label": "对自己施放大招",
+          "group": "lol_self"
+        },
+        {
+          "mods": [
+            "alt"
+          ],
+          "key": "Q",
+          "label": "对自己施放召唤师技能 1",
+          "group": "lol_summoner"
+        },
+        {
+          "mods": [
+            "alt"
+          ],
+          "key": "F",
+          "label": "对自己施放召唤师技能 2",
+          "group": "lol_summoner"
+        },
+        {
+          "mods": [
+            "alt"
+          ],
+          "key": "V",
+          "label": "对自己施放角色任务技能",
+          "group": "lol_self"
+        },
+        {
+          "mods": [
+            "alt"
+          ],
+          "key": "1",
+          "label": "对自己使用物品栏 1",
+          "group": "lol_item"
+        },
+        {
+          "mods": [
+            "alt"
+          ],
+          "key": "2",
+          "label": "对自己使用物品栏 2",
+          "group": "lol_item"
+        },
+        {
+          "mods": [
+            "alt"
+          ],
+          "key": "3",
+          "label": "对自己使用物品栏 3",
+          "group": "lol_item"
+        },
+        {
+          "mods": [
+            "alt"
+          ],
+          "key": "5",
+          "label": "对自己使用物品栏 4",
+          "group": "lol_item"
+        },
+        {
+          "mods": [
+            "alt"
+          ],
+          "key": "6",
+          "label": "对自己使用物品栏 5",
+          "group": "lol_item"
+        },
+        {
+          "mods": [
+            "alt"
+          ],
+          "key": "7",
+          "label": "对自己使用物品栏 6",
+          "group": "lol_item"
+        }
+      ]
+    }
+  ]
+}

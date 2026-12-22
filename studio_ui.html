@@ -1,0 +1,3898 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Youmi FX · 有米灯效工坊 · 有米电子</title>
+<style>
+:root{
+  --bg:#06080d;
+  --bg-elev:#0c1018;
+  --surface:rgba(15,20,30,.72);
+  --surface-hi:rgba(22,29,43,.84);
+  --hairline:rgba(255,255,255,.065);
+  --hairline-hi:rgba(255,255,255,.14);
+  --ink:#f1f5fb;
+  --ink-2:#95a3b8;
+  --ink-3:#5c687c;
+  --acc:#4be4d6;
+  --acc-rgb:75,228,214;
+  --ok:#36d399;
+  --warn:#f5b951;
+  --err:#f25f5c;
+  --r-xl:22px;
+  --r-lg:16px;
+  --r-md:12px;
+  --r-sm:8px;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  --mono:"SF Mono","Cascadia Code","JetBrains Mono",Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font:13px/1.5 var(--font);
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  background-image:
+    radial-gradient(ellipse 64% 48% at 32% 42%, rgba(28,88,148,.13), transparent 72%),
+    radial-gradient(ellipse 46% 38% at 72% 18%, rgba(88,52,148,.08), transparent 70%),
+    radial-gradient(ellipse 52% 40% at 50% 96%, rgba(30,130,126,.07), transparent 68%);
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:1.5px solid rgba(var(--acc-rgb),.55);
+  outline-offset:2px;
+}
+
+/* ============ Top Navigation Bar ============ */
+.topbar{
+  height:56px;
+  flex-shrink:0;
+  padding:0 28px;
+  display:grid;
+  grid-template-columns:1fr auto 1fr;
+  align-items:center;
+  background:rgba(8,11,18,.74);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--hairline);
+  position:sticky;
+  top:0;
+  z-index:40;
+}
+.brand{
+  display:flex;
+  align-items:center;
+  gap:11px;
+  min-width:0;
+}
+.brand-mark{
+  width:24px;
+  height:24px;
+  display:grid;
+  place-items:center;
+  flex-shrink:0;
+}
+.brand-title{
+  font-size:13px;
+  font-weight:600;
+  letter-spacing:.22em;
+  color:var(--ink);
+  white-space:nowrap;
+}
+.brand-sep{
+  width:1px;
+  height:13px;
+  background:rgba(255,255,255,.12);
+}
+.brand-sub{
+  font-size:11.5px;
+  color:var(--ink-3);
+  letter-spacing:.04em;
+  white-space:nowrap;
+}
+
+.nav-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  padding:4px;
+  border-radius:999px;
+  background:rgba(255,255,255,.035);
+  border:1px solid var(--hairline);
+}
+.nav-pill button{
+  padding:6px 18px;
+  border-radius:999px;
+  font-size:12.5px;
+  font-weight:500;
+  color:var(--ink-2);
+  letter-spacing:.04em;
+  transition:color .2s,background .2s,box-shadow .2s;
+}
+.nav-pill button:hover{color:var(--ink)}
+.nav-pill button.on{
+  color:var(--ink);
+  background:rgba(255,255,255,.10);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 2px 10px rgba(0,0,0,.28);
+}
+
+.top-right{
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:12px;
+}
+.tele-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:9px;
+  padding:6px 13px;
+  border-radius:999px;
+  background:rgba(255,255,255,.03);
+  border:1px solid var(--hairline);
+  font-size:11.5px;
+  color:var(--ink-2);
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+.conn-dot{
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:var(--ok);
+  box-shadow:0 0 8px rgba(54,211,153,.7);
+  flex-shrink:0;
+}
+.tele-pill.offline .conn-dot{
+  background:var(--warn);
+  box-shadow:0 0 8px rgba(245,185,81,.65);
+}
+.tele-pill strong{
+  color:var(--ink);
+  font-weight:500;
+}
+.tele-sep{opacity:.28}
+.btn-off{
+  padding:6px 15px;
+  border-radius:999px;
+  background:rgba(255,255,255,.045);
+  border:1px solid var(--hairline);
+  color:var(--ink-2);
+  font-size:12px;
+  font-weight:500;
+  transition:all .2s;
+  white-space:nowrap;
+}
+.btn-off:hover{
+  color:var(--ink);
+  background:rgba(255,255,255,.09);
+  border-color:var(--hairline-hi);
+}
+
+/* ============ Main Workspace ============ */
+.workspace{
+  flex:1;
+  width:100%;
+  max-width:1440px;
+  margin:0 auto;
+  padding:18px 28px 12px;
+  display:flex;
+  flex-direction:column;
+}
+.tab-view{display:none;flex:1}
+.tab-view.on{display:flex;flex-direction:column}
+
+/* ============ Tab 1: Lighting Studio ============ */
+.studio-grid{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 392px;
+  gap:20px;
+  align-items:stretch;
+  flex:1;
+}
+.stage-col{
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  min-width:0;
+}
+.stage-card{
+  position:relative;
+  flex:1;
+  min-height:540px;
+  border-radius:var(--r-xl);
+  background:
+    radial-gradient(ellipse 75% 65% at 50% 48%, rgba(26,42,68,.38), rgba(9,12,19,.92) 72%),
+    linear-gradient(180deg, rgba(18,24,36,.85), rgba(9,12,18,.96));
+  border:1px solid var(--hairline);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.06),
+    0 24px 60px rgba(0,0,0,.52);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px 26px 18px;
+  overflow:hidden;
+}
+.stage-card::before{
+  content:"";
+  position:absolute;
+  inset:-1px;
+  border-radius:inherit;
+  pointer-events:none;
+  background:radial-gradient(ellipse 58% 36% at 50% 0%, rgba(var(--acc-rgb),.075), transparent 72%);
+}
+.stage-hint{
+  position:absolute;
+  top:16px;
+  right:20px;
+  padding:4px 11px;
+  border-radius:999px;
+  background:rgba(8,11,17,.65);
+  border:1px solid rgba(255,255,255,.07);
+  font-size:11px;
+  color:var(--ink-2);
+  letter-spacing:.03em;
+  pointer-events:none;
+  opacity:.85;
+  transition:opacity .2s,color .2s;
+  backdrop-filter:blur(8px);
+}
+.stage-hint.active{color:var(--ink);opacity:1;border-color:rgba(255,255,255,.15)}
+
+#rigWrap{
+  width:100%;
+  max-width:920px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+#rigSvg{
+  width:100%;
+  height:auto;
+  display:block;
+  user-select:none;
+  overflow:visible;
+}
+.zone-hit{cursor:pointer;transition:filter .18s}
+.zone-hit:hover{filter:brightness(1.12)}
+.keycap{cursor:pointer}
+.keycap .k-body{transition:fill .16s,stroke .16s}
+.keycap:hover .k-body{stroke:rgba(255,255,255,.22)}
+
+/* Preset Strip */
+.preset-strip{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:12px;
+}
+.preset-card{
+  position:relative;
+  border-radius:var(--r-lg);
+  padding:14px 16px 13px;
+  background:var(--surface);
+  border:1px solid var(--hairline);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.045);
+  text-align:left;
+  transition:transform .2s,background .2s,border-color .2s,box-shadow .2s;
+  overflow:hidden;
+}
+.preset-card:hover{
+  transform:translateY(-1px);
+  background:var(--surface-hi);
+  border-color:var(--hairline-hi);
+}
+.preset-card.on{
+  background:rgba(23,31,46,.92);
+  border-color:rgba(255,255,255,.18);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 10px 26px rgba(0,0,0,.35);
+}
+.preset-bar{
+  height:3px;
+  border-radius:999px;
+  margin-bottom:11px;
+  position:relative;
+}
+.preset-bar::after{
+  content:"";
+  position:absolute;
+  inset:-4px -2px;
+  border-radius:999px;
+  background:inherit;
+  filter:blur(8px);
+  opacity:.55;
+  pointer-events:none;
+}
+.preset-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+}
+.preset-name{
+  font-size:13px;
+  font-weight:500;
+  color:var(--ink);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.preset-sub{
+  font-size:11px;
+  color:var(--ink-3);
+  margin-top:2px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.preset-del{
+  width:18px;
+  height:18px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  color:var(--ink-3);
+  font-size:13px;
+  opacity:0;
+  transition:opacity .15s,background .15s,color .15s;
+}
+.preset-card:hover .preset-del{opacity:1}
+.preset-del:hover{background:rgba(242,95,92,.18);color:var(--err)}
+
+/* ============ Right Studio Inspector ============ */
+.inspector{
+  border-radius:var(--r-xl);
+  padding:24px;
+  background:var(--surface);
+  backdrop-filter:blur(22px);
+  -webkit-backdrop-filter:blur(22px);
+  border:1px solid var(--hairline);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 24px 60px rgba(0,0,0,.44);
+  display:flex;
+  flex-direction:column;
+  gap:18px;
+}
+.insp-head{
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:10px;
+}
+.insp-kicker{
+  font-size:10px;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  color:var(--ink-3);
+  margin-bottom:4px;
+}
+.insp-title{
+  font-size:20px;
+  font-weight:600;
+  letter-spacing:.01em;
+  color:var(--ink);
+  line-height:1.15;
+}
+.insp-meta{
+  font-size:11.5px;
+  color:var(--ink-3);
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+
+/* Continuous Hue / Aurora Bar */
+.color-controls{
+  display:flex;
+  flex-direction:column;
+  gap:13px;
+}
+.hue-wrap{
+  position:relative;
+  height:14px;
+  border-radius:999px;
+  background:linear-gradient(90deg,
+    #ff3b5c 0%, #ff8a3d 14%, #ffd15c 26%, #3be898 42%,
+    #2be6e0 54%, #2589ff 68%, #7b5cff 82%, #e056fd 92%, #ff3b5c 100%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 4px 14px rgba(0,0,0,.35);
+  cursor:pointer;
+}
+.hue-thumb{
+  position:absolute;
+  top:50%;
+  width:18px;
+  height:18px;
+  border-radius:50%;
+  transform:translate(-50%,-50%);
+  background:#fff;
+  border:2px solid #090c12;
+  box-shadow:0 2px 8px rgba(0,0,0,.65);
+  pointer-events:none;
+  transition:left .08s linear;
+}
+.hex-row{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.color-orb{
+  position:relative;
+  width:34px;
+  height:34px;
+  border-radius:50%;
+  border:1.5px solid rgba(255,255,255,.18);
+  flex-shrink:0;
+  overflow:hidden;
+  cursor:pointer;
+  box-shadow:0 0 16px rgba(0,0,0,.45);
+}
+.color-orb input[type=color]{
+  position:absolute;
+  inset:-8px;
+  width:52px;
+  height:52px;
+  opacity:0;
+  cursor:pointer;
+}
+.hex-input{
+  flex:1;
+  height:34px;
+  padding:0 12px;
+  border-radius:var(--r-md);
+  background:rgba(255,255,255,.04);
+  border:1px solid var(--hairline);
+  font-family:var(--mono);
+  font-size:12.5px;
+  letter-spacing:.06em;
+  color:var(--ink);
+  text-transform:uppercase;
+}
+.hex-input:focus{border-color:rgba(255,255,255,.22);background:rgba(255,255,255,.06)}
+.btn-pill{
+  height:34px;
+  padding:0 16px;
+  border-radius:999px;
+  font-size:12px;
+  font-weight:500;
+  background:rgba(255,255,255,.09);
+  border:1px solid rgba(255,255,255,.12);
+  color:var(--ink);
+  transition:all .18s;
+  white-space:nowrap;
+}
+.btn-pill:hover{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.22)}
+.btn-pill.primary{
+  background:rgba(var(--acc-rgb),.16);
+  border-color:rgba(var(--acc-rgb),.34);
+  color:#e8fffe;
+}
+.btn-pill.primary:hover{
+  background:rgba(var(--acc-rgb),.24);
+  border-color:rgba(var(--acc-rgb),.5);
+}
+
+/* 8 Subtle Circular Swatches */
+.swatches{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding:2px 2px 0;
+}
+.sw-dot{
+  width:22px;
+  height:22px;
+  border-radius:50%;
+  border:1px solid rgba(255,255,255,.18);
+  transition:transform .18s,box-shadow .18s,border-color .18s;
+  position:relative;
+}
+.sw-dot:hover{transform:scale(1.14);border-color:rgba(255,255,255,.55)}
+.sw-dot.off-dot{
+  background:linear-gradient(135deg,#181d28 46%,#f25f5c 48%,#f25f5c 52%,#181d28 54%) !important;
+}
+
+.divider{
+  height:1px;
+  background:var(--hairline);
+}
+
+/* Compact Zone List */
+.zone-sec-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  font-size:11px;
+  color:var(--ink-3);
+  letter-spacing:.06em;
+}
+.zone-list{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:7px 8px;
+  overflow-y:auto;
+  padding-right:2px;
+}
+.zone-item{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  padding:9px 11px;
+  border-radius:10px;
+  background:transparent;
+  border:1px solid transparent;
+  transition:background .16s,border-color .16s;
+  cursor:pointer;
+  min-width:0;
+}
+.zone-item:hover{background:rgba(255,255,255,.04)}
+.zone-item.sel{
+  background:rgba(255,255,255,.075);
+  border-color:rgba(255,255,255,.12);
+}
+.z-dot{
+  width:9px;
+  height:9px;
+  border-radius:50%;
+  flex-shrink:0;
+  border:1px solid rgba(255,255,255,.22);
+}
+.z-name{
+  font-size:12px;
+  color:var(--ink-2);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  flex:1;
+}
+.zone-item.sel .z-name{color:var(--ink);font-weight:500}
+.z-cnt{
+  font-size:10.5px;
+  color:var(--ink-3);
+  font-variant-numeric:tabular-nums;
+}
+.z-hidden-picker{display:none}
+
+.insp-actions{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin-top:auto;
+}
+.save-row{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding-top:12px;
+  border-top:1px solid var(--hairline);
+}
+.save-row input{
+  flex:1;
+  height:32px;
+  padding:0 11px;
+  border-radius:10px;
+  background:rgba(255,255,255,.035);
+  border:1px solid var(--hairline);
+  font-size:12px;
+  color:var(--ink);
+  min-width:0;
+}
+.save-row input::placeholder{color:var(--ink-3)}
+.save-row button{height:32px;padding:0 14px;font-size:11.5px}
+
+/* ============ Shared Panel Styles for Tabs 2 / 3 / 4 ============ */
+.page-stack{
+  display:flex;
+  flex-direction:column;
+  gap:18px;
+  padding-bottom:14px;
+}
+.panel{
+  border-radius:var(--r-xl);
+  padding:22px 24px;
+  background:var(--surface);
+  backdrop-filter:blur(18px);
+  border:1px solid var(--hairline);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 18px 44px rgba(0,0,0,.34);
+}
+.panel-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  margin-bottom:16px;
+}
+.panel-title{font-size:15px;font-weight:600;color:var(--ink)}
+.panel-sub{font-size:12px;color:var(--ink-3);margin-top:2px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.mode-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.mode-card{
+  border-radius:var(--r-lg);
+  padding:16px 18px;
+  background:rgba(255,255,255,.028);
+  border:1px solid var(--hairline);
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  transition:all .18s;
+}
+.mode-card:hover{background:rgba(255,255,255,.05);border-color:var(--hairline-hi)}
+.mode-card.on{
+  background:rgba(var(--acc-rgb),.09);
+  border-color:rgba(var(--acc-rgb),.36);
+}
+.mode-top{display:flex;align-items:center;gap:10px}
+.mode-ico{
+  width:32px;
+  height:32px;
+  border-radius:10px;
+  background:rgba(255,255,255,.05);
+  display:grid;
+  place-items:center;
+  color:var(--ink-2);
+  flex-shrink:0;
+}
+.mode-card.on .mode-ico{background:rgba(var(--acc-rgb),.18);color:var(--acc)}
+.mode-ico svg{width:17px;height:17px}
+.mode-name{font-size:13.5px;font-weight:600;color:var(--ink)}
+.mode-desc{font-size:12px;color:var(--ink-2);line-height:1.5;flex:1}
+.mode-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:4px}
+.timer-inp{
+  width:64px;
+  height:30px;
+  padding:0 8px;
+  border-radius:8px;
+  background:rgba(255,255,255,.05);
+  border:1px solid var(--hairline);
+  text-align:center;
+  font-variant-numeric:tabular-nums;
+}
+
+/* Tables & Forms */
+.row-item{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:10px 12px;
+  border-radius:var(--r-md);
+  background:rgba(255,255,255,.025);
+  border:1px solid var(--hairline);
+  margin-bottom:8px;
+  flex-wrap:wrap;
+}
+.row-item input[type=text],.row-item input[type=number],.row-item select{
+  height:30px;
+  padding:0 10px;
+  border-radius:8px;
+  background:rgba(255,255,255,.045);
+  border:1px solid var(--hairline);
+  color:var(--ink);
+  font-size:12px;
+}
+.row-item select option{background:#0e131d;color:var(--ink)}
+.row-item input[type=color]{
+  width:28px;
+  height:28px;
+  border-radius:8px;
+  border:1px solid var(--hairline);
+  background:transparent;
+  cursor:pointer;
+}
+.z-checks{display:flex;flex-wrap:wrap;gap:6px;width:100%;padding-top:4px}
+.z-checks label{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  padding:3px 9px;
+  border-radius:999px;
+  background:rgba(255,255,255,.035);
+  border:1px solid var(--hairline);
+  font-size:11px;
+  color:var(--ink-2);
+  cursor:pointer;
+}
+.z-checks input{accent-color:var(--acc)}
+.seg-mini{
+  display:inline-flex;
+  gap:4px;
+  padding:3px;
+  border-radius:999px;
+  background:rgba(255,255,255,.035);
+  border:1px solid var(--hairline);
+}
+.seg-mini button{
+  padding:5px 14px;
+  border-radius:999px;
+  font-size:12px;
+  color:var(--ink-2);
+}
+.seg-mini button.on{background:rgba(255,255,255,.11);color:var(--ink);font-weight:500}
+
+.cfg-area{
+  width:100%;
+  min-height:150px;
+  padding:12px 14px;
+  border-radius:var(--r-md);
+  background:rgba(5,7,12,.72);
+  border:1px solid var(--hairline);
+  font-family:var(--mono);
+  font-size:11.5px;
+  color:var(--ink-2);
+  resize:vertical;
+}
+.log-list{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  max-height:180px;
+  overflow-y:auto;
+}
+.log-row{
+  display:flex;
+  gap:10px;
+  font-size:11.5px;
+  color:var(--ink-2);
+  padding:6px 10px;
+  border-radius:8px;
+  background:rgba(255,255,255,.02);
+}
+.log-row span:first-child{color:var(--ink-3);font-family:var(--mono)}
+
+/* ============ Footer ============ */
+.footer{
+  padding:10px 28px 14px;
+  text-align:center;
+  font-size:11px;
+  color:var(--ink-3);
+  letter-spacing:.05em;
+  flex-shrink:0;
+}
+
+/* ============ Toast ============ */
+.toast{
+  position:fixed;
+  left:50%;
+  bottom:24px;
+  transform:translate(-50%,16px);
+  padding:9px 18px;
+  border-radius:999px;
+  background:rgba(16,22,34,.94);
+  border:1px solid rgba(255,255,255,.14);
+  color:var(--ink);
+  font-size:12.5px;
+  box-shadow:0 12px 32px rgba(0,0,0,.55);
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .22s,transform .22s;
+  z-index:90;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.bad{border-color:rgba(242,95,92,.45);color:#ffd6d5}
+
+@media (max-width:1180px){
+  .studio-grid{grid-template-columns:1fr}
+  .mode-grid,.grid-2{grid-template-columns:1fr}
+  .preset-strip{grid-template-columns:repeat(2,1fr)}
+}
+
+/* ============ 单键自定义 / 技能冷却联动 ============ */
+.hw-badge{
+  display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;
+  border:1px solid var(--hairline);background:rgba(255,255,255,.035);
+  font-size:11.5px;color:var(--ink-2);white-space:nowrap;letter-spacing:.01em;
+}
+.hw-badge .hw-dot{width:6px;height:6px;border-radius:50%;background:var(--ink-3)}
+.hw-badge.ok .hw-dot{background:var(--ok);box-shadow:0 0 6px rgba(54,211,153,.7)}
+.keybar{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  padding:9px 12px;border-radius:var(--r-lg);
+  background:var(--surface);border:1px solid var(--hairline);
+}
+.keybar .kb-label{font-size:11px;letter-spacing:.12em;color:var(--ink-3);margin-right:2px}
+.kb-chip{
+  padding:5px 11px;border-radius:999px;border:1px solid var(--hairline);
+  background:rgba(255,255,255,.03);color:var(--ink-2);font-size:12px;cursor:pointer;transition:all .18s;
+}
+.kb-chip:hover{color:var(--ink);border-color:var(--hairline-hi)}
+.kb-chip.on{color:#06121a;background:var(--acc);border-color:var(--acc);font-weight:600}
+.kb-chip.toggle.on{color:var(--ink);background:rgba(var(--acc-rgb),.18);border-color:rgba(var(--acc-rgb),.55)}
+.kb-sep{width:1px;height:18px;background:var(--hairline);margin:0 2px}
+.keybar input[type=color]{width:30px;height:26px;border:1px solid var(--hairline);border-radius:7px;background:transparent;padding:1px;cursor:pointer}
+.keybar input[type=text]{
+  height:28px;width:150px;padding:0 10px;border-radius:8px;background:rgba(255,255,255,.04);
+  border:1px solid var(--hairline);color:var(--ink);font-size:12px;outline:none;
+}
+.kb-status{font-size:11.5px;color:var(--ink-3);margin-left:auto;white-space:nowrap}
+.kbpreset-strip{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.kbpreset-strip:empty{display:none}
+.kbp-card{
+  display:inline-flex;align-items:center;gap:8px;padding:5px 8px 5px 7px;border-radius:10px;
+  border:1px solid var(--hairline);background:var(--surface);cursor:pointer;font-size:12px;color:var(--ink-2);
+}
+.kbp-card:hover{border-color:var(--hairline-hi);color:var(--ink)}
+.kbp-dots{display:inline-flex;gap:2px}
+.kbp-dots i{width:7px;height:12px;border-radius:2px;display:inline-block}
+.kbp-del{border:0;background:transparent;color:var(--ink-3);cursor:pointer;font-size:13px;padding:0 2px}
+.kbp-del:hover{color:var(--err)}
+.keycap.ksel .k-body{stroke:#ffffff !important;stroke-width:1.8 !important}
+
+.skill-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);gap:18px;align-items:start}
+.skill-table{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:12.5px}
+.skill-table th{font-weight:500;font-size:11px;letter-spacing:.08em;color:var(--ink-3);text-align:left;padding:0 8px 2px}
+.skill-table td{padding:7px 8px;background:rgba(255,255,255,.025);border-top:1px solid var(--hairline);border-bottom:1px solid var(--hairline);vertical-align:middle}
+.skill-table td:first-child{border-left:1px solid var(--hairline);border-radius:10px 0 0 10px}
+.skill-table td:last-child{border-right:1px solid var(--hairline);border-radius:0 10px 10px 0}
+.skill-key{
+  display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;padding:0 6px;border-radius:7px;
+  background:linear-gradient(180deg,#1a2130,#0e131c);border:1px solid rgba(255,255,255,.09);font-weight:600;color:var(--ink);
+  box-shadow:0 0 10px var(--sk,transparent);
+}
+.skill-table input[type=color]{width:30px;height:24px;border:1px solid var(--hairline);border-radius:6px;background:transparent;padding:1px;cursor:pointer;vertical-align:middle}
+.skill-table input[type=number]{width:58px;height:26px;padding:0 6px;border-radius:7px;background:rgba(255,255,255,.04);border:1px solid var(--hairline);color:var(--ink);font-size:12px}
+.skill-table input[type=checkbox]{width:16px;height:16px;accent-color:var(--acc);cursor:pointer}
+.coord{font-family:var(--mono);font-size:11.5px;color:var(--ink-2);white-space:nowrap}
+.samp{display:inline-block;width:14px;height:14px;border-radius:4px;border:1px solid rgba(255,255,255,.18);vertical-align:middle;margin-right:5px}
+.live-tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;border:1px solid var(--hairline);color:var(--ink-3)}
+.live-tag.ready{color:#5ff2ff;border-color:rgba(0,229,255,.4)}
+.live-tag.cooldown{color:#ff8a80;border-color:rgba(255,80,60,.35)}
+.btn-mini{
+  padding:4px 10px;border-radius:999px;border:1px solid var(--hairline);background:rgba(255,255,255,.04);
+  color:var(--ink-2);font-size:11.5px;cursor:pointer;white-space:nowrap;
+}
+.btn-mini:hover{color:var(--ink);border-color:var(--hairline-hi)}
+.btn-mini.counting{color:#06121a;background:var(--warn);border-color:var(--warn);font-weight:700;min-width:34px}
+.demo-btn{
+  display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:14px 18px;border-radius:14px;
+  border:1px solid rgba(var(--acc-rgb),.5);cursor:pointer;
+  background:linear-gradient(180deg, rgba(var(--acc-rgb),.22), rgba(var(--acc-rgb),.08));
+  color:var(--ink);font-size:15px;font-weight:600;letter-spacing:.02em;transition:all .2s;
+}
+.demo-btn:hover{background:linear-gradient(180deg, rgba(var(--acc-rgb),.32), rgba(var(--acc-rgb),.14))}
+.mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mode-opt{
+  text-align:left;padding:12px 14px;border-radius:12px;border:1px solid var(--hairline);background:rgba(255,255,255,.025);
+  color:var(--ink-2);cursor:pointer;transition:all .18s;
+}
+.mode-opt b{display:block;color:var(--ink);font-size:13.5px;margin-bottom:3px;font-weight:600}
+.mode-opt span{font-size:11.5px;line-height:1.5}
+.mode-opt.on{border-color:rgba(var(--acc-rgb),.6);background:rgba(var(--acc-rgb),.08)}
+.side-note{font-size:12px;color:var(--ink-2);line-height:1.7}
+.side-note code{font-family:var(--mono);font-size:11.5px;color:var(--ink)}
+.run-line{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-2);margin-top:10px}
+.run-line .hw-dot{width:7px;height:7px;border-radius:50%;background:var(--ink-3);display:inline-block}
+.run-line.on .hw-dot{background:var(--ok);box-shadow:0 0 6px rgba(54,211,153,.7)}
+.wow-slots{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:10px}
+.wow-slot{padding:6px 0;border-radius:8px;text-align:center;font-size:11.5px;border:1px solid var(--hairline);color:var(--ink-2);background:rgba(255,255,255,.02)}
+.wow-slot b{display:block;color:var(--ink);font-size:12.5px}
+@media (max-width:1100px){ .skill-grid{grid-template-columns:1fr} }
+
+/* ============ AW30 官方视觉重塑：北极光 · 液态金属青（仅样式） ============ */
+:root{
+  --bg:#05071a;
+  --bg-elev:#0a1030;
+  --surface:linear-gradient(160deg, rgba(34,40,96,.42) 0%, rgba(14,24,62,.46) 48%, rgba(8,34,52,.42) 100%);
+  --surface-hi:linear-gradient(160deg, rgba(52,54,128,.52) 0%, rgba(20,36,84,.56) 48%, rgba(10,52,72,.52) 100%);
+  --glass:linear-gradient(160deg, rgba(36,40,104,.40) 0%, rgba(14,24,64,.46) 50%, rgba(6,36,54,.42) 100%);
+  --hairline:rgba(150,190,255,.11);
+  --hairline-hi:rgba(120,220,255,.30);
+  --edge:linear-gradient(90deg, rgba(139,124,255,0) 0%, rgba(139,124,255,.55) 22%, rgba(75,228,214,.75) 62%, rgba(75,228,214,0) 100%);
+  --ink:#eef9ff;
+  --ink-2:#a9dcea;
+  --ink-3:#6f9fb8;
+  --violet:#8b7cff;
+  --r-xl:24px;
+  --r-lg:18px;
+}
+body{
+  background-color:#04061a;
+  background-image:
+    radial-gradient(ellipse 60% 46% at 12% -6%, rgba(118,86,255,.40), transparent 66%),
+    radial-gradient(ellipse 52% 42% at 58% 4%, rgba(72,78,220,.30), transparent 68%),
+    radial-gradient(ellipse 60% 50% at 96% 30%, rgba(36,120,230,.26), transparent 66%),
+    radial-gradient(ellipse 70% 46% at 78% 104%, rgba(24,196,200,.30), transparent 66%),
+    radial-gradient(ellipse 56% 40% at 6% 96%, rgba(20,150,190,.22), transparent 66%),
+    linear-gradient(168deg, #070620 0%, #080c2c 34%, #061533 66%, #041a2a 100%);
+  background-attachment:fixed;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(ellipse 46% 16% at 30% 36%, rgba(120,110,255,.10), transparent 70%),
+    radial-gradient(ellipse 40% 14% at 66% 62%, rgba(60,220,220,.09), transparent 70%);
+}
+body > *:not(.toast){position:relative;z-index:1}
+.toast{position:fixed;z-index:90}
+
+/* Top bar: smoked glass with aurora hairline */
+.topbar{
+  height:62px;
+  background:linear-gradient(90deg, rgba(16,12,48,.72), rgba(8,16,46,.70) 55%, rgba(4,28,44,.70));
+  border-bottom:1px solid rgba(140,180,255,.10);
+  box-shadow:0 10px 40px rgba(2,4,20,.45);
+}
+.topbar::after{
+  content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:var(--edge);opacity:.8;pointer-events:none;
+}
+.brand-title{
+  font-size:14px;font-weight:600;letter-spacing:.34em;
+  background:linear-gradient(90deg,#efeaff 0%,#b9b4ff 38%,#6fe3f0 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.brand-sub{color:#8fc6d8;letter-spacing:.06em}
+.nav-pill{
+  padding:5px;background:rgba(120,140,255,.06);
+  border:1px solid rgba(150,180,255,.14);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 6px 22px rgba(2,4,20,.35);
+}
+.nav-pill button{padding:7px 20px;color:#93bdd0}
+.nav-pill button:hover{color:#e8fbff}
+.nav-pill button.on{
+  color:#f2feff;
+  background:linear-gradient(135deg, rgba(139,124,255,.42), rgba(62,150,230,.36) 55%, rgba(75,228,214,.34));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 0 18px rgba(90,170,255,.22);
+}
+.hw-badge,.tele-pill,.btn-off{
+  background:rgba(120,150,255,.06);
+  border-color:rgba(150,190,255,.14);
+  color:#a9dcea;
+}
+.btn-off:hover{background:rgba(120,200,230,.12);border-color:rgba(120,220,255,.32);color:#eef9ff}
+
+.workspace{padding:22px 30px 14px;max-width:1480px}
+.studio-grid{gap:22px}
+.stage-col{gap:14px}
+
+/* Glass panels */
+.stage-card{
+  border-radius:26px;
+  background:
+    radial-gradient(ellipse 62% 52% at 50% 40%, rgba(46,70,150,.30), transparent 72%),
+    radial-gradient(ellipse 50% 40% at 80% 100%, rgba(20,170,180,.16), transparent 70%),
+    linear-gradient(165deg, rgba(24,22,70,.62), rgba(8,16,46,.78) 60%, rgba(4,22,38,.82));
+  border:1px solid rgba(150,180,255,.13);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 30px 70px rgba(2,4,20,.55);
+}
+.stage-card::before{
+  background:radial-gradient(ellipse 60% 34% at 50% 0%, rgba(130,120,255,.16), transparent 72%);
+}
+.stage-card::after{
+  content:"";position:absolute;left:8%;right:8%;top:0;height:1px;background:var(--edge);pointer-events:none;
+}
+.stage-hint{background:rgba(8,12,40,.55);border-color:rgba(150,190,255,.14);color:#9fd3e4}
+
+.inspector,.panel,.keybar,.preset-card,.kbp-card{
+  background:var(--glass);
+  backdrop-filter:blur(24px) saturate(1.25);
+  -webkit-backdrop-filter:blur(24px) saturate(1.25);
+  border:1px solid rgba(150,180,255,.13);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 24px 60px rgba(2,4,20,.42);
+}
+.inspector,.panel{position:relative;overflow:hidden}
+.inspector::before,.panel::before{
+  content:"";position:absolute;left:7%;right:7%;top:0;height:1px;background:var(--edge);pointer-events:none;opacity:.9;
+}
+.inspector{padding:26px;gap:18px}
+.panel{padding:24px 26px}
+
+/* Headlines: violet → glacier cyan */
+.insp-title,.panel-title{
+  font-weight:700;letter-spacing:.02em;
+  background:linear-gradient(92deg,#b3a6ff 0%,#7fa8ff 34%,#4fdcf0 70%,#7ff3e0 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.insp-title{font-size:24px}
+.panel-title{font-size:17px}
+.insp-kicker{color:#8f86e0;letter-spacing:.24em}
+.panel-sub,.side-note,.insp-meta{color:#86bdd0}
+.side-note code{color:#bff3ff}
+
+/* Presets */
+.preset-card{padding:15px 17px 14px}
+.preset-card:hover{background:var(--surface-hi);border-color:rgba(120,220,255,.30);transform:translateY(-2px)}
+.preset-card.on{
+  background:linear-gradient(160deg, rgba(70,64,160,.50), rgba(24,60,120,.52) 55%, rgba(14,90,110,.48));
+  border-color:rgba(120,225,240,.42);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 0 0 1px rgba(110,210,255,.12),0 14px 34px rgba(10,60,120,.40);
+}
+.preset-name{color:#eef9ff}
+.preset-sub{color:#7fb0c6}
+
+/* Controls */
+.btn-pill{background:rgba(130,160,255,.08);border-color:rgba(150,190,255,.16);color:#dff6ff}
+.btn-pill:hover{background:rgba(130,180,255,.15);border-color:rgba(140,220,255,.34)}
+.btn-pill.primary{
+  background:linear-gradient(135deg, rgba(139,124,255,.30), rgba(75,228,214,.22));
+  border-color:rgba(var(--acc-rgb),.42);color:#f0ffff;
+}
+.btn-pill.primary:hover{
+  background:linear-gradient(135deg, rgba(139,124,255,.44), rgba(75,228,214,.32));
+  border-color:rgba(var(--acc-rgb),.62);
+}
+.demo-btn{
+  background:linear-gradient(100deg, rgba(139,124,255,.34), rgba(62,150,240,.28) 50%, rgba(75,228,214,.30));
+  border-color:rgba(var(--acc-rgb),.5);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 10px 30px rgba(40,120,200,.22);
+}
+.demo-btn:hover{background:linear-gradient(100deg, rgba(139,124,255,.46), rgba(62,150,240,.38) 50%, rgba(75,228,214,.40))}
+.kb-chip{background:rgba(130,160,255,.06);border-color:rgba(150,190,255,.14);color:#a9dcea}
+.kb-chip:hover{color:#eef9ff;border-color:rgba(120,220,255,.34)}
+.kb-chip.toggle.on{background:rgba(var(--acc-rgb),.18);border-color:rgba(var(--acc-rgb),.55)}
+input[type=text],input[type=number],select,.hex-input,.save-row input,.keybar input[type=text],.cfg-area{
+  background:rgba(6,10,34,.50) !important;
+  border-color:rgba(150,190,255,.14) !important;
+  color:#e6f8ff;
+}
+select option{background:#0a1230;color:#e6f8ff}
+.save-row input::placeholder,.keybar input[type=text]::placeholder{color:#6f9fb8}
+.zone-item:hover{background:rgba(130,170,255,.07)}
+.zone-item.sel{
+  background:linear-gradient(90deg, rgba(139,124,255,.20), rgba(75,228,214,.12));
+  border-color:rgba(120,220,255,.26);
+}
+.z-name{color:#a9dcea}
+.divider{background:linear-gradient(90deg, rgba(139,124,255,.0), rgba(150,180,255,.20), rgba(75,228,214,.0))}
+.save-row{border-top-color:rgba(150,190,255,.12)}
+
+/* Modes / skill */
+.mode-card{
+  background:linear-gradient(160deg, rgba(40,44,110,.30), rgba(10,26,60,.34) 60%, rgba(6,40,58,.30));
+  border-color:rgba(150,180,255,.12);
+  border-radius:18px;padding:18px 20px;
+}
+.mode-card:hover{background:linear-gradient(160deg, rgba(56,58,140,.38), rgba(16,36,80,.40) 60%, rgba(8,52,72,.36));border-color:rgba(120,220,255,.30)}
+.mode-card.on{
+  background:linear-gradient(160deg, rgba(90,78,190,.34), rgba(30,80,150,.32) 55%, rgba(20,130,140,.30));
+  border-color:rgba(var(--acc-rgb),.46);
+  box-shadow:0 0 26px rgba(80,180,240,.16);
+}
+.mode-ico{background:rgba(130,160,255,.09);color:#a9dcea}
+.mode-opt{background:rgba(130,160,255,.05);border-color:rgba(150,180,255,.12)}
+.mode-opt.on{
+  border-color:rgba(var(--acc-rgb),.6);
+  background:linear-gradient(135deg, rgba(139,124,255,.20), rgba(75,228,214,.12));
+}
+.row-item,.skill-table td,.log-row{background:rgba(120,150,255,.045);border-color:rgba(150,190,255,.11)}
+.skill-key{background:linear-gradient(180deg,#1c2450,#0c1430);border-color:rgba(150,190,255,.16)}
+.seg-mini{background:rgba(130,160,255,.06);border-color:rgba(150,190,255,.14)}
+.seg-mini button.on{background:linear-gradient(135deg, rgba(139,124,255,.36), rgba(75,228,214,.26));color:#f2feff}
+.wow-slot{background:rgba(120,150,255,.05);border-color:rgba(150,190,255,.12)}
+.toast{
+  background:linear-gradient(135deg, rgba(30,26,80,.94), rgba(8,30,56,.94));
+  border-color:rgba(140,210,255,.28);
+}
+.footer{color:#6f9fb8;letter-spacing:.08em;padding:12px 28px 16px}
+
+/* 粘贴 / 导入截图点选 + 血条联动 */
+.snap-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin:0 0 12px;padding:12px 14px;border-radius:14px;border:1px solid rgba(var(--acc-rgb),.28);background:linear-gradient(120deg, rgba(139,124,255,.12), rgba(75,228,214,.08))}
+.snap-main{font-weight:600;padding:9px 18px}
+.snap-hint{flex:1 1 260px;font-size:12px;line-height:1.6;color:var(--ink-2)}
+.snap-hint b{color:#eafcff;font-family:var(--mono);font-weight:600}
+.snap-modal{position:fixed!important;inset:0;z-index:120;display:flex;flex-direction:column;background:rgba(3,5,14,.94);backdrop-filter:blur(10px);color:var(--ink)}
+.snap-modal[hidden]{display:none}
+.snap-top,.snap-bottom{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 16px;background:rgba(10,14,34,.92);border-bottom:1px solid var(--hairline-hi)}
+.snap-bottom{border-bottom:none;border-top:1px solid var(--hairline-hi)}
+.snap-slots{display:flex;gap:6px;flex-wrap:wrap}
+.snap-slot{min-width:38px;height:34px;padding:0 10px;border-radius:9px;border:1px solid rgba(150,190,255,.2);background:rgba(130,160,255,.07);color:#cfefff;font-weight:700;font-size:13px;cursor:pointer;position:relative}
+.snap-slot.pref{border-color:rgba(var(--acc-rgb),.45)}
+.snap-slot.hp{border-color:rgba(242,95,92,.5);color:#ffd1d0}
+.snap-slot.done::after{content:"";position:absolute;right:4px;top:4px;width:6px;height:6px;border-radius:50%;background:var(--acc);box-shadow:0 0 6px var(--acc)}
+.snap-slot.on{color:#04121a;background:var(--acc);border-color:var(--acc);box-shadow:0 0 16px rgba(var(--acc-rgb),.55)}
+.snap-tip{flex:1 1 280px;font-size:13px;color:#dff6ff}
+.snap-stage{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:10px}
+.snap-stage canvas#snapCanvas{display:block;cursor:crosshair;box-shadow:0 0 0 1px rgba(120,220,255,.25),0 20px 60px rgba(0,0,0,.6)}
+.snap-loupe{position:absolute;pointer-events:none;z-index:2;padding:4px;border-radius:12px;background:rgba(6,9,24,.9);border:1px solid rgba(var(--acc-rgb),.55);box-shadow:0 8px 24px rgba(0,0,0,.6)}
+.snap-loupe canvas{display:block;border-radius:8px}
+.snap-loupe-txt{font-family:var(--mono);font-size:11px;color:#bff3ff;text-align:center;padding-top:3px}
+.snap-info{font-size:12.5px;color:var(--ink-2)}
+.snap-spacer{flex:1}
+.hp-card{margin-top:14px;padding:12px 14px;border-radius:14px;border:1px solid rgba(150,190,255,.16);background:rgba(10,16,40,.45)}
+.hp-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.hp-toggle{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:14px}
+.hp-toggle input,.hp-label input[type=checkbox]{width:16px;height:16px;accent-color:var(--acc);cursor:pointer}
+.hp-state{font-size:12px;color:var(--ink-2)}
+.hp-state.healthy{color:#7ff0c8}.hp-state.mid{color:#f5b951}.hp-state.low{color:#ff7b78}
+.hp-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:6px 0;font-size:12.5px}
+.hp-label{display:inline-flex;align-items:center;gap:6px;color:var(--ink-2)}
+.hp-label input[type=color]{width:30px;height:24px;border:1px solid var(--hairline);border-radius:6px;background:transparent;padding:1px;cursor:pointer}
+.hp-meter{position:relative;height:22px;margin:8px 0;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--hairline);overflow:hidden}
+.hp-meter-fill{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#1d6f8f,#4be4d6);transition:width .25s,background .25s}
+.hp-meter-fill.mid{background:linear-gradient(90deg,#8a4a10,#f5b951)}
+.hp-meter-fill.low{background:linear-gradient(90deg,#6e0a14,#f25f5c)}
+.hp-meter-txt{position:relative;display:block;text-align:center;font-size:12px;line-height:20px;color:#f1fbff;text-shadow:0 1px 2px rgba(0,0,0,.7)}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 100 144.1" width="18" height="26">
+        <defs>
+          <linearGradient id="brandGrad" x1="15%" y1="0%" x2="85%" y2="100%">
+            <stop offset="0%" stop-color="#d8f8ff"/>
+            <stop offset="48%" stop-color="#4be4d6"/>
+            <stop offset="100%" stop-color="#7c6bff"/>
+          </linearGradient>
+        </defs>
+        <path fill-rule="evenodd" d="M50.0 0.0 C56.2 0.0 63.5 1.9 68.6 3.7 C73.7 5.5 77.3 8.5 80.4 10.8 C83.5 13.2 85.4 15.6 87.3 18.0 C89.2 20.4 90.6 22.8 91.9 25.2 C93.2 27.6 94.2 29.9 95.2 32.3 C96.1 34.8 96.9 37.3 97.5 39.7 C98.0 42.1 98.3 44.5 98.6 46.9 C98.9 49.3 98.9 51.7 99.1 54.0 C99.3 56.4 99.6 58.8 99.8 61.2 C99.9 63.6 100.0 65.9 100.0 68.4 C100.0 70.8 99.8 73.3 99.5 75.8 C99.3 78.2 99.2 80.5 98.6 82.9 C98.1 85.3 97.1 87.7 96.3 90.1 C95.5 92.5 94.6 94.8 93.5 97.2 C92.5 99.6 91.2 102.0 89.8 104.4 C88.5 106.8 86.8 109.4 85.2 111.8 C83.7 114.2 82.2 116.6 80.6 118.9 C79.0 121.3 77.3 123.7 75.5 126.1 C73.7 128.5 72.1 130.9 69.8 133.3 C67.4 135.6 64.7 138.6 61.4 140.4 C58.1 142.2 53.8 144.1 50.0 144.1 C46.2 144.1 41.9 142.2 38.6 140.4 C35.3 138.6 32.6 135.6 30.2 133.3 C27.9 130.9 26.3 128.5 24.5 126.1 C22.7 123.7 21.0 121.3 19.4 118.9 C17.8 116.6 16.3 114.2 14.8 111.8 C13.2 109.4 11.5 106.8 10.2 104.4 C8.8 102.0 7.5 99.6 6.5 97.2 C5.4 94.8 4.5 92.5 3.7 90.1 C2.9 87.7 1.9 85.3 1.4 82.9 C0.8 80.5 0.7 78.2 0.5 75.8 C0.2 73.3 0.0 70.8 0.0 68.4 C-0.0 65.9 0.1 63.6 0.2 61.2 C0.4 58.8 0.7 56.4 0.9 54.0 C1.1 51.7 1.1 49.3 1.4 46.9 C1.7 44.5 2.0 42.1 2.5 39.7 C3.1 37.3 3.9 34.8 4.8 32.3 C5.8 29.9 6.8 27.6 8.1 25.2 C9.4 22.8 10.8 20.4 12.7 18.0 C14.6 15.6 16.5 13.2 19.6 10.8 C22.7 8.5 26.3 5.5 31.4 3.7 C36.5 1.9 43.8 0.0 50.0 0.0 Z M10.2 74.1 C9.7 74.5 8.3 75.5 7.8 76.2 C7.4 76.9 7.7 77.6 7.6 78.3 C7.6 79.0 7.5 79.7 7.6 80.4 C7.7 81.1 7.9 81.8 8.1 82.5 C8.2 83.1 8.4 83.8 8.6 84.5 C8.7 85.2 8.9 85.9 9.2 86.6 C9.5 87.3 10.0 88.0 10.4 88.7 C10.7 89.4 11.0 90.1 11.3 90.8 C11.7 91.5 12.0 92.1 12.5 92.8 C12.9 93.5 13.5 94.2 14.1 94.9 C14.7 95.6 15.2 96.3 15.9 97.0 C16.7 97.7 17.8 98.4 18.7 99.1 C19.6 99.8 20.1 100.5 21.2 101.2 C22.4 101.8 23.9 102.5 25.6 103.2 C27.4 103.9 29.1 105.0 31.6 105.3 C34.1 105.7 39.1 105.7 40.6 105.3 C42.2 105.0 40.9 103.9 40.6 103.2 C40.4 102.5 39.7 101.8 39.3 101.2 C38.8 100.5 38.5 99.8 38.1 99.1 C37.7 98.4 37.4 97.7 37.0 97.0 C36.5 96.3 35.8 95.6 35.3 94.9 C34.8 94.2 34.5 93.5 34.0 92.8 C33.4 92.1 32.7 91.5 32.1 90.8 C31.5 90.1 31.1 89.4 30.5 88.7 C29.9 88.0 29.1 87.3 28.4 86.6 C27.7 85.9 27.1 85.2 26.3 84.5 C25.6 83.8 24.7 83.1 23.8 82.5 C22.9 81.8 21.9 81.1 21.0 80.4 C20.1 79.7 19.6 79.0 18.5 78.3 C17.4 77.6 15.6 76.9 14.3 76.2 C13.0 75.5 11.5 74.5 10.8 74.1 C10.2 73.8 10.7 73.8 10.2 74.1 Z M89.8 74.1 C90.3 74.5 91.7 75.5 92.2 76.2 C92.6 76.9 92.3 77.6 92.4 78.3 C92.4 79.0 92.5 79.7 92.4 80.4 C92.3 81.1 92.1 81.8 91.9 82.5 C91.8 83.1 91.6 83.8 91.5 84.5 C91.3 85.2 91.1 85.9 90.8 86.6 C90.5 87.3 90.0 88.0 89.6 88.7 C89.3 89.4 89.0 90.1 88.7 90.8 C88.3 91.5 88.0 92.1 87.5 92.8 C87.1 93.5 86.5 94.2 85.9 94.9 C85.3 95.6 84.8 96.3 84.1 97.0 C83.3 97.7 82.2 98.4 81.3 99.1 C80.4 99.8 79.9 100.5 78.8 101.2 C77.6 101.8 76.1 102.5 74.4 103.2 C72.6 103.9 70.9 105.0 68.4 105.3 C65.9 105.7 60.9 105.7 59.4 105.3 C57.8 105.0 59.1 103.9 59.4 103.2 C59.6 102.5 60.3 101.8 60.7 101.2 C61.2 100.5 61.5 99.8 61.9 99.1 C62.3 98.4 62.6 97.7 63.0 97.0 C63.5 96.3 64.2 95.6 64.7 94.9 C65.2 94.2 65.5 93.5 66.0 92.8 C66.6 92.1 67.3 91.5 67.9 90.8 C68.5 90.1 68.9 89.4 69.5 88.7 C70.1 88.0 70.9 87.3 71.6 86.6 C72.3 85.9 72.9 85.2 73.7 84.5 C74.4 83.8 75.3 83.1 76.2 82.5 C77.1 81.8 78.1 81.1 79.0 80.4 C79.9 79.7 80.4 79.0 81.5 78.3 C82.6 77.6 84.4 76.9 85.7 76.2 C87.0 75.5 88.5 74.5 89.2 74.1 C89.8 73.8 89.3 73.8 89.8 74.1 Z" fill="url(#brandGrad)"/>
+      </svg>
+    </div>
+    <span class="brand-title">AREA-51</span>
+    <span class="brand-sep"></span>
+    <span class="brand-sub">有米电子 · youmidianzi.com</span>
+  </div>
+
+  <nav class="nav-pill" role="tablist" aria-label="主导航">
+    <button type="button" class="on" data-tab="t1" onclick="switchTab('t1')">光效</button>
+    <button type="button" data-tab="t2" onclick="switchTab('t2')">模式</button>
+    <button type="button" data-tab="t3" onclick="switchTab('t3')">游戏</button>
+    <button type="button" data-tab="t4" onclick="switchTab('t4')">触发</button>
+    <button type="button" data-tab="t5" onclick="switchTab('t5')">技能</button>
+    <button type="button" data-tab="t6" onclick="switchTab('t6'); scLoad();">快捷键</button>
+  </nav>
+
+  <div class="top-right">
+    <div id="hwBadge" class="hw-badge" title="当前硬件配置"><span class="hw-dot"></span><span class="hw-name">Alienware 16 Area-51</span></div>
+    <div id="connBadge" class="tele-pill offline" title="硬件状态">
+      <span class="conn-dot"></span>
+      <span>RTX 5090</span>
+      <span class="tele-sep">·</span>
+      <strong id="stTemp">56°C</strong>
+      <span class="tele-sep">·</span>
+      <span id="stPower">42W</span>
+      <span id="connText" style="display:none">离线演示</span>
+    </div>
+    <button type="button" class="btn-off" onclick="allOff()">熄灯</button>
+  </div>
+</header>
+
+<main class="workspace">
+
+  <!-- ============ TAB 1: 光效 ============ -->
+  <section id="t1" class="tab-view on">
+    <div class="studio-grid">
+      <div class="stage-col">
+        <div class="keybar" id="keyBar">
+          <span class="kb-label">键区快捷涂色</span>
+          <button type="button" class="kb-chip toggle" id="kbPerKey" onclick="togglePerKey()">单键点选</button>
+          <span class="kb-sep"></span>
+          <button type="button" class="kb-chip" data-grp="wasd" onclick="selectKeyGroup('wasd')">WASD</button>
+          <button type="button" class="kb-chip" data-grp="skill" onclick="selectKeyGroup('skill')">1-6 技能排</button>
+          <button type="button" class="kb-chip" data-grp="qwer" onclick="selectKeyGroup('qwer')">QWER</button>
+          <button type="button" class="kb-chip" data-grp="frow" onclick="selectKeyGroup('frow')">F1-F12</button>
+          <button type="button" class="kb-chip" data-grp="arrows" onclick="selectKeyGroup('arrows')" title="上 / 下方向键没有独立灯号，此组为左、右方向键">方向键</button>
+          <button type="button" class="kb-chip" data-grp="all" onclick="selectKeyGroup('all')">全键盘</button>
+          <span class="kb-sep"></span>
+          <input type="color" id="kbColor" value="#00E5FF" title="选中键的颜色" onchange="paintSelectedKeys(this.value)">
+          <button type="button" class="btn-pill" onclick="paintSelectedKeys($('kbColor').value)">涂到选中键</button>
+          <button type="button" class="btn-pill" onclick="clearKeySelection()">清除选择</button>
+          <span class="kb-sep"></span>
+          <input type="text" id="kbPresetName" maxlength="24" placeholder="自定义键盘预设名称">
+          <button type="button" class="btn-pill primary" onclick="saveKeyboardPreset()">保存为自定义键盘预设</button>
+          <span class="kb-status" id="kbStatus">点「单键点选」后可逐个点击键帽</span>
+        </div>
+        <div class="kbpreset-strip" id="kbPresetStrip"></div>
+        <div class="stage-card">
+          <div id="stageHint" class="stage-hint">点击机身或键盘任意区域调色</div>
+          <div id="rigWrap">
+            <svg id="rigSvg" viewBox="0 0 920 508" xmlns="http://www.w3.org/2000/svg" aria-label="Alienware 16 Area-51 交互灯效示意图"></svg>
+          </div>
+        </div>
+        <div id="presetList" class="preset-strip"></div>
+      </div>
+
+      <aside class="inspector">
+        <div class="insp-head">
+          <div>
+            <div class="insp-kicker">SELECTED ZONE</div>
+            <div id="inspName" class="insp-title">触摸板</div>
+          </div>
+          <div id="inspMeta" class="insp-meta">10 LED</div>
+        </div>
+
+        <div class="color-controls">
+          <div id="hueBar" class="hue-wrap" title="拖动或点击调节色相">
+            <div id="hueThumb" class="hue-thumb" style="left:54%"></div>
+          </div>
+
+          <div class="hex-row">
+            <label id="orbWrap" class="color-orb" title="选择精确颜色">
+              <input id="inspPicker" type="color" value="#38D9E8">
+            </label>
+            <input id="inspHex" class="hex-input" type="text" value="#38D9E8" maxlength="7" spellcheck="false" aria-label="十六进制色值">
+            <button type="button" class="btn-pill primary" onclick="applyToSelected()">应用</button>
+          </div>
+
+          <div id="swatches" class="swatches"></div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="zone-sec-head">
+          <span>全部分区</span>
+          <span id="zoneCountLabel">13 分区 · 133 LED</span>
+        </div>
+
+        <div id="zoneList" class="zone-list"></div>
+
+        <div class="insp-actions">
+          <button type="button" class="btn-pill primary" onclick="applyPaint(false)">应用全部改动</button>
+          <button type="button" class="btn-pill" onclick="paintAllZones()">全区同色</button>
+        </div>
+
+        <div class="save-row">
+          <input id="presetName" type="text" placeholder="将当前配色存为预设..." maxlength="24">
+          <button type="button" class="btn-pill" onclick="savePreset()">保存</button>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ TAB 2: 模式 ============ -->
+  <section id="t2" class="tab-view">
+    <div class="page-stack">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">实时灯效模式</div>
+            <div id="modeStatusLine" class="panel-sub">当前模式：空闲</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <span style="font-size:12px;color:var(--ink-3)">倒计时(分)</span>
+            <input id="timerMin" class="timer-inp" type="number" min="1" max="180" value="25">
+            <button type="button" class="btn-pill" onclick="mode('idle')">停止模式</button>
+          </div>
+        </div>
+        <div id="modeGrid" class="mode-grid"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <div class="panel-title">5090 温控区间与数字行灯条</div>
+              <div class="panel-sub">硬件灯条模式下随 GPU 温度自动变色</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <select id="barMetric" style="height:30px;padding:0 10px;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid var(--hairline);font-size:12px">
+                <option value="gpu">数字行显示 GPU 占用</option>
+                <option value="cpu">数字行显示 CPU 占用</option>
+              </select>
+              <button type="button" class="btn-pill primary" onclick="saveConfig()">保存配置</button>
+            </div>
+          </div>
+          <div id="bandList"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <div class="panel-title">前台程序自动切灯</div>
+              <div class="panel-sub">切到对应软件时自动应用指定预设</div>
+            </div>
+            <div style="display:flex;gap:8px">
+              <button type="button" class="btn-pill" onclick="addApp()">新增规则</button>
+              <button type="button" class="btn-pill primary" onclick="saveConfig()">保存配置</button>
+            </div>
+          </div>
+          <div id="appList"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TAB 3: 游戏 ============ -->
+  <section id="t3" class="tab-view">
+    <div class="page-stack">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">多游戏对局事件规则</div>
+            <div id="gsiInfo" class="panel-sub">支持 CS2 / Dota 2 官方 GSI 与英雄联盟本机对局接口</div>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center">
+            <div class="seg-mini" id="gameTabs">
+              <button type="button" class="on" data-g="cs2" onclick="showGame('cs2')">CS2</button>
+              <button type="button" data-g="dota2" onclick="showGame('dota2')">Dota 2</button>
+              <button type="button" data-g="lol" onclick="showGame('lol')">英雄联盟</button>
+            </div>
+            <button type="button" class="btn-pill primary" onclick="saveConfig()">保存规则</button>
+          </div>
+        </div>
+        <div id="ruleList"></div>
+        <div id="lolLiveBox" style="display:none;margin-top:14px;border-top:1px solid rgba(255,255,255,.08);padding-top:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+            <div style="font-size:12.5px;color:var(--ink-2)">英雄联盟对局实时状态</div>
+            <span id="lolLiveState" class="live-tag">未运行</span>
+          </div>
+          <div id="lolLiveGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:10px"></div>
+          <div id="lolLiveBars" style="margin-top:10px;display:flex;flex-direction:column;gap:6px"></div>
+          <div id="lolLiveNote" style="margin-top:8px;font-size:11.5px;color:var(--ink-3)">底灯：F1-F6 血量条（绿→黄→红），F7-F12 蓝量 / 能量条（低蓝闪烁）；有后灯条的机型后灯条左半血量、右半蓝量；金币达到提醒线时商店键 P 闪金。阵亡播放死亡白幕，复活倒计时最后 3 秒轻闪，复活绿闪。</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">对局检测参数</div>
+            <div class="panel-sub">残血阈值、受击判定与英雄联盟本机接口地址</div>
+          </div>
+          <button type="button" class="btn-pill primary" onclick="saveConfig()">保存参数</button>
+        </div>
+        <div class="row-item">
+          <span style="color:var(--ink-2)">残血阈值 (%)</span>
+          <input id="setLowHp" type="number" min="5" max="80" value="30" style="width:72px">
+          <span style="color:var(--ink-2);margin-left:10px">LoL 受击掉血 (%)</span>
+          <input id="setHitDrop" type="number" min="1" max="50" value="5" style="width:72px">
+          <span style="color:var(--ink-2);margin-left:10px">LoL 本机接口</span>
+          <input id="setLolEp" type="text" value="https://127.0.0.1:2999/liveclientdata/allgamedata" style="flex:1;min-width:260px">
+        </div>
+        <div class="row-item">
+          <span style="color:var(--ink-2)">LoL 够钱提醒金币（商店键 P 闪金）</span>
+          <input id="setLolGold" type="number" min="0" max="20000" step="50" value="1300" style="width:84px">
+          <span style="color:var(--ink-2);margin-left:10px">LoL 低蓝阈值 (%)</span>
+          <input id="setLolLowMana" type="number" min="1" max="80" value="20" style="width:72px">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TAB 4: 触发 ============ -->
+  <section id="t4" class="tab-view">
+    <div class="page-stack">
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <div class="panel-title">本地 HTTP 触发器</div>
+              <div class="panel-sub">供快捷键、OBS 直播或外部脚本一键闪灯</div>
+            </div>
+            <div style="display:flex;gap:8px">
+              <button type="button" class="btn-pill" onclick="addHook()">新增触发</button>
+              <button type="button" class="btn-pill primary" onclick="saveConfig()">保存触发</button>
+            </div>
+          </div>
+          <div id="hookList"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <div class="panel-title">运行记录与配置分享</div>
+              <div class="panel-sub">导出或导入 JSON 配置文件，便于分享预设</div>
+            </div>
+            <div style="display:flex;gap:8px">
+              <button type="button" class="btn-pill" onclick="exportCfg()">导出</button>
+              <button type="button" class="btn-pill" onclick="downloadCfg()">下载 JSON</button>
+              <label class="btn-pill" style="display:inline-flex;align-items:center;cursor:pointer">
+                选择文件<input type="file" accept=".json" onchange="loadFile(event)" style="display:none">
+              </label>
+              <button type="button" class="btn-pill primary" onclick="importCfg()">导入应用</button>
+            </div>
+          </div>
+          <textarea id="cfgJson" class="cfg-area" placeholder="点击「导出」读取当前配置，或粘贴 JSON 后点击「导入应用」"></textarea>
+          <div style="margin-top:14px">
+            <div style="font-size:11.5px;color:var(--ink-3);margin-bottom:8px">最近事件</div>
+            <div id="eventLog" class="log-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TAB 5: 技能 ============ -->
+  <section id="t5" class="tab-view">
+    <div class="page-stack">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">技能冷却联动</div>
+            <div class="panel-sub">技能冷却时对应按键变暗，转好瞬间该键爆闪 3 下再常亮 · 只读取屏幕画面，不读取游戏内存</div>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center">
+            <button type="button" class="btn-pill" id="skillStopBtn" onclick="stopSkillMode()">停止联动</button>
+            <button type="button" class="btn-pill primary" id="skillStartBtn" onclick="startSkillMode()">开始联动</button>
+          </div>
+        </div>
+        <div class="mode-switch">
+          <button type="button" class="mode-opt on" data-sm="skill_watcher" onclick="chooseSkillMode('skill_watcher')">
+            <b>全游戏动作条取点</b>
+            <span>魔兽世界、英雄联盟、无畏契约等任意游戏通用，无需插件。把每个技能键对准屏幕上对应的动作条图标。</span>
+          </button>
+          <button type="button" class="mode-opt" data-sm="wow_beacon" onclick="chooseSkillMode('wow_beacon')">
+            <b>魔兽插件信标</b>
+            <span>安装 YouMiFX 小插件后，读取屏幕左上角的像素信标，额外识别触发高亮、缺蓝，残血时尾灯与风扇灯红色呼吸。</span>
+          </button>
+        </div>
+        <div class="run-line" id="skillRunLine"><span class="hw-dot"></span><span id="skillRunText">当前未运行技能联动</span></div>
+      </div>
+
+      <div class="skill-grid">
+        <div class="panel" id="skillWatcherPanel">
+          <div class="panel-head">
+            <div>
+              <div class="panel-title">技能位绑定</div>
+              <div class="panel-sub">锁鼠标的游戏用「粘贴 / 导入游戏截图点选」；不锁鼠标的游戏也可以逐行点「3秒取点」，倒计时内把鼠标移到图标中央</div>
+            </div>
+            <button type="button" class="btn-pill" onclick="saveSkillSlots(true)">保存技能位</button>
+          </div>
+          <div class="snap-bar">
+            <button type="button" class="btn-pill primary snap-main" id="pastePickBtn" onclick="$('snapFileInput').click()">粘贴 / 导入游戏截图点选</button>
+            <input type="file" id="snapFileInput" accept="image/*" hidden onchange="onSnapFileChosen(this)">
+            <span class="snap-hint">锁鼠标的游戏（如黑神话）用这个：在游戏里按 <b>PrtSc</b>（或 Win+Shift+S）截全屏 → 回到本页「技能」页按 <b>Ctrl+V</b> 粘贴，或点左边按钮选截图文件 → 在截图上依次点技能 1、2、3、4 和血条两端。</span>
+          </div>
+          <button type="button" class="demo-btn" onclick="skillDemoAll()">一键演示技能转好爆闪</button>
+          <div style="overflow-x:auto;margin-top:12px">
+          <table class="skill-table">
+            <thead><tr>
+              <th>启用</th><th>按键</th><th>取点</th><th>坐标 / 就绪采样</th><th>就绪</th><th>冷却</th><th>爆闪</th><th>灵敏度</th><th>实时</th><th></th>
+            </tr></thead>
+            <tbody id="skillRows"></tbody>
+          </table>
+          </div>
+          <div class="hp-card" id="hpCard">
+            <div class="hp-head">
+              <label class="hp-toggle"><input type="checkbox" id="hpEnabled" onchange="onHpFieldChange()"> <b>血条联动键盘底色</b></label>
+              <span class="hp-state" id="hpStateText">未启用</span>
+            </div>
+            <div class="hp-row">
+              <span class="hp-label">血条左端</span><span class="coord" id="hpLeftCoord">未标记</span>
+              <span class="hp-label">血条右端</span><span class="coord" id="hpRightCoord">未标记</span>
+              <span class="hp-label">满血采样</span><span class="samp" id="hpFullSamp"></span><span class="coord" id="hpFullText"></span>
+            </div>
+            <div class="hp-meter"><div class="hp-meter-fill" id="hpMeterFill"></div><span class="hp-meter-txt" id="hpMeterTxt">实时血量 —</span></div>
+            <div class="hp-row">
+              <label class="hp-label">健康 <input type="color" id="hpHealthy" onchange="onHpFieldChange()"></label>
+              <label class="hp-label">半血 <input type="color" id="hpMid" onchange="onHpFieldChange()"></label>
+              <label class="hp-label">残血 <input type="color" id="hpLow" onchange="onHpFieldChange()"></label>
+              <label class="hp-label"><input type="checkbox" id="hpSyncRear" onchange="onHpFieldChange()"> 残血同步后部灯带</label>
+              <label class="hp-label"><input type="checkbox" id="hpDeathWhite" onchange="onHpFieldChange()"> 阵亡全机素白祭奠（低血归零触发，防脱战隐藏误触）</label>
+              <button type="button" class="btn-mini" id="deathPreviewBtn" onclick="playDeathPreview(this)">试播祭奠</button>
+            </div>
+            <div class="side-note">血量 60% 以上底色键显示「健康」色，30%~60% 逐渐过渡到「半血」色，低于 30% 显示「残血」色并柔和呼吸。指引高亮键和技能 1~4 不受底色影响，技能冷却与转好爆闪始终优先。</div>
+          </div>
+          <div class="side-note" style="margin-top:8px">灵敏度 = 判定为「就绪」所需的亮度比例，默认 0.62；图标冷却时变暗不明显可调高，误判成冷却可调低。游戏请使用「窗口化（全屏）」或窗口模式，独占全屏可能截不到画面。</div>
+        </div>
+
+        <div class="panel" id="wowPanel">
+          <div class="panel-head">
+            <div>
+              <div class="panel-title">魔兽信标说明</div>
+              <div class="panel-sub">插件目录：alienfx-test\wow-addon\YouMiFX</div>
+            </div>
+          </div>
+          <div class="side-note">
+            1. 把 <code>YouMiFX</code> 文件夹复制到魔兽目录 <code>_retail_\Interface\AddOns\</code>（怀旧服为 <code>_classic_\Interface\AddOns\</code>）。<br>
+            2. 进入游戏，在角色选择界面的「插件」里勾选 YouMiFX，或输入 <code>/reload</code>。<br>
+            3. 回到这里选择「魔兽插件信标」，点「开始联动」。<br>
+            默认对应动作条第 1-12 格：<code>1 2 3 4 5 6 Q E R F C V</code>。
+          </div>
+          <div class="wow-slots" id="wowSlots"></div>
+          <div class="run-line" id="wowLine"><span class="hw-dot"></span><span id="wowText">尚未读取信标</span></div>
+          <div style="margin-top:14px">
+            <div class="panel-sub" style="margin-bottom:6px">信标状态对应颜色</div>
+            <div class="side-note" id="wowColors"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TAB 6: 快捷键 ============ -->
+  <section id="t6" class="tab-view">
+    <div class="page-stack">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">常用软件快捷键</div>
+            <div class="panel-sub">点一个软件，键盘就按该软件的单按键快捷键分色点亮；按住 Ctrl / Shift / Alt 时，键盘立刻改亮这一组组合键，松开恢复单键配色 · 只读取修饰键是否按下，不拦截按键</div>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <label class="btn-pill" style="cursor:pointer">导入快捷键文件<input type="file" id="scImportFile" accept=".json,application/json" style="display:none" onchange="scImport(this)"></label>
+            <button type="button" class="btn-pill" onclick="scReload()">重新读取</button>
+            <button type="button" class="btn-pill" onclick="scStop()">退出快捷键灯效</button>
+          </div>
+        </div>
+        <div id="scApps" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px"></div>
+        <div class="side-note" id="scStatus" style="margin-top:10px"></div>
+        <div class="side-note" id="scSource" style="margin-top:4px"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title" id="scLegendTitle">颜色图例</div>
+            <div class="panel-sub" id="scLegendSub">选择软件后显示键名、功能和颜色</div>
+          </div>
+          <div id="scLayerBtns" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+        </div>
+        <div id="scGroups" style="display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:12px"></div>
+        <div id="scLegend" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin-top:12px"></div>
+        <div class="side-note" id="scMissing" style="margin-top:10px"></div>
+        <div class="side-note" style="margin-top:10px">优先级：快捷键灯效是独立模式。切换到其它模式、单键涂色或点「熄灯」都会退出快捷键灯效；技能冷却 / 血条联动和它不会同时运行；阵亡试播结束后会回到试播前的快捷键配色。</div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  有米电子 · 烟台 · youmidianzi.com &nbsp;·&nbsp; Youmi FX · 第三方灯效工坊（适配 Alienware 16 / 18 Area-51 与 Dell G16）
+</footer>
+
+
+<div id="toast" class="toast"></div>
+
+<div id="snapModal" class="snap-modal" hidden>
+  <div class="snap-top">
+    <div class="snap-slots" id="snapSlotBar"></div>
+    <div class="snap-tip" id="snapTip">点击截图中对应技能图标的中央（需处于可用状态），点完自动跳下一项</div>
+    <button type="button" class="btn-mini" onclick="closeSnapModal(false)">关闭</button>
+  </div>
+  <div class="snap-stage" id="snapStage">
+    <canvas id="snapCanvas"></canvas>
+    <div class="snap-loupe" id="snapLoupe" hidden><canvas id="snapLoupeCanvas" width="132" height="132"></canvas><div class="snap-loupe-txt" id="snapLoupeTxt"></div></div>
+  </div>
+  <div class="snap-bottom">
+    <span class="snap-info" id="snapInfo"></span>
+    <span class="snap-spacer"></span>
+    <button type="button" class="btn-pill" onclick="snapReimportHint()">重新导入/粘贴提示</button>
+    <button type="button" class="btn-pill" onclick="clearSnapMarks()">清空标记</button>
+    <button type="button" class="btn-pill primary" onclick="saveSnapMarks()">保存并关闭</button>
+  </div>
+</div>
+
+<script>
+var $ = function(id){ return document.getElementById(id); };
+var ZONES = [
+  ['head','外星人头',1],['rear_bar','后部散热架',27],['power','电源键',1],['fans','风扇灯',2],['touchpad','触摸板',10],
+  ['esc','ESC',1],['wasd','WASD',4],['qwer','QWER',4],['number_row','数字行 1-0',10],['f_row','F1-F12',12],
+  ['chassis_all','机身全部',41],['keyboard_all','键盘全部',92],['all','全部灯',133]
+];
+var SWATCHES = [
+  ['#3be8d8','极光青'],['#2589ff','深空蓝'],['#8e6cff','星云紫'],['#ff5c8a','极光粉'],
+  ['#ff4938','熔岩红'],['#f5b951','液态金'],['#e6f2ff','极简冰白'],['#000000','熄灭']
+];
+var MODES = [
+  ['hardware_bar','硬件灯条','机身随 5090 温度变色，数字行 1-0 实时显示 GPU 或 CPU 占用。'],
+  ['ambilight','屏幕氛围灯','实时采样屏幕左 / 中 / 右主色，同步至后部灯带、触摸板与键盘。'],
+  ['anim_scanner','后部流光扫描','后部散热架 27 颗灯柔和往复扫描，外星人头同步呼吸。'],
+  ['anim_wave','极光波浪','机身与键盘整体柔和极光渐变流动。'],
+  ['timer','自定义倒计时','数字行 1-0 随剩余时间逐格熄灭，结束时全机提示闪烁。'],
+  ['app_auto','程序自动切灯','监测前台窗口，按预设表自动切换对应灯效方案。'],
+  ['lol_live','英雄联盟对局','读取本机对局接口：F 排与后灯条实时血量 / 蓝量条、够钱 P 键闪金、阵亡白幕与复活提醒，以及击杀、助攻、一血、多杀、推塔、先锋、巢虫、小龙、大龙、破水晶、团灭、升级、大招解锁与胜负事件。']
+];
+var MODE_ICON = {
+  hardware_bar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 19V11M10 19V6M15 19v-9M20 19V4" stroke-linecap="round"/></svg>',
+  ambilight:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="12" rx="3"/><path d="M8 20h8" stroke-linecap="round"/></svg>',
+  anim_scanner:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12h16" stroke-linecap="round"/><circle cx="14" cy="12" r="3" fill="currentColor" stroke="none"/></svg>',
+  anim_wave:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 10c2.5-3 5-3 7.5 0s5 3 7.5 0M3 15c2.5-3 5-3 7.5 0s5 3 7.5 0" stroke-linecap="round"/></svg>',
+  timer:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5" stroke-linecap="round"/></svg>',
+  app_auto:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="13" rx="3"/><path d="M8 20h8" stroke-linecap="round"/></svg>',
+  lol_live:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/></svg>'
+};
+var MODE_NAMES = {
+  idle:'空闲',hardware_bar:'硬件灯条',ambilight:'屏幕氛围灯',anim_scanner:'后部流光扫描',
+  anim_wave:'极光波浪',timer:'倒计时',app_auto:'程序自动切灯',lol_live:'英雄联盟对局'
+};
+
+var DEMO_CFG = {
+  version:1,
+  active_preset:'极光漫游',
+  presets:{
+    '极光漫游':{builtin:true,aurora:true,sub:'AW30 液态极光渐变',bar:'linear-gradient(90deg,#ff5c8a,#3be8c8,#2589ff,#8e6cff)',zones:{chassis_all:'#28d6dc',keyboard_all:'#3be8c8',head:'#62e8ff',rear_bar:'#28c6ff',touchpad:'#38d9e8',power:'#5ec8ff',fans:'#2b98ff'}},
+    '外星人青':{builtin:true,sub:'冰川液态青 · 纯净单色',bar:'linear-gradient(90deg,#00c8ff,#4be4d6,#a8f8ff)',zones:{chassis_all:'#00D8FF',keyboard_all:'#00A8CC',head:'#00FFFF',wasd:'#E8F8FF',touchpad:'#1CE0F0'}},
+    '熔岩红':{builtin:true,sub:'炽热红橙 · 竞技氛围',bar:'linear-gradient(90deg,#ff2a1f,#ff6a00,#ffb347)',zones:{chassis_all:'#FF2A00',keyboard_all:'#FF5500',head:'#FF1E00',rear_bar:'#FF6A00',touchpad:'#FF3B20'}},
+    '极简冰白':{builtin:true,sub:'克制冷白 · 低调办公',bar:'linear-gradient(90deg,#8aa0b8,#d8e6f5,#ffffff)',zones:{chassis_all:'#88A4C0',keyboard_all:'#B8CCE0',head:'#DCEAFF',touchpad:'#9BB4CC'}}
+  },
+  game_rules:{
+    cs2:{
+      flashbang:{label:'被闪光弹',zones:['all'],color:'#FFFFFF',flashes:3,holdMs:120},
+      bomb_planted:{label:'炸弹已安放',zones:['rear_bar','head','esc'],color:'#FF3000',flashes:2,holdMs:400},
+      bomb_exploded:{label:'炸弹爆炸',zones:['all'],color:'#FF6A00',flashes:3,holdMs:200},
+      bomb_defused:{label:'炸弹拆除',zones:['all'],color:'#00C8FF',flashes:2,holdMs:300},
+      low_hp:{label:'残血',zones:['head','rear_bar','wasd'],color:'#FF0000',flashes:2,holdMs:250},
+      kill:{label:'击杀',zones:['keyboard_all','head'],color:'#FFD700',flashes:1,holdMs:500},
+      round_win:{label:'回合胜利',zones:['all'],color:'#00E060',flashes:2,holdMs:400},
+      round_loss:{label:'回合失败',zones:['all'],color:'#600000',flashes:1,holdMs:800}
+    },
+    dota2:{
+      low_hp:{label:'残血',zones:['head','rear_bar','qwer'],color:'#FF0000',flashes:2,holdMs:250},
+      dead:{label:'阵亡',zones:['all'],color:'#500000',flashes:1,holdMs:1000},
+      respawn:{label:'复活',zones:['all'],color:'#00E060',flashes:1,holdMs:600},
+      killstreak:{label:'连杀',zones:['keyboard_all','head','rear_bar'],color:'#FF8C00',flashes:3,holdMs:200},
+      roshan:{label:'肉山状态变化',zones:['rear_bar','touchpad','head'],color:'#B000FF',flashes:2,holdMs:400},
+      night:{label:'入夜',zones:['chassis_all','keyboard_all'],color:'#102060',flashes:1,holdMs:800},
+      day:{label:'天亮',zones:['chassis_all','keyboard_all'],color:'#FFD890',flashes:1,holdMs:800}
+    },
+    lol:{
+      hit:{label:'受击掉血',zones:['keyboard_all','chassis_all'],color:'#FF0000',flashes:2,holdMs:200},
+      low_hp:{label:'残血告警',zones:['head','rear_bar','wasd'],color:'#FF0000',flashes:2,holdMs:250},
+      kill:{label:'击杀',zones:['keyboard_all','head','rear_bar'],color:'#FFB400',flashes:2,holdMs:250},
+      multikill:{label:'多杀',zones:['keyboard_all','head','rear_bar','touchpad'],color:'#A000FF',flashes:3,holdMs:200},
+      turret:{label:'推塔',zones:['rear_bar','head','qwer'],color:'#00DCFF',flashes:1,holdMs:800},
+      dragon:{label:'小龙',zones:['rear_bar','touchpad','fans'],color:'#FF6E00',flashes:1,holdMs:800},
+      baron:{label:'大龙',zones:['rear_bar','head','touchpad','fans'],color:'#DC00A0',flashes:2,holdMs:400},
+      ace:{label:'团灭',zones:['all'],color:'#FFE696',flashes:3,holdMs:200},
+      assist:{label:'助攻',zones:['keyboard_all','rear_bar'],color:'#40C0FF',flashes:1,holdMs:350},
+      first_blood:{label:'一血',zones:['keyboard_all','head'],color:'#FF3C00',flashes:3,holdMs:200},
+      herald:{label:'峡谷先锋',zones:['rear_bar','head','touchpad'],color:'#B040FF',flashes:1,holdMs:800},
+      horde:{label:'虚空巢虫',zones:['rear_bar','fans'],color:'#C060FF',flashes:1,holdMs:600},
+      inhib:{label:'破水晶',zones:['keyboard_all','rear_bar','head'],color:'#00FFC8',flashes:2,holdMs:300},
+      death:{label:'阵亡白幕',zones:['all'],color:'#464E5C',flashes:0,holdMs:0},
+      respawn_soon:{label:'复活倒计时',zones:['head','rear_bar','f_row'],color:'#FFFFFF',flashes:1,holdMs:150},
+      respawn:{label:'复活',zones:['all'],color:'#00E060',flashes:1,holdMs:500},
+      level_up:{label:'升级',zones:['keyboard_all','head'],color:'#FFF4C0',flashes:1,holdMs:300},
+      ult_unlock:{label:'大招解锁',zones:['qwer','head','rear_bar'],color:'#FFD700',flashes:3,holdMs:180},
+      low_mana:{label:'低蓝提醒',zones:['f_row','number_row'],color:'#3050FF',flashes:2,holdMs:200},
+      victory:{label:'胜利',zones:['all'],color:'#FFD700',flashes:3,holdMs:300},
+      defeat:{label:'失败',zones:['all'],color:'#402020',flashes:1,holdMs:1200}
+    }
+  },
+  app_profiles:[
+    {process:'JianyingPro',preset:'极光漫游',note:'剪映'},
+    {process:'steam',preset:'外星人青',note:'Steam'},
+    {process:'cs2',preset:'熔岩红',note:'CS2'},
+    {process:'dota2',preset:'极光漫游',note:'Dota 2'},
+    {process:'League of Legends',preset:'外星人青',note:'英雄联盟'},
+    {process:'msedge',preset:'极简冰白',note:'Edge 浏览器'}
+  ],
+  gpu_thresholds:{
+    bands:[
+      {max_temp:50,color:'#78C8FF',name:'冰蓝'},
+      {max_temp:65,color:'#00C850',name:'翠绿'},
+      {max_temp:75,color:'#FFAA00',name:'琥珀黄'},
+      {max_temp:999,color:'#FF0000',name:'警报红'}
+    ],
+    number_row_bar:true,bar_metric:'gpu',bar_color:'#FFFFFF'
+  },
+  webhooks:{
+    order_new:{label:'新订单 · 金色庆祝闪 3 次',zones:['all'],color:'#FFD700',flashes:3,holdMs:250},
+    live_alert:{label:'直播提醒 · 极光警报',zones:['rear_bar','head','touchpad'],color:'#FF5C8A',flashes:4,holdMs:150},
+    stealth:{label:'低调暗白',zones:['all'],color:'#202020',flashes:0,holdMs:0}
+  },
+  settings:{low_hp_percent:30,lol_hit_drop_percent:5,lol_endpoint:'https://127.0.0.1:2999/liveclientdata/allgamedata',lol_gold_remind:1300,lol_low_mana_percent:20}
+};
+var DEMO_ZONES = {zones:ZONES.map(function(z){ return {name:z[0],leds:z[2]}; })};
+
+var cfg = null, zones = [], curGame = 'cs2', studioStatus = null;
+var offline = false, selected = 'touchpad', auroraMode = true;
+var zoneColors = {}, demoModel = null, demoTick = 0, toastTimer = null;
+var keyNodes = [];
+
+// ================= Helpers =================
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function normHex(c){
+  if(!c) return null;
+  c = String(c).trim();
+  if(/^#[0-9a-fA-F]{6}$/.test(c)) return c.toUpperCase();
+  if(/^[0-9a-fA-F]{6}$/.test(c)) return '#'+c.toUpperCase();
+  return null;
+}
+function hexToRgb(c){
+  c = normHex(c) || '#000000';
+  return [parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)];
+}
+function rgbToHex(r,g,b){
+  return '#' + [r,g,b].map(function(v){ return Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0'); }).join('').toUpperCase();
+}
+function lum(c){ var rgb = hexToRgb(c); return 0.299*rgb[0]+0.587*rgb[1]+0.114*rgb[2]; }
+function mixHex(a,b,t){
+  var A = hexToRgb(a), B = hexToRgb(b);
+  return rgbToHex(A[0]+(B[0]-A[0])*t, A[1]+(B[1]-A[1])*t, A[2]+(B[2]-A[2])*t);
+}
+function hslToHex(h,s,l){
+  s/=100; l/=100;
+  var c=(1-Math.abs(2*l-1))*s, x=c*(1-Math.abs((h/60)%2-1)), m=l-c/2, r=0,g=0,b=0;
+  if(h<60){r=c;g=x}else if(h<120){r=x;g=c}else if(h<180){g=c;b=x}else if(h<240){g=x;b=c}else if(h<300){r=x;b=c}else{r=c;b=x}
+  return rgbToHex((r+m)*255,(g+m)*255,(b+m)*255);
+}
+function hexToHue(hex){
+  var rgb = hexToRgb(hex).map(function(v){return v/255;});
+  var max=Math.max(rgb[0],rgb[1],rgb[2]), min=Math.min(rgb[0],rgb[1],rgb[2]), d=max-min;
+  if(d===0) return 185;
+  var h=0;
+  if(max===rgb[0]) h=((rgb[1]-rgb[2])/d)%6;
+  else if(max===rgb[1]) h=(rgb[2]-rgb[0])/d+2;
+  else h=(rgb[0]-rgb[1])/d+4;
+  h=Math.round(h*60); if(h<0) h+=360;
+  return h;
+}
+function zoneMeta(id){
+  for(var i=0;i<ZONES.length;i++) if(ZONES[i][0]===id) return ZONES[i];
+  return [id,id,1];
+}
+function toast(msg, bad){
+  var el = $('toast');
+  el.textContent = msg;
+  el.classList.toggle('bad', !!bad);
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2400);
+}
+function switchTab(id){
+  document.querySelectorAll('.tab-view').forEach(function(s){ s.classList.toggle('on', s.id===id); });
+  document.querySelectorAll('.nav-pill button').forEach(function(b){ b.classList.toggle('on', b.dataset.tab===id); });
+}
+
+// ================= Demo Model =================
+var MODEL_ZONES = {
+  chassis:['head','rear_bar','power','fans','touchpad'],
+  keyboard:['esc','f_row','number_row','qwer','wasd','kb_rest']
+};
+function newModel(){
+  var m={};
+  MODEL_ZONES.chassis.concat(MODEL_ZONES.keyboard).forEach(function(z){ m[z]='#000000'; });
+  m.num=[]; for(var i=0;i<10;i++) m.num.push('#000000');
+  return m;
+}
+function modelSet(m,z,c){
+  c = normHex(c) || '#000000';
+  var all = MODEL_ZONES.chassis.concat(MODEL_ZONES.keyboard);
+  if(z==='all') all.forEach(function(k){ m[k]=c; });
+  else if(z==='chassis_all'||z==='chassis') MODEL_ZONES.chassis.forEach(function(k){ m[k]=c; });
+  else if(z==='keyboard_all'||z==='keyboard') MODEL_ZONES.keyboard.forEach(function(k){ m[k]=c; });
+  else if(m[z]!==undefined) m[z]=c;
+  if(z==='all'||z==='keyboard_all'||z==='keyboard'||z==='number_row') for(var i=0;i<10;i++) m.num[i]=c;
+}
+function modelApplyMap(m,map){
+  if(!map) return;
+  ['all','chassis','chassis_all','keyboard','keyboard_all'].forEach(function(k){ if(map[k]) modelSet(m,k,map[k]); });
+  Object.keys(map).forEach(function(k){ if(['all','chassis','chassis_all','keyboard','keyboard_all'].indexOf(k)<0) modelSet(m,k,map[k]); });
+}
+function modelFrame(m){
+  var rear = []; for(var i=0;i<27;i++) rear.push(m.rear_bar);
+  return {
+    head:m.head, rear_bar:m.rear_bar, rear_leds:rear, power:m.power, fans:m.fans, touchpad:m.touchpad,
+    esc:m.esc, f_row:m.f_row, number_row:m.num.slice(), qwer:m.qwer, wasd:m.wasd, kb_rest:m.kb_rest,
+    keyboard_all:m.kb_rest, chassis_all:m.rear_bar
+  };
+}
+function cloneCfg(o){ return JSON.parse(JSON.stringify(o)); }
+
+function demoStatus(){
+  var t = demoTick++;
+  var util = 18 + Math.round(5*Math.sin(t/4));
+  return {
+    ok:true, mode:'idle', activePreset:cfg&&cfg.active_preset?cfg.active_preset:'极光漫游',
+    gpu:{name:'NVIDIA GeForce RTX 5090 Laptop GPU',temp:56,util:util,power:42.0},
+    cpu:12, ram:31.5, foreground:'AlienFX Studio',
+    lastEvent:{time:'演示',text:'当前为离线预览状态'},
+    events:[{time:'演示',text:'未连接本机服务，界面支持完整交互预览'}],
+    cli:{lastExit:0}, gsi:{cs2:{count:0},dota2:{count:0}},
+    frame:modelFrame(demoModel)
+  };
+}
+
+// ================= API Layer =================
+async function api(path, body){
+  if(offline) return demoApi(path, body);
+  var opt = body===undefined ? {} : {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)};
+  try{
+    var r = await fetch(path, opt);
+    var j = await r.json();
+    if(!j.cancelled && (!r.ok || j.ok===false)) toast(j.error || (j.errors && j.errors.join('；')) || '操作失败', true);
+    return j;
+  }catch(e){
+    toast('无法连接本机灯效服务', true);
+    return {ok:false};
+  }
+}
+function demoApi(path, body){
+  body = body || {};
+  if(path==='/api/status') return Promise.resolve(demoStatus());
+  if(path==='/api/zones') return Promise.resolve(DEMO_ZONES);
+  if(path==='/api/config' && Object.keys(body).length===0) return Promise.resolve(cloneCfg(cfg));
+  if(path==='/api/config'){ cfg = cloneCfg(body); return Promise.resolve({ok:true}); }
+  if(path==='/api/off'){
+    auroraMode = false;
+    demoModel = newModel();
+    cfg.active_preset = null;
+    ZONES.forEach(function(z){ zoneColors[z[0]] = '#000000'; });
+    return Promise.resolve({ok:true,mode:'idle'});
+  }
+  if(path==='/api/paint'){
+    if(body.deletePreset){ delete cfg.presets[body.deletePreset]; return Promise.resolve({ok:true,deleted:body.deletePreset}); }
+    if(body.savePreset){ cfg.presets[body.savePreset]={builtin:false,zones:cloneCfg(body.zones||{})}; return Promise.resolve({ok:true,saved:body.savePreset}); }
+    if(body.preset && cfg.presets[body.preset]){
+      var p = cfg.presets[body.preset];
+      auroraMode = !!p.aurora;
+      demoModel = newModel();
+      modelApplyMap(demoModel, p.zones);
+      cfg.active_preset = body.preset;
+      syncZoneColorsFromFrame(modelFrame(demoModel));
+      return Promise.resolve({ok:true,activePreset:body.preset});
+    }
+    if(body.zones){
+      auroraMode = false;
+      modelApplyMap(demoModel, body.zones);
+      cfg.active_preset = null;
+      return Promise.resolve({ok:true});
+    }
+  }
+  if(path==='/api/mode'){ return Promise.resolve({ok:true,mode:body.mode||'idle'}); }
+  if(path==='/api/keys' || path==='/api/skill-slots' || path==='/api/skill-demo' || path==='/api/pick-point') return Promise.resolve({ok:false,error:'离线预览无法控制键盘，请通过桌面「A51灯效工坊」启动'});
+  if(path==='/api/simulate' || path==='/api/trigger'){
+    var c = '#4BE4D6';
+    if(path==='/api/simulate' && cfg.game_rules[body.game] && cfg.game_rules[body.game][body.event]) c = cfg.game_rules[body.game][body.event].color;
+    if(path==='/api/trigger' && cfg.webhooks[body.name]) c = cfg.webhooks[body.name].color;
+    var prev = cloneCfg(demoModel), prevAur = auroraMode;
+    auroraMode = false;
+    modelSet(demoModel,'all',c);
+    renderRig();
+    setTimeout(function(){ demoModel = prev; auroraMode = prevAur; renderRig(); }, 650);
+    return Promise.resolve({ok:true});
+  }
+  return Promise.resolve({ok:true});
+}
+
+// ================= Build 1:1 AA16250 Hardware SVG =================
+function svgEl(tag, attrs, parent){
+  var el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  if(attrs) Object.keys(attrs).forEach(function(k){ el.setAttribute(k, attrs[k]); });
+  if(parent) parent.appendChild(el);
+  return el;
+}
+
+// Silky Aurora gradient across horizontal keyboard position (0..1) matching Photos 1 & 2
+function auroraKeyColor(nx){
+  // Left coral-magenta -> warm amber-emerald -> glacial cyan -> sapphire blue
+  var stops = [
+    [0.00,'#8a6cff'],
+    [0.18,'#6f74ff'],
+    [0.36,'#4f86ff'],
+    [0.58,'#3aa8ff'],
+    [0.80,'#2fd2ee'],
+    [1.00,'#46ecd8']
+  ];
+  for(var i=0;i<stops.length-1;i++){
+    if(nx>=stops[i][0] && nx<=stops[i+1][0]){
+      var t=(nx-stops[i][0])/(stops[i+1][0]-stops[i][0]);
+      return mixHex(stops[i][1], stops[i+1][1], t);
+    }
+  }
+  return stops[stops.length-1][1];
+}
+
+function buildRig(){
+  var svg = $('rigSvg');
+  svg.innerHTML = '';
+  keyNodes = [];
+
+  var defs = svgEl('defs', {}, svg);
+
+  // Anodized Liquid-Teal & Obsidian Chassis Gradients
+  var gChassis = svgEl('linearGradient', {id:'chassisMetal',x1:'0%',y1:'0%',x2:'0%',y2:'100%'}, defs);
+  svgEl('stop',{offset:'0%','stop-color':'#1b3d4c'},gChassis);
+  svgEl('stop',{offset:'45%','stop-color':'#102a3a'},gChassis);
+  svgEl('stop',{offset:'100%','stop-color':'#0a1a2c'},gChassis);
+
+  var gShelf = svgEl('linearGradient', {id:'shelfMetal',x1:'0%',y1:'0%',x2:'0%',y2:'100%'}, defs);
+  svgEl('stop',{offset:'0%','stop-color':'#1d4252'},gShelf);
+  svgEl('stop',{offset:'100%','stop-color':'#0c2232'},gShelf);
+
+  var gWell = svgEl('linearGradient', {id:'kbWell',x1:'0%',y1:'0%',x2:'0%',y2:'100%'}, defs);
+  svgEl('stop',{offset:'0%','stop-color':'#060c18'},gWell);
+  svgEl('stop',{offset:'100%','stop-color':'#0a1424'},gWell);
+
+  var gKey = svgEl('linearGradient', {id:'keyMatte',x1:'0%',y1:'0%',x2:'0%',y2:'100%'}, defs);
+  svgEl('stop',{offset:'0%','stop-color':'#16202f'},gKey);
+  svgEl('stop',{offset:'100%','stop-color':'#0d1522'},gKey);
+
+  // Diffused Aurora Rear Ring Gradient (Default AW30)
+  var gRearAur = svgEl('linearGradient', {id:'rearAurora',x1:'0%',y1:'0%',x2:'100%',y2:'0%'}, defs);
+  svgEl('stop',{offset:'0%','stop-color':'#8b6cff'},gRearAur);
+  svgEl('stop',{offset:'30%','stop-color':'#4f7dff'},gRearAur);
+  svgEl('stop',{offset:'52%','stop-color':'#2fb8ff'},gRearAur);
+  svgEl('stop',{offset:'76%','stop-color':'#2fe0e0'},gRearAur);
+  svgEl('stop',{offset:'100%','stop-color':'#6ff2d8'},gRearAur);
+
+  // Full-Surface Frosted Glass Aurora Touchpad Gradient (Matching Photos 1, 2, 3!)
+  var gTpAur = svgEl('linearGradient', {id:'tpAurora',x1:'0%',y1:'45%',x2:'100%',y2:'55%'}, defs);
+  svgEl('stop',{offset:'0%','stop-color':'#1f7fd6'},gTpAur);
+  svgEl('stop',{offset:'28%','stop-color':'#22b4e0'},gTpAur);
+  svgEl('stop',{offset:'54%','stop-color':'#2fd8ea'},gTpAur);
+  svgEl('stop',{offset:'78%','stop-color':'#3fe6dc'},gTpAur);
+  svgEl('stop',{offset:'100%','stop-color':'#5feede'},gTpAur);
+
+  // Custom Solid-Mode Frosted Glass Touchpad Gradient (dynamically updated!)
+  var gTpCust = svgEl('linearGradient', {id:'tpCustom',x1:'0%',y1:'0%',x2:'100%',y2:'100%'}, defs);
+  svgEl('stop',{id:'tpC1',offset:'0%','stop-color':'#18a0c8'},gTpCust);
+  svgEl('stop',{id:'tpC2',offset:'52%','stop-color':'#38e0e8'},gTpCust);
+  svgEl('stop',{id:'tpC3',offset:'100%','stop-color':'#1a68a8'},gTpCust);
+
+  // Frosted glass sheen overlay for touchpad
+  var gGlass = svgEl('linearGradient', {id:'tpGlassSheen',x1:'0%',y1:'0%',x2:'0%',y2:'100%'}, defs);
+  svgEl('stop',{offset:'0%','stop-color':'#ffffff','stop-opacity':'0.26'},gGlass);
+  svgEl('stop',{offset:'38%','stop-color':'#ffffff','stop-opacity':'0.06'},gGlass);
+  svgEl('stop',{offset:'100%','stop-color':'#000000','stop-opacity':'0.14'},gGlass);
+
+  // Soft Diffused Gaussian Glow Filters
+  function addBlur(id, sd){
+    var f = svgEl('filter', {id:id,x:'-40%',y:'-40%',width:'180%',height:'180%'}, defs);
+    svgEl('feGaussianBlur', {stdDeviation:sd}, f);
+  }
+  addBlur('glowSoft', 7);
+  addBlur('glowTp', 14);
+  addBlur('glowKey', 2.8);
+  addBlur('glowHead', 6);
+
+  // Subtle drop shadow for chassis depth
+  var fDrop = svgEl('filter',{id:'deckShadow',x:'-10%',y:'-10%',width:'120%',height:'125%'},defs);
+  svgEl('feDropShadow',{dx:'0',dy:'14',stdDeviation:'16','flood-color':'#000000','flood-opacity':'0.62'},fDrop);
+
+  // ---------- 1. SCULPTED REAR THERMAL SHELF (y: 8 .. 90) ----------
+  var shelf = svgEl('g', {id:'chassisShelf'}, svg);
+  svgEl('rect',{x:68,y:10,width:784,height:76,rx:38,fill:'url(#shelfMetal)',stroke:'rgba(255,255,255,.07)','stroke-width':'1',filter:'url(#deckShadow)'},shelf);
+  // Inner recessed dark thermal deck
+  svgEl('rect',{x:86,y:20,width:748,height:56,rx:28,fill:'#07131f',stroke:'rgba(140,210,240,.07)','stroke-width':'1'},shelf);
+
+  // Rear Aurora Stadium Light Ring (rear_bar)
+  var gRear = svgEl('g',{class:'zone-hit','data-zone':'rear_bar'},shelf);
+  svgEl('rect',{id:'rearGlow',x:94,y:26,width:732,height:44,rx:22,fill:'none',stroke:'url(#rearAurora)','stroke-width':'6.5',opacity:'0.48',filter:'url(#glowSoft)'},gRear);
+  svgEl('rect',{id:'rearTube',x:94,y:26,width:732,height:44,rx:22,fill:'none',stroke:'url(#rearAurora)','stroke-width':'2.4',opacity:'0.95'},gRear);
+  svgEl('rect',{x:90,y:22,width:740,height:52,rx:26,fill:'transparent'},gRear);
+  bindZoneHit(gRear, 'rear_bar');
+
+  // Dual Recessed Dark Turbine Fans (fans)
+  var gFans = svgEl('g',{class:'zone-hit','data-zone':'fans'},shelf);
+  [234, 686].forEach(function(cx){
+    svgEl('circle',{cx:cx,cy:48,r:20,fill:'#050d18',stroke:'rgba(120,200,240,.10)','stroke-width':'1'},gFans);
+    svgEl('circle',{class:'fanGlow',cx:cx,cy:48,r:17,fill:'none',stroke:'#2be6d8','stroke-width':'2.5',opacity:'0.42',filter:'url(#glowKey)'},gFans);
+    svgEl('circle',{class:'fanRing',cx:cx,cy:48,r:17,fill:'none',stroke:'#2be6d8','stroke-width':'1.2',opacity:'0.8'},gFans);
+    // Subtle impeller blades
+    for(var a=0;a<9;a++){
+      var rad = a*40*Math.PI/180;
+      var x2 = cx + Math.cos(rad)*13.5, y2 = 48 + Math.sin(rad)*13.5;
+      svgEl('line',{x1:cx,y1:48,x2:x2.toFixed(1),y2:y2.toFixed(1),stroke:'rgba(180,200,225,.12)','stroke-width':'1.2'},gFans);
+    }
+    svgEl('circle',{cx:cx,cy:48,r:4.5,fill:'#101520',stroke:'rgba(255,255,255,.12)','stroke-width':'0.8'},gFans);
+  });
+  bindZoneHit(gFans, 'fans');
+
+  // Authentic Sculpted Center Alienhead Emblem (head)
+  var gHead = svgEl('g',{class:'zone-hit','data-zone':'head'},shelf);
+  svgEl('circle',{cx:460,cy:48,r:23,fill:'rgba(5,12,24,.90)',stroke:'rgba(110,220,240,.14)','stroke-width':'1'},gHead);
+  var alienHeadPath = 'M50.0 0.0 C56.2 0.0 63.5 1.9 68.6 3.7 C73.7 5.5 77.3 8.5 80.4 10.8 C83.5 13.2 85.4 15.6 87.3 18.0 C89.2 20.4 90.6 22.8 91.9 25.2 C93.2 27.6 94.2 29.9 95.2 32.3 C96.1 34.8 96.9 37.3 97.5 39.7 C98.0 42.1 98.3 44.5 98.6 46.9 C98.9 49.3 98.9 51.7 99.1 54.0 C99.3 56.4 99.6 58.8 99.8 61.2 C99.9 63.6 100.0 65.9 100.0 68.4 C100.0 70.8 99.8 73.3 99.5 75.8 C99.3 78.2 99.2 80.5 98.6 82.9 C98.1 85.3 97.1 87.7 96.3 90.1 C95.5 92.5 94.6 94.8 93.5 97.2 C92.5 99.6 91.2 102.0 89.8 104.4 C88.5 106.8 86.8 109.4 85.2 111.8 C83.7 114.2 82.2 116.6 80.6 118.9 C79.0 121.3 77.3 123.7 75.5 126.1 C73.7 128.5 72.1 130.9 69.8 133.3 C67.4 135.6 64.7 138.6 61.4 140.4 C58.1 142.2 53.8 144.1 50.0 144.1 C46.2 144.1 41.9 142.2 38.6 140.4 C35.3 138.6 32.6 135.6 30.2 133.3 C27.9 130.9 26.3 128.5 24.5 126.1 C22.7 123.7 21.0 121.3 19.4 118.9 C17.8 116.6 16.3 114.2 14.8 111.8 C13.2 109.4 11.5 106.8 10.2 104.4 C8.8 102.0 7.5 99.6 6.5 97.2 C5.4 94.8 4.5 92.5 3.7 90.1 C2.9 87.7 1.9 85.3 1.4 82.9 C0.8 80.5 0.7 78.2 0.5 75.8 C0.2 73.3 0.0 70.8 0.0 68.4 C-0.0 65.9 0.1 63.6 0.2 61.2 C0.4 58.8 0.7 56.4 0.9 54.0 C1.1 51.7 1.1 49.3 1.4 46.9 C1.7 44.5 2.0 42.1 2.5 39.7 C3.1 37.3 3.9 34.8 4.8 32.3 C5.8 29.9 6.8 27.6 8.1 25.2 C9.4 22.8 10.8 20.4 12.7 18.0 C14.6 15.6 16.5 13.2 19.6 10.8 C22.7 8.5 26.3 5.5 31.4 3.7 C36.5 1.9 43.8 0.0 50.0 0.0 Z M10.2 74.1 C9.7 74.5 8.3 75.5 7.8 76.2 C7.4 76.9 7.7 77.6 7.6 78.3 C7.6 79.0 7.5 79.7 7.6 80.4 C7.7 81.1 7.9 81.8 8.1 82.5 C8.2 83.1 8.4 83.8 8.6 84.5 C8.7 85.2 8.9 85.9 9.2 86.6 C9.5 87.3 10.0 88.0 10.4 88.7 C10.7 89.4 11.0 90.1 11.3 90.8 C11.7 91.5 12.0 92.1 12.5 92.8 C12.9 93.5 13.5 94.2 14.1 94.9 C14.7 95.6 15.2 96.3 15.9 97.0 C16.7 97.7 17.8 98.4 18.7 99.1 C19.6 99.8 20.1 100.5 21.2 101.2 C22.4 101.8 23.9 102.5 25.6 103.2 C27.4 103.9 29.1 105.0 31.6 105.3 C34.1 105.7 39.1 105.7 40.6 105.3 C42.2 105.0 40.9 103.9 40.6 103.2 C40.4 102.5 39.7 101.8 39.3 101.2 C38.8 100.5 38.5 99.8 38.1 99.1 C37.7 98.4 37.4 97.7 37.0 97.0 C36.5 96.3 35.8 95.6 35.3 94.9 C34.8 94.2 34.5 93.5 34.0 92.8 C33.4 92.1 32.7 91.5 32.1 90.8 C31.5 90.1 31.1 89.4 30.5 88.7 C29.9 88.0 29.1 87.3 28.4 86.6 C27.7 85.9 27.1 85.2 26.3 84.5 C25.6 83.8 24.7 83.1 23.8 82.5 C22.9 81.8 21.9 81.1 21.0 80.4 C20.1 79.7 19.6 79.0 18.5 78.3 C17.4 77.6 15.6 76.9 14.3 76.2 C13.0 75.5 11.5 74.5 10.8 74.1 C10.2 73.8 10.7 73.8 10.2 74.1 Z M89.8 74.1 C90.3 74.5 91.7 75.5 92.2 76.2 C92.6 76.9 92.3 77.6 92.4 78.3 C92.4 79.0 92.5 79.7 92.4 80.4 C92.3 81.1 92.1 81.8 91.9 82.5 C91.8 83.1 91.6 83.8 91.5 84.5 C91.3 85.2 91.1 85.9 90.8 86.6 C90.5 87.3 90.0 88.0 89.6 88.7 C89.3 89.4 89.0 90.1 88.7 90.8 C88.3 91.5 88.0 92.1 87.5 92.8 C87.1 93.5 86.5 94.2 85.9 94.9 C85.3 95.6 84.8 96.3 84.1 97.0 C83.3 97.7 82.2 98.4 81.3 99.1 C80.4 99.8 79.9 100.5 78.8 101.2 C77.6 101.8 76.1 102.5 74.4 103.2 C72.6 103.9 70.9 105.0 68.4 105.3 C65.9 105.7 60.9 105.7 59.4 105.3 C57.8 105.0 59.1 103.9 59.4 103.2 C59.6 102.5 60.3 101.8 60.7 101.2 C61.2 100.5 61.5 99.8 61.9 99.1 C62.3 98.4 62.6 97.7 63.0 97.0 C63.5 96.3 64.2 95.6 64.7 94.9 C65.2 94.2 65.5 93.5 66.0 92.8 C66.6 92.1 67.3 91.5 67.9 90.8 C68.5 90.1 68.9 89.4 69.5 88.7 C70.1 88.0 70.9 87.3 71.6 86.6 C72.3 85.9 72.9 85.2 73.7 84.5 C74.4 83.8 75.3 83.1 76.2 82.5 C77.1 81.8 78.1 81.1 79.0 80.4 C79.9 79.7 80.4 79.0 81.5 78.3 C82.6 77.6 84.4 76.9 85.7 76.2 C87.0 75.5 88.5 74.5 89.2 74.1 C89.8 73.8 89.3 73.8 89.8 74.1 Z';
+  var gHeadInner = svgEl('g',{transform:'translate(449.0, 32.2) scale(0.22)'},gHead);
+  svgEl('path',{id:'headGlow',d:alienHeadPath,'fill-rule':'evenodd',fill:'#62e8ff',opacity:'0.52',filter:'url(#glowHead)'},gHeadInner);
+  svgEl('path',{id:'headShape',d:alienHeadPath,'fill-rule':'evenodd',fill:'#72f0ff'},gHeadInner);
+  bindZoneHit(gHead, 'head');
+
+  // ---------- 2. SCULPTED AREA-51 C-DECK BODY (y: 102 .. 500) ----------
+  var deck = svgEl('g', {}, svg);
+  svgEl('rect',{x:20,y:104,width:880,height:394,rx:22,fill:'url(#chassisMetal)',stroke:'rgba(120,210,230,.16)','stroke-width':'1',filter:'url(#deckShadow)'},deck);
+  // Subtle upper anodized highlight line
+  svgEl('line',{x1:46,y1:105,x2:874,y2:105,stroke:'rgba(140,230,240,.22)','stroke-width':'1'},deck);
+
+  // Subtle recessed speaker grilles flanking keyboard (Left & Right micro-perforated dot matrix!)
+  function drawSpeakerGrille(gx, gy, gw, gh){
+    var g = svgEl('g',{opacity:'0.75'},deck);
+    svgEl('rect',{x:gx,y:gy,width:gw,height:gh,rx:6,fill:'rgba(5,7,12,.45)',stroke:'rgba(255,255,255,.03)','stroke-width':'0.8'},g);
+    var cols = 5, rows = 30;
+    var dx = (gw-10)/(cols-1), dy = (gh-16)/(rows-1);
+    for(var r=0;r<rows;r++){
+      for(var c=0;c<cols;c++){
+        svgEl('circle',{cx:(gx+5+c*dx).toFixed(1),cy:(gy+8+r*dy).toFixed(1),r:'0.95',fill:'#020810'},g);
+      }
+    }
+  }
+  drawSpeakerGrille(40, 126, 36, 236);
+  drawSpeakerGrille(844, 126, 36, 236);
+
+  // Recessed Keyboard Well
+  var kbX = 88, kbY = 122, kbW = 744, kbH = 246;
+  svgEl('rect',{x:kbX,y:kbY,width:kbW,height:kbH,rx:11,fill:'url(#kbWell)',stroke:'rgba(255,255,255,.05)','stroke-width':'1'},deck);
+
+  // ---------- EXACT 1:1 AA16250 16-UNIT KEYBOARD LAYOUT (Photo 2 verified!) ----------
+  var U = 45.75; // 16 * 45.75 = 732px exact inside 744px well (6px padding each side)
+  var GAP = 3.8;
+  var startX = kbX + 6;
+  var startY = kbY + 7;
+  var rowH = [30, 36, 36, 36, 36, 38];
+  var rowGap = 4;
+
+  // Each key: [label, units, zone, subIndex(optional), isIcon(optional)]
+  var ROWS = [
+    // Row 1: 16 keys across 15u (0.9375u each) + 1u Top-Right Power Key = 16u EXACT
+    [
+      ['ESC',0.9375,'esc'],['M1',0.9375,'f_row'],['M2',0.9375,'f_row'],['M3',0.9375,'f_row'],['M4',0.9375,'f_row'],
+      ['F5',0.9375,'f_row'],['F6',0.9375,'f_row'],['F7',0.9375,'f_row'],['F8',0.9375,'f_row'],['F9',0.9375,'f_row'],
+      ['F10',0.9375,'f_row'],['F11',0.9375,'f_row'],['F12',0.9375,'f_row'],['HOME',0.9375,'keyboard_all'],
+      ['END',0.9375,'keyboard_all'],['DEL',0.9375,'keyboard_all'],['⏻',1.0,'power',null,'power']
+    ],
+    // Row 2: 13×1u + 2u Backspace + 1u Mic Mute = 16u EXACT
+    [
+      ['~',1,'keyboard_all'],['1',1,'number_row',0],['2',1,'number_row',1],['3',1,'number_row',2],['4',1,'number_row',3],
+      ['5',1,'number_row',4],['6',1,'number_row',5],['7',1,'number_row',6],['8',1,'number_row',7],['9',1,'number_row',8],
+      ['0',1,'number_row',9],['-',1,'keyboard_all'],['=',1,'keyboard_all'],['←',2,'keyboard_all'],['MIC',1,'keyboard_all',null,'mic']
+    ],
+    // Row 3: 1.5u Tab + 12×1u + 1.5u  + 1u Mute = 16u EXACT
+    [
+      ['TAB',1.5,'keyboard_all'],['Q',1,'qwer'],['W',1,'wasd'],['E',1,'qwer'],['R',1,'qwer'],['T',1,'keyboard_all'],
+      ['Y',1,'keyboard_all'],['U',1,'keyboard_all'],['I',1,'keyboard_all'],['O',1,'keyboard_all'],['P',1,'keyboard_all'],
+      ['[',1,'keyboard_all'],[']',1,'keyboard_all'],['\\',1.5,'keyboard_all'],['MUTE',1,'keyboard_all',null,'mute']
+    ],
+    // Row 4: 1.75u Caps + 11×1u + 2.25u Enter + 1u Vol+ = 16u EXACT
+    [
+      ['CAPS',1.75,'keyboard_all'],['A',1,'wasd'],['S',1,'wasd'],['D',1,'wasd'],['F',1,'keyboard_all'],['G',1,'keyboard_all'],
+      ['H',1,'keyboard_all'],['J',1,'keyboard_all'],['K',1,'keyboard_all'],['L',1,'keyboard_all'],[';',1,'keyboard_all'],
+      ["'",1,'keyboard_all'],['ENTER',2.25,'keyboard_all'],['VOL+',1,'keyboard_all',null,'volup']
+    ],
+    // Row 5: 2.25u Shift + 10×1u + 1.75u Shift + 1u Up + 1u Vol- = 16u EXACT
+    [
+      ['SHIFT',2.25,'keyboard_all'],['Z',1,'keyboard_all'],['X',1,'keyboard_all'],['C',1,'keyboard_all'],['V',1,'keyboard_all'],
+      ['B',1,'keyboard_all'],['N',1,'keyboard_all'],['M',1,'keyboard_all'],[',',1,'keyboard_all'],['.',1,'keyboard_all'],
+      ['/',1,'keyboard_all'],['SHIFT',1.75,'keyboard_all'],['▲',1,'keyboard_all'],['VOL-',1,'keyboard_all',null,'voldn']
+    ],
+    // Row 6: 1.25 Ctrl + 1 Fn + 1 Win + 1 Alt + 5.75 Space + 1 Alt + 1 Menu + 1 Ctrl + 1 Left + 1 Down + 1 Right = 16u EXACT
+    [
+      ['CTRL',1.25,'keyboard_all'],['FN',1,'keyboard_all'],['WIN',1,'keyboard_all'],['ALT',1,'keyboard_all'],
+      ['',5.75,'keyboard_all'],['ALT',1,'keyboard_all'],['⊞',1,'keyboard_all'],['CTRL',1,'keyboard_all'],
+      ['◀',1,'keyboard_all'],['▼',1,'keyboard_all'],['▶',1,'keyboard_all']
+    ]
+  ];
+
+  var gKeys = svgEl('g', {}, deck);
+  var curY = startY;
+  ROWS.forEach(function(row, rIdx){
+    var h = rowH[rIdx];
+    var curX = startX;
+    row.forEach(function(k, cIdx){
+      var label = k[0], units = k[1], z = k[2], numIdx = k[3], iconType = k[4];
+      var w = units * U - GAP;
+      var nx = ((curX - startX) + w/2) / (16 * U);
+      var kg = svgEl('g', {class:'keycap','data-zone':z}, gKeys);
+
+      // Soft diffused under-keycap glow (underneath matte cap)
+      var under = svgEl('rect',{
+        x:(curX+1).toFixed(1), y:(curY+1).toFixed(1),
+        width:(w-2).toFixed(1), height:(h-2).toFixed(1),
+        rx:5, fill:'none', stroke:'#2ce2dc', 'stroke-width':'2.2',
+        opacity:'0.38', filter:'url(#glowKey)'
+      }, kg);
+
+      // Matte anodized obsidian keycap body
+      var body = svgEl('rect',{
+        class:'k-body',
+        x:curX.toFixed(1), y:curY.toFixed(1),
+        width:w.toFixed(1), height:h.toFixed(1),
+        rx:5, fill:'url(#keyMatte)',
+        stroke:'rgba(255,255,255,.065)', 'stroke-width':'0.85'
+      }, kg);
+
+      // Subtle top bevel catchlight
+      svgEl('line',{
+        x1:(curX+4).toFixed(1), y1:(curY+0.9).toFixed(1),
+        x2:(curX+w-4).toFixed(1), y2:(curY+0.9).toFixed(1),
+        stroke:'rgba(255,255,255,.07)','stroke-width':'0.7'
+      }, kg);
+
+      var cx = curX + w/2, cy = curY + h/2;
+      var legendEl = null;
+
+      if(iconType==='power'){
+        // Sleek illuminated circular Power Icon
+        legendEl = svgEl('g',{stroke:'#62e8ff',fill:'none','stroke-width':'1.5','stroke-linecap':'round'},kg);
+        svgEl('path',{d:'M'+(cx-4.2).toFixed(1)+' '+(cy-2.4).toFixed(1)+' a5.4 5.4 0 1 0 8.4 0'},legendEl);
+        svgEl('line',{x1:cx.toFixed(1),y1:(cy-5.8).toFixed(1),x2:cx.toFixed(1),y2:(cy-0.5).toFixed(1)},legendEl);
+      } else if(iconType==='mic'){
+        legendEl = svgEl('g',{stroke:'#6ea8ff',fill:'none','stroke-width':'1.25','stroke-linecap':'round'},kg);
+        svgEl('rect',{x:(cx-2.3).toFixed(1),y:(cy-5).toFixed(1),width:'4.6',height:'6.8',rx:'2.3'},legendEl);
+        svgEl('path',{d:'M'+(cx-4.4).toFixed(1)+' '+(cy-0.2).toFixed(1)+' a4.4 4.4 0 0 0 8.8 0'},legendEl);
+        svgEl('line',{x1:(cx-4.5).toFixed(1),y1:(cy-4.5).toFixed(1),x2:(cx+4.5).toFixed(1),y2:(cy+4.5).toFixed(1)},legendEl);
+      } else if(iconType==='mute' || iconType==='volup' || iconType==='voldn'){
+        legendEl = svgEl('g',{stroke:'#6ea8ff',fill:'none','stroke-width':'1.25','stroke-linecap':'round','stroke-linejoin':'round'},kg);
+        svgEl('path',{d:'M'+(cx-5).toFixed(1)+' '+(cy-1.8).toFixed(1)+' h2.4 l3-2.8 v9.2 l-3-2.8 h-2.4 z'},legendEl);
+        if(iconType==='mute'){
+          svgEl('path',{d:'M'+(cx+2.2).toFixed(1)+' '+(cy-2).toFixed(1)+' l3.4 4 M'+(cx+5.6).toFixed(1)+' '+(cy-2).toFixed(1)+' l-3.4 4'},legendEl);
+        } else if(iconType==='volup'){
+          svgEl('path',{d:'M'+(cx+2.5).toFixed(1)+' '+(cy-2.4).toFixed(1)+' a3.6 3.6 0 0 1 0 4.8 M'+(cx+4.8).toFixed(1)+' '+(cy-4).toFixed(1)+' a6 6 0 0 1 0 8'},legendEl);
+        } else {
+          svgEl('path',{d:'M'+(cx+2.8).toFixed(1)+' '+(cy-2.2).toFixed(1)+' a3.4 3.4 0 0 1 0 4.4'},legendEl);
+        }
+      } else if(label){
+        var fs = label.length > 3 ? 7.6 : (label.length > 1 ? 8.8 : 10.6);
+        legendEl = svgEl('text',{
+          x:cx.toFixed(1), y:(cy+fs*0.35).toFixed(1),
+          'text-anchor':'middle', 'font-size':fs,
+          'font-family':'var(--font)', 'font-weight':label.length===1?'500':'600',
+          'letter-spacing':label.length>1?'0.04em':'0',
+          fill:'#8ae8ff'
+        }, kg);
+        legendEl.textContent = label;
+      }
+
+      bindZoneHit(kg, z);
+      keyNodes.push({zone:z, numIdx:numIdx, nx:nx, under:under, body:body, legend:legendEl, isStrokeIcon:!!iconType, g:kg, lightId:keyNodeId(label, rIdx, cIdx)});
+      kg.addEventListener('click', function(e){ if(perKeyMode){ e.stopImmediatePropagation(); e.stopPropagation(); onKeyCapClick(keyNodes[keyNodes.length-1]); } }, true);
+      curX += units * U;
+    });
+    curY += h + rowGap;
+  });
+
+  // ---------- 3. FULL-SURFACE FROSTED GLASS AURORA TOUCHPAD (Photos 1, 2, 3!) ----------
+  var tpX = 320, tpY = 386, tpW = 280, tpH = 94;
+  var gTp = svgEl('g',{class:'zone-hit',id:'touchpadGroup','data-zone':'touchpad'},deck);
+  // Ambient glow cast onto dark anodized palmrest
+  svgEl('rect',{id:'tpHalo',x:tpX-3,y:tpY-3,width:tpW+6,height:tpH+6,rx:11,fill:'url(#tpAurora)',opacity:'0.42',filter:'url(#glowTp)'},gTp);
+  // Full-surface luminous frosted glass touchpad fill
+  svgEl('rect',{id:'tpFill',x:tpX,y:tpY,width:tpW,height:tpH,rx:8,fill:'url(#tpAurora)',opacity:'0.92'},gTp);
+  // Frosted glass specular sheen
+  svgEl('rect',{x:tpX,y:tpY,width:tpW,height:tpH,rx:8,fill:'url(#tpGlassSheen)',pointerEvents:'none'},gTp);
+  // Razor-thin anodized glass bevel rim
+  svgEl('rect',{id:'tpRim',x:tpX,y:tpY,width:tpW,height:tpH,rx:8,fill:'none',stroke:'rgba(255,255,255,.32)','stroke-width':'1.1'},gTp);
+  bindZoneHit(gTp, 'touchpad');
+
+  // Selection highlight frame (subtle soft hairline, never loud!)
+  svgEl('rect',{id:'selRing',x:0,y:0,width:0,height:0,rx:10,fill:'none',stroke:'rgba(255,255,255,.45)','stroke-width':'1.2','stroke-dasharray':'4 3',opacity:'0','pointer-events':'none'},svg);
+}
+
+function bindZoneHit(node, zone){
+  node.addEventListener('click', function(e){
+    e.stopPropagation();
+    selectZone(zone);
+  });
+  node.addEventListener('mouseenter', function(){
+    var m = zoneMeta(zone);
+    var h = $('stageHint');
+    h.textContent = m[1] + ' · ' + m[2] + ' LED';
+    h.classList.add('active');
+  });
+  node.addEventListener('mouseleave', function(){
+    var m = zoneMeta(selected);
+    var h = $('stageHint');
+    h.textContent = '当前选中：' + m[1] + ' · 点击任意区域切换';
+    h.classList.remove('active');
+  });
+}
+
+// ================= Render Hardware Lights =================
+function currentFrame(){
+  if(studioStatus && studioStatus.frame) return studioStatus.frame;
+  return modelFrame(demoModel || newModel());
+}
+
+function renderRig(){
+  var f = currentFrame();
+  var head = normHex(f.head) || '#000000';
+  var rear = normHex(f.rear_bar) || '#000000';
+  var power = normHex(f.power) || '#000000';
+  var fans = normHex(f.fans) || '#000000';
+  var tp = normHex(f.touchpad) || '#000000';
+
+  // Rear shelf ring
+  var rearLit = lum(rear) > 8;
+  var rTube = $('rearTube'), rGlow = $('rearGlow');
+  if(auroraMode && rearLit){
+    rTube.setAttribute('stroke','url(#rearAurora)');
+    rGlow.setAttribute('stroke','url(#rearAurora)');
+    rTube.setAttribute('opacity','0.96');
+    rGlow.setAttribute('opacity','0.52');
+  } else {
+    rTube.setAttribute('stroke', rearLit ? rear : '#1d2432');
+    rGlow.setAttribute('stroke', rear);
+    rTube.setAttribute('opacity', rearLit ? '0.94' : '0.7');
+    rGlow.setAttribute('opacity', rearLit ? '0.48' : '0');
+  }
+
+  // Alienhead
+  var headLit = lum(head) > 8;
+  $('headShape').setAttribute('fill', headLit ? head : '#1c2330');
+  $('headGlow').setAttribute('fill', head);
+  $('headGlow').setAttribute('opacity', headLit ? '0.52' : '0');
+
+  // Fans
+  var fanLit = lum(fans) > 8;
+  document.querySelectorAll('.fanRing').forEach(function(el){
+    el.setAttribute('stroke', fanLit ? (auroraMode ? '#32d8dc' : fans) : '#1a202c');
+    el.setAttribute('opacity', fanLit ? '0.82' : '0.6');
+  });
+  document.querySelectorAll('.fanGlow').forEach(function(el){
+    el.setAttribute('stroke', auroraMode ? '#32d8dc' : fans);
+    el.setAttribute('opacity', fanLit ? '0.40' : '0');
+  });
+
+  // Full-surface frosted glass touchpad
+  var tpLit = lum(tp) > 8;
+  var tpFill = $('tpFill'), tpHalo = $('tpHalo'), tpRim = $('tpRim');
+  if(auroraMode && tpLit){
+    tpFill.setAttribute('fill','url(#tpAurora)');
+    tpFill.setAttribute('opacity','0.94');
+    tpHalo.setAttribute('fill','url(#tpAurora)');
+    tpHalo.setAttribute('opacity','0.44');
+    tpRim.setAttribute('stroke','rgba(255,255,255,.34)');
+  } else if(tpLit){
+    $('tpC1').setAttribute('stop-color', mixHex(tp, '#0d1b38', 0.28));
+    $('tpC2').setAttribute('stop-color', mixHex(tp, '#ffffff', 0.16));
+    $('tpC3').setAttribute('stop-color', mixHex(tp, '#081020', 0.36));
+    tpFill.setAttribute('fill','url(#tpCustom)');
+    tpFill.setAttribute('opacity','0.88');
+    tpHalo.setAttribute('fill', tp);
+    tpHalo.setAttribute('opacity','0.34');
+    tpRim.setAttribute('stroke', mixHex(tp, '#ffffff', 0.45));
+  } else {
+    tpFill.setAttribute('fill','#0d111a');
+    tpFill.setAttribute('opacity','1');
+    tpHalo.setAttribute('opacity','0');
+    tpRim.setAttribute('stroke','rgba(255,255,255,.08)');
+  }
+
+  // Keyboard keys
+  var numArr = Array.isArray(f.number_row) ? f.number_row : [];
+  var keyMap = (!auroraMode && f.keys && typeof f.keys === 'object') ? f.keys : null;
+  keyNodes.forEach(function(k){
+    var c = '#000000';
+    var pk = (keyMap && k.lightId!=null) ? normHex(keyMap[String(k.lightId)]) : null;
+    if(pk) c = pk;
+    else if(k.zone==='power') c = power;
+    else if(k.zone==='esc') c = normHex(f.esc) || '#000000';
+    else if(k.zone==='wasd') c = normHex(f.wasd) || '#000000';
+    else if(k.zone==='qwer') c = normHex(f.qwer) || '#000000';
+    else if(k.zone==='f_row') c = normHex(f.f_row) || '#000000';
+    else if(k.zone==='number_row') c = normHex(numArr[k.numIdx]) || normHex(f.kb_rest) || '#000000';
+    else c = normHex(f.kb_rest) || normHex(f.keyboard_all) || '#000000';
+
+    var lit = lum(c) > 8;
+    var disp = (auroraMode && lit) ? auroraKeyColor(k.nx) : c;
+    k.under.setAttribute('stroke', disp);
+    k.under.setAttribute('opacity', lit ? '0.52' : '0');
+    k.body.setAttribute('stroke', lit ? mixHex(disp, '#182030', 0.72) : 'rgba(255,255,255,.05)');
+    if(k.legend){
+      var legCol = lit ? mixHex(disp, '#ffffff', 0.36) : '#414b5e';
+      if(k.isStrokeIcon) k.legend.setAttribute('stroke', legCol);
+      else k.legend.setAttribute('fill', legCol);
+    }
+  });
+
+  // Keep UI accent color steady (AW30 cyan) so buttons never flash during live animations
+  document.documentElement.style.setProperty('--acc-rgb', '75,228,214');
+}
+
+// ================= Inspector & Zones =================
+function syncZoneColorsFromFrame(f){
+  if(!f) return;
+  zoneColors.head = normHex(f.head) || '#000000';
+  zoneColors.rear_bar = normHex(f.rear_bar) || '#000000';
+  zoneColors.power = normHex(f.power) || '#000000';
+  zoneColors.fans = normHex(f.fans) || '#000000';
+  zoneColors.touchpad = normHex(f.touchpad) || '#000000';
+  zoneColors.esc = normHex(f.esc) || '#000000';
+  zoneColors.wasd = normHex(f.wasd) || '#000000';
+  zoneColors.qwer = normHex(f.qwer) || '#000000';
+  zoneColors.number_row = (Array.isArray(f.number_row) && normHex(f.number_row[0])) || normHex(f.kb_rest) || '#000000';
+  zoneColors.f_row = normHex(f.f_row) || '#000000';
+  zoneColors.chassis_all = normHex(f.rear_bar) || '#000000';
+  zoneColors.keyboard_all = normHex(f.kb_rest) || normHex(f.keyboard_all) || '#000000';
+  zoneColors.all = normHex(f.rear_bar) || '#000000';
+}
+
+function renderZoneList(){
+  var box = $('zoneList');
+  box.innerHTML = '';
+  ZONES.forEach(function(z){
+    var id = z[0], name = z[1], leds = z[2];
+    var col = zoneColors[id] || '#38D9E8';
+    var item = document.createElement('div');
+    item.className = 'zone-item' + (id===selected ? ' sel' : '');
+    item.dataset.zone = id;
+    var lit = lum(col) > 10;
+    item.innerHTML =
+      '<span class="z-dot" style="background:' + esc(col) + ';box-shadow:' + (lit ? ('0 0 8px '+esc(col)) : 'none') + '"></span>' +
+      '<span class="z-name">' + esc(name) + '</span>' +
+      '<span class="z-cnt">' + leds + '</span>';
+    item.onclick = function(){ selectZone(id); };
+    box.appendChild(item);
+  });
+}
+
+function selectZone(id){
+  selected = id;
+  var m = zoneMeta(id);
+  $('inspName').textContent = m[1];
+  $('inspMeta').textContent = m[2] + ' LED';
+  $('stageHint').textContent = '当前选中：' + m[1] + ' · 点击任意区域切换';
+  var col = normHex(zoneColors[id]) || '#38D9E8';
+  setInspectorColor(col, false);
+  document.querySelectorAll('#zoneList .zone-item').forEach(function(el){
+    el.classList.toggle('sel', el.dataset.zone === id);
+  });
+}
+
+function setInspectorColor(hex, updateHueBar){
+  hex = normHex(hex) || '#000000';
+  $('inspHex').value = hex;
+  $('inspPicker').value = hex;
+  $('orbWrap').style.background = hex;
+  $('orbWrap').style.boxShadow = lum(hex) > 12 ? ('0 0 18px ' + hex + '66') : 'none';
+  if(updateHueBar !== false){
+    var h = hexToHue(hex);
+    $('hueThumb').style.left = Math.round((h/360)*100) + '%';
+  }
+}
+
+function buildSwatches(){
+  var box = $('swatches');
+  box.innerHTML = '';
+  SWATCHES.forEach(function(sw){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'sw-dot' + (sw[0]==='#000000' ? ' off-dot' : '');
+    b.style.background = sw[0];
+    b.title = sw[1];
+    b.onclick = function(){
+      setInspectorColor(sw[0]);
+      applyColorToZone(selected, sw[0]);
+    };
+    box.appendChild(b);
+  });
+}
+
+function setupHueBar(){
+  var bar = $('hueBar');
+  var dragging = false;
+  function pickAt(clientX){
+    var rect = bar.getBoundingClientRect();
+    var pct = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    $('hueThumb').style.left = (pct*100).toFixed(1) + '%';
+    var hex = hslToHex(pct * 360, 86, 58);
+    setInspectorColor(hex, false);
+    zoneColors[selected] = hex;
+    auroraMode = false;
+    if(offline){ modelSet(demoModel, selected, hex); renderRig(); }
+    renderZoneList();
+  }
+  bar.addEventListener('mousedown', function(e){ dragging = true; pickAt(e.clientX); });
+  window.addEventListener('mousemove', function(e){ if(dragging) pickAt(e.clientX); });
+  window.addEventListener('mouseup', function(){ if(dragging){ dragging = false; applyToSelected(); } });
+}
+
+async function applyColorToZone(z, hex){
+  hex = normHex(hex);
+  if(!hex){ toast('色值格式应为 #RRGGBB', true); return; }
+  auroraMode = false;
+  zoneColors[z] = hex;
+  if(z==='all') ZONES.forEach(function(x){ zoneColors[x[0]] = hex; });
+  else if(z==='chassis_all') ['head','rear_bar','power','fans','touchpad','chassis_all'].forEach(function(k){ zoneColors[k]=hex; });
+  else if(z==='keyboard_all') ['esc','wasd','qwer','number_row','f_row','keyboard_all'].forEach(function(k){ zoneColors[k]=hex; });
+  renderZoneList();
+  var map = {}; map[z] = hex;
+  var r = await api('/api/paint', {zones:map});
+  if(r && r.ok !== false){
+    toast('已应用到 ' + zoneMeta(z)[1]);
+    await refresh();
+  }
+}
+
+function applyToSelected(){
+  applyColorToZone(selected, $('inspHex').value);
+}
+
+async function applyPaint(clearFirst){
+  var map = {};
+  ['head','rear_bar','power','fans','touchpad','esc','wasd','qwer','number_row','f_row'].forEach(function(k){
+    if(zoneColors[k]) map[k] = zoneColors[k];
+  });
+  var body = {zones:map};
+  if(clearFirst) body.base = '#000000';
+  auroraMode = false;
+  var r = await api('/api/paint', body);
+  if(r && r.ok !== false){ toast('已下发全部分区配色'); await refresh(); }
+}
+
+async function paintAllZones(){
+  var hex = normHex($('inspHex').value) || '#38D9E8';
+  await applyColorToZone('all', hex);
+}
+
+// ================= Presets =================
+function presetBarGradient(p){
+  if(p && p.bar) return p.bar;
+  var z = (p && p.zones) || {};
+  var cols = [z.rear_bar, z.head, z.touchpad, z.keyboard_all, z.chassis_all].filter(Boolean);
+  if(cols.length===0) return 'linear-gradient(90deg,#3be8d8,#2589ff)';
+  if(cols.length===1) return cols[0];
+  return 'linear-gradient(90deg,' + cols.slice(0,3).join(',') + ')';
+}
+function presetSub(name, p){
+  if(p && p.sub) return p.sub;
+  var n = p && p.zones ? Object.keys(p.zones).length : 0;
+  return (p && p.builtin ? '内置方案' : '自定义预设') + ' · ' + n + ' 分区';
+}
+
+function renderPresets(){
+  var box = $('presetList');
+  box.innerHTML = '';
+  if(!cfg || !cfg.presets) return;
+  var active = studioStatus ? studioStatus.activePreset : cfg.active_preset;
+  Object.keys(cfg.presets).forEach(function(name){
+    var p = cfg.presets[name];
+    var card = document.createElement('div');
+    card.className = 'preset-card' + (active===name ? ' on' : '');
+    card.setAttribute('role','button');
+    card.tabIndex = 0;
+    card.innerHTML =
+      '<div class="preset-bar" style="background:' + esc(presetBarGradient(p)) + '"></div>' +
+      '<div class="preset-head">' +
+        '<span class="preset-name">' + esc(name) + '</span>' +
+        (!p.builtin ? '<button type="button" class="preset-del" title="删除预设">×</button>' : '') +
+      '</div>' +
+      '<div class="preset-sub">' + esc(presetSub(name, p)) + '</div>';
+    card.onclick = function(){ applyPreset(name); };
+    var del = card.querySelector('.preset-del');
+    if(del){
+      del.onclick = function(e){ e.stopPropagation(); deletePreset(name); };
+    }
+    box.appendChild(card);
+  });
+}
+
+async function applyPreset(name){
+  var p = cfg && cfg.presets ? cfg.presets[name] : null;
+  auroraMode = !!(p && p.aurora);
+  var r = await api('/api/paint', {preset:name});
+  if(r && r.ok !== false){
+    toast('已切换预设：' + name);
+    await refresh();
+  }
+}
+
+async function savePreset(){
+  var name = $('presetName').value.trim();
+  if(!name){ toast('请先输入预设名称', true); return; }
+  var map = {};
+  ['head','rear_bar','power','fans','touchpad','esc','wasd','qwer','number_row','f_row','chassis_all','keyboard_all'].forEach(function(k){
+    if(zoneColors[k]) map[k] = zoneColors[k];
+  });
+  var r = await api('/api/paint', {savePreset:name, zones:map, apply:false});
+  if(r && r.ok !== false){
+    $('presetName').value = '';
+    toast('已保存预设：' + name);
+    await loadConfig();
+  }
+}
+
+async function deletePreset(name){
+  var r = await api('/api/paint', {deletePreset:name});
+  if(r && r.ok !== false){ toast('已删除预设：' + name); await loadConfig(); }
+}
+
+async function allOff(){
+  auroraMode = false;
+  var r = await api('/api/off', {});
+  if(r && r.ok !== false){ toast('已熄灭全部灯光'); await refresh(); }
+}
+
+// ================= Modes / Apps / Bands =================
+var lastRenderedMode = null;
+function renderModes(){
+  var cur = studioStatus ? studioStatus.mode : 'idle';
+  $('modeStatusLine').textContent = '当前模式：' + (MODE_NAMES[cur] || cur);
+  if(cur === lastRenderedMode) return;
+  lastRenderedMode = cur;
+  var box = $('modeGrid');
+  box.innerHTML = '';
+  $('modeStatusLine').textContent = '当前模式：' + (MODE_NAMES[cur] || cur);
+  MODES.forEach(function(m){
+    var id = m[0], title = m[1], desc = m[2];
+    var card = document.createElement('div');
+    card.className = 'mode-card' + (cur===id ? ' on' : '');
+    card.innerHTML =
+      '<div class="mode-top"><div class="mode-ico">' + (MODE_ICON[id]||'') + '</div><div class="mode-name">' + esc(title) + '</div></div>' +
+      '<div class="mode-desc">' + esc(desc) + '</div>' +
+      '<div class="mode-foot">' +
+        '<span style="font-size:11px;color:' + (cur===id ? 'var(--acc)' : 'var(--ink-3)') + '">' + (cur===id ? '运行中' : '就绪') + '</span>' +
+        '<button type="button" class="btn-pill ' + (cur===id ? '' : 'primary') + '">' + (cur===id ? '停止' : '启动') + '</button>' +
+      '</div>';
+    card.querySelector('button').onclick = function(){
+      if(cur===id) mode('idle');
+      else if(id==='timer') mode('timer', {mode:'timer', minutes:Number($('timerMin').value)||25});
+      else mode(id);
+    };
+    box.appendChild(card);
+  });
+}
+
+async function mode(id, body){
+  var r = await api('/api/mode', body || {mode:id});
+  if(r && r.ok !== false){ toast('已切换模式：' + (MODE_NAMES[id]||id)); await refresh(); }
+}
+
+function renderBands(){
+  var box = $('bandList');
+  box.innerHTML = '';
+  if(!cfg || !cfg.gpu_thresholds) return;
+  $('barMetric').value = cfg.gpu_thresholds.bar_metric || 'gpu';
+  (cfg.gpu_thresholds.bands || []).forEach(function(b, i){
+    var row = document.createElement('div');
+    row.className = 'row-item';
+    row.innerHTML =
+      '<input type="color" data-f="color" value="' + esc(normHex(b.color)||'#00C850') + '">' +
+      '<input type="text" data-f="name" value="' + esc(b.name||'') + '" style="width:96px" placeholder="区间名称">' +
+      '<span style="color:var(--ink-3);font-size:12px">最高温度 (°C)</span>' +
+      '<input type="number" data-f="max_temp" value="' + Number(b.max_temp||65) + '" style="width:76px">';
+    box.appendChild(row);
+  });
+}
+function collectBands(){
+  if(!cfg.gpu_thresholds) cfg.gpu_thresholds = {bands:[],number_row_bar:true,bar_metric:'gpu',bar_color:'#FFFFFF'};
+  cfg.gpu_thresholds.bar_metric = $('barMetric').value;
+  var out = [];
+  document.querySelectorAll('#bandList .row-item').forEach(function(row){
+    out.push({
+      color:row.querySelector('[data-f="color"]').value,
+      name:row.querySelector('[data-f="name"]').value.trim() || '区间',
+      max_temp:Number(row.querySelector('[data-f="max_temp"]').value) || 65
+    });
+  });
+  cfg.gpu_thresholds.bands = out;
+}
+
+function renderApps(){
+  var box = $('appList');
+  box.innerHTML = '';
+  var pNames = cfg && cfg.presets ? Object.keys(cfg.presets) : [];
+  (cfg.app_profiles || []).forEach(function(a, i){
+    var row = document.createElement('div');
+    row.className = 'row-item';
+    var opts = pNames.map(function(n){ return '<option value="'+esc(n)+'"'+(a.preset===n?' selected':'')+'>'+esc(n)+'</option>'; }).join('');
+    row.innerHTML =
+      '<input type="text" data-f="process" value="' + esc(a.process||'') + '" placeholder="进程名" style="width:130px">' +
+      '<input type="text" data-f="note" value="' + esc(a.note||'') + '" placeholder="备注" style="width:96px">' +
+      '<select data-f="preset" style="flex:1">' + opts + '</select>' +
+      '<button type="button" class="btn-pill" style="height:28px;padding:0 10px" onclick="delApp('+i+')">删</button>';
+    box.appendChild(row);
+  });
+}
+function collectApps(){
+  var out = [];
+  document.querySelectorAll('#appList .row-item').forEach(function(row){
+    var p = row.querySelector('[data-f="process"]').value.trim();
+    if(!p) return;
+    out.push({process:p, note:row.querySelector('[data-f="note"]').value.trim(), preset:row.querySelector('[data-f="preset"]').value});
+  });
+  cfg.app_profiles = out;
+}
+function addApp(){ collectApps(); cfg.app_profiles.push({process:'',preset:Object.keys(cfg.presets)[0]||'',note:''}); renderApps(); }
+function delApp(i){ collectApps(); cfg.app_profiles.splice(i,1); renderApps(); }
+
+// ================= Games =================
+var LOL_EVENT_NAMES = {hit:'受击掉血',low_hp:'残血告警',low_mana:'低蓝提醒',kill:'击杀',assist:'助攻',first_blood:'一血',multikill:'多杀',turret:'推塔',herald:'峡谷先锋',horde:'虚空巢虫',dragon:'小龙',baron:'大龙',inhib:'破水晶',ace:'团灭',death:'阵亡白幕',respawn_soon:'复活倒计时',respawn:'复活',level_up:'升级',ult_unlock:'大招解锁',victory:'胜利',defeat:'失败'};
+var LOL_RULE_DEFAULTS = {
+  assist:{label:'助攻',zones:['keyboard_all','rear_bar'],color:'#40C0FF',flashes:1,holdMs:350},
+  first_blood:{label:'一血',zones:['keyboard_all','head'],color:'#FF3C00',flashes:3,holdMs:200},
+  herald:{label:'峡谷先锋',zones:['rear_bar','head','touchpad'],color:'#B040FF',flashes:1,holdMs:800},
+  horde:{label:'虚空巢虫',zones:['rear_bar','fans'],color:'#C060FF',flashes:1,holdMs:600},
+  inhib:{label:'破水晶',zones:['keyboard_all','rear_bar','head'],color:'#00FFC8',flashes:2,holdMs:300},
+  death:{label:'阵亡白幕',zones:['all'],color:'#464E5C',flashes:0,holdMs:0},
+  respawn_soon:{label:'复活倒计时',zones:['head','rear_bar','f_row'],color:'#FFFFFF',flashes:1,holdMs:150},
+  respawn:{label:'复活',zones:['all'],color:'#00E060',flashes:1,holdMs:500},
+  level_up:{label:'升级',zones:['keyboard_all','head'],color:'#FFF4C0',flashes:1,holdMs:300},
+  ult_unlock:{label:'大招解锁',zones:['qwer','head','rear_bar'],color:'#FFD700',flashes:3,holdMs:180},
+  low_mana:{label:'低蓝提醒',zones:['f_row','number_row'],color:'#3050FF',flashes:2,holdMs:200},
+  victory:{label:'胜利',zones:['all'],color:'#FFD700',flashes:3,holdMs:300},
+  defeat:{label:'失败',zones:['all'],color:'#402020',flashes:1,holdMs:1200}
+};
+function ensureLolRules(){
+  if(!cfg) return;
+  if(!cfg.game_rules) cfg.game_rules = {};
+  if(!cfg.game_rules.lol) cfg.game_rules.lol = {};
+  Object.keys(LOL_RULE_DEFAULTS).forEach(function(k){
+    if(!cfg.game_rules.lol[k]) cfg.game_rules.lol[k] = JSON.parse(JSON.stringify(LOL_RULE_DEFAULTS[k]));
+  });
+}
+function lolBarHtml(label, pct, color){
+  var v = (pct == null) ? 0 : Math.max(0, Math.min(100, Number(pct)));
+  return '<div style="display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--ink-3)"><span style="min-width:34px">' + label + '</span>' +
+    '<span style="flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden;display:block"><span style="display:block;height:100%;width:' + v + '%;background:' + color + '"></span></span>' +
+    '<span style="min-width:44px;text-align:right">' + (pct == null ? '—' : Math.round(v) + '%') + '</span></div>';
+}
+function renderLolLive(){
+  var box = $('lolLiveBox');
+  if(!box) return;
+  var show = (typeof curGame === 'undefined') || curGame === 'lol';
+  box.style.display = show ? '' : 'none';
+  if(!show) return;
+  var st = studioStatus || {};
+  var info = st.modeInfo || {};
+  var running = st.mode === 'lol_live';
+  var tag = $('lolLiveState');
+  if(!running){ tag.textContent = '未运行（在模式里启动「英雄联盟对局」）'; tag.className = 'live-tag'; }
+  else if(!info.connected){ tag.textContent = '等待对局：' + (info.note || '未连接到对局'); tag.className = 'live-tag cooldown'; }
+  else if(info.isDead){ tag.textContent = '已连接 · 阵亡中'; tag.className = 'live-tag cooldown'; }
+  else { tag.textContent = '已连接 · 对局中'; tag.className = 'live-tag ready'; }
+  var live = running && info.connected;
+  function val(x, suffix){ return (live && x != null) ? (x + (suffix||'')) : '—'; }
+  var last = live && info.lastEvent ? ((info.lastEvent.label || LOL_EVENT_NAMES[info.lastEvent.name] || info.lastEvent.name) + ' ' + (info.lastEvent.at || '')) : '—';
+  var cells = [
+    ['玩家', live ? (info.player || '—') : '—'],
+    ['等级', val(info.level) + (live && info.rLevel != null ? '（大招 ' + info.rLevel + ' 级）' : '')],
+    ['血量', val(info.hpPercent, '%')],
+    ['蓝量 / 能量', (live && info.manaPercent != null) ? (info.manaPercent + '%' + (info.resourceType ? ' ' + info.resourceType : '')) : (live ? '无蓝条' : '—')],
+    ['金币', val(info.gold) + (live && info.goldRemind ? ' · 够钱，P 键闪金' : '')],
+    ['复活倒计时', (live && info.isDead && info.respawnTimer != null) ? (info.respawnTimer + ' 秒') : '—'],
+    ['最近事件', last]
+  ];
+  $('lolLiveGrid').innerHTML = cells.map(function(c){
+    return '<div style="border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:6px 10px"><div style="font-size:11px;color:var(--ink-3)">' + esc(c[0]) + '</div><div style="font-size:13px;margin-top:2px">' + esc(String(c[1])) + '</div></div>';
+  }).join('');
+  var hp = live ? info.hpPercent : null, mp = live ? info.manaPercent : null;
+  var hpColor = hp == null ? '#3a3f4a' : (hp >= 60 ? '#00c83c' : (hp >= 30 ? '#e6b400' : '#e61414'));
+  $('lolLiveBars').innerHTML = lolBarHtml('血量', hp, hpColor) + lolBarHtml('蓝量', mp, info.lowMana ? '#3050ff' : '#1f6bff');
+}
+function showGame(g){
+  collectRulesSafe();
+  curGame = g;
+  document.querySelectorAll('#gameTabs button').forEach(function(b){ b.classList.toggle('on', b.dataset.g===g); });
+  renderRules();
+  renderLolLive();
+}
+function zoneChecksHtml(sel){
+  var set = Array.isArray(sel) ? sel : [];
+  return ZONES.map(function(z){
+    var chk = set.indexOf(z[0]) >= 0 ? ' checked' : '';
+    return '<label><input type="checkbox" value="'+esc(z[0])+'"'+chk+'>'+esc(z[1])+'</label>';
+  }).join('');
+}
+function renderRules(){
+  ensureLolRules();
+  var box = $('ruleList');
+  box.innerHTML = '';
+  if(!cfg || !cfg.game_rules || !cfg.game_rules[curGame]) return;
+  var rules = cfg.game_rules[curGame];
+  Object.keys(rules).forEach(function(ev){
+    var r = rules[ev];
+    var row = document.createElement('div');
+    row.className = 'row-item';
+    row.dataset.ev = ev;
+    row.innerHTML =
+      '<input type="color" data-f="color" value="' + esc(normHex(r.color)||'#FFFFFF') + '">' +
+      '<strong style="min-width:110px;font-weight:500">' + esc(r.label||ev) + '</strong>' +
+      '<span style="font-size:11.5px;color:var(--ink-3)">闪烁</span>' +
+      '<input type="number" data-f="flashes" min="0" max="10" value="' + Number(r.flashes||1) + '" style="width:56px">' +
+      '<span style="font-size:11.5px;color:var(--ink-3)">持续(ms)</span>' +
+      '<input type="number" data-f="holdMs" min="0" max="5000" step="50" value="' + Number(r.holdMs||300) + '" style="width:74px">' +
+      '<button type="button" class="btn-pill" style="margin-left:auto;height:28px;padding:0 12px" onclick="simulate(\''+esc(curGame)+'\',\''+esc(ev)+'\')">模拟特效</button>' +
+      '<div class="z-checks">' + zoneChecksHtml(r.zones) + '</div>';
+    box.appendChild(row);
+  });
+}
+function collectRulesSafe(){
+  if(!cfg || !cfg.game_rules || !cfg.game_rules[curGame]) return;
+  var rows = document.querySelectorAll('#ruleList .row-item');
+  if(!rows.length) return;
+  rows.forEach(function(row){
+    var ev = row.dataset.ev;
+    var r = cfg.game_rules[curGame][ev];
+    if(!r) return;
+    r.color = row.querySelector('[data-f="color"]').value;
+    r.flashes = Number(row.querySelector('[data-f="flashes"]').value) || 0;
+    r.holdMs = Number(row.querySelector('[data-f="holdMs"]').value) || 200;
+    var zs = [];
+    row.querySelectorAll('.z-checks input:checked').forEach(function(c){ zs.push(c.value); });
+    r.zones = zs.length ? zs : ['all'];
+  });
+}
+async function simulate(game, ev){
+  var r = await api('/api/simulate', {game:game, event:ev});
+  if(r && r.ok !== false) toast('已模拟 ' + game.toUpperCase() + ' · ' + ev);
+}
+
+// ================= Webhooks & Config =================
+function renderHooks(){
+  var box = $('hookList');
+  box.innerHTML = '';
+  if(!cfg || !cfg.webhooks) return;
+  Object.keys(cfg.webhooks).forEach(function(name){
+    var w = cfg.webhooks[name];
+    var row = document.createElement('div');
+    row.className = 'row-item';
+    row.dataset.name = name;
+    var url = location.origin + '/api/trigger?name=' + encodeURIComponent(name);
+    row.innerHTML =
+      '<input type="color" data-f="color" value="' + esc(normHex(w.color)||'#FFD700') + '">' +
+      '<input type="text" data-f="key" value="' + esc(name) + '" style="width:105px" placeholder="标识">' +
+      '<input type="text" data-f="label" value="' + esc(w.label||'') + '" style="flex:1;min-width:120px" placeholder="说明">' +
+      '<input type="number" data-f="flashes" min="0" max="10" value="' + Number(w.flashes||1) + '" style="width:52px">' +
+      '<input type="number" data-f="holdMs" min="0" max="5000" step="50" value="' + Number(w.holdMs||250) + '" style="width:68px">' +
+      '<button type="button" class="btn-pill primary" style="height:28px;padding:0 11px" onclick="trigger(\''+esc(name)+'\')">测试</button>' +
+      '<button type="button" class="btn-pill" style="height:28px;padding:0 10px" onclick="copyText(\''+esc(url)+'\',\'触发地址\')">复制</button>' +
+      '<button type="button" class="btn-pill" style="height:28px;padding:0 9px" onclick="delHook(\''+esc(name)+'\')">删</button>' +
+      '<div class="z-checks">' + zoneChecksHtml(w.zones) + '</div>';
+    box.appendChild(row);
+  });
+}
+function collectHooks(){
+  var out = {};
+  document.querySelectorAll('#hookList .row-item').forEach(function(row){
+    var k = row.querySelector('[data-f="key"]').value.trim();
+    if(!k) return;
+    var zs = [];
+    row.querySelectorAll('.z-checks input:checked').forEach(function(c){ zs.push(c.value); });
+    out[k] = {
+      label:row.querySelector('[data-f="label"]').value.trim(),
+      color:row.querySelector('[data-f="color"]').value,
+      flashes:Number(row.querySelector('[data-f="flashes"]').value)||0,
+      holdMs:Number(row.querySelector('[data-f="holdMs"]').value)||200,
+      zones:zs.length?zs:['all']
+    };
+  });
+  cfg.webhooks = out;
+}
+function addHook(){ collectHooks(); cfg.webhooks['custom_'+Object.keys(cfg.webhooks).length]={label:'自定义触发',zones:['all'],color:'#3BE8D8',flashes:2,holdMs:250}; renderHooks(); }
+function delHook(n){ collectHooks(); delete cfg.webhooks[n]; renderHooks(); }
+async function trigger(n){ var r = await api('/api/trigger', {name:n}); if(r && r.ok !== false) toast('已触发：' + n); }
+
+function copyText(t, label){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(function(){ toast('已复制' + (label||'')); }).catch(function(){ toast('复制失败', true); });
+  } else { toast(t); }
+}
+
+async function saveConfig(){
+  collectBands();
+  collectApps();
+  collectRulesSafe();
+  collectHooks();
+  if(!cfg.settings) cfg.settings = {};
+  cfg.settings.low_hp_percent = Number($('setLowHp').value) || 30;
+  cfg.settings.lol_hit_drop_percent = Number($('setHitDrop').value) || 5;
+  cfg.settings.lol_endpoint = $('setLolEp').value.trim();
+  if($('setLolGold')) cfg.settings.lol_gold_remind = Math.max(0, Number($('setLolGold').value) || 0) || 1300;
+  if($('setLolLowMana')) cfg.settings.lol_low_mana_percent = Number($('setLolLowMana').value) || 20;
+  var r = await api('/api/config', cfg);
+  if(r && r.ok !== false) toast('配置已保存');
+}
+
+function exportCfg(){
+  collectBands(); collectApps(); collectRulesSafe(); collectHooks();
+  $('cfgJson').value = JSON.stringify(cfg, null, 2);
+  toast('已导出到下方文本框');
+}
+function downloadCfg(){
+  exportCfg();
+  var blob = new Blob([$('cfgJson').value], {type:'application/json'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'area51_light_config.json';
+  a.click();
+}
+function loadFile(e){
+  var f = e.target.files && e.target.files[0];
+  if(!f) return;
+  var r = new FileReader();
+  r.onload = function(){ $('cfgJson').value = r.result; toast('已读取文件，点击「导入应用」生效'); };
+  r.readAsText(f);
+}
+async function importCfg(){
+  try{
+    var obj = JSON.parse($('cfgJson').value);
+    var r = await api('/api/config', obj);
+    if(r && r.ok !== false){ cfg = obj; renderAllConfig(); toast('配置导入成功'); }
+  }catch(e){ toast('JSON 格式有误', true); }
+}
+
+// ================= Status & Init =================
+function renderStatus(){
+  if(!studioStatus) return;
+  var g = studioStatus.gpu || {};
+  $('stTemp').textContent = (g.temp != null ? Math.round(g.temp) : '--') + '°C';
+  $('stPower').textContent = (g.power != null ? Math.round(g.power) : '--') + 'W';
+  var badge = $('connBadge');
+  badge.classList.toggle('offline', offline);
+  $('connText').textContent = offline ? '离线演示' : '本机已连接';
+  if(studioStatus.gsi){
+    var c1 = studioStatus.gsi.cs2 ? studioStatus.gsi.cs2.count : 0;
+    var c2 = studioStatus.gsi.dota2 ? studioStatus.gsi.dota2.count : 0;
+    $('gsiInfo').textContent = 'CS2 接收 ' + c1 + ' 次 · Dota 2 接收 ' + c2 + ' 次 · 英雄联盟本机接口就绪';
+  }
+  var logBox = $('eventLog');
+  logBox.innerHTML = '';
+  (studioStatus.events || []).slice(0, 12).forEach(function(ev){
+    var d = document.createElement('div');
+    d.className = 'log-row';
+    d.innerHTML = '<span>' + esc(ev.time||'') + '</span><span>' + esc(ev.text||'') + '</span>';
+    logBox.appendChild(d);
+  });
+  renderModes();
+  renderPresets();
+  renderRig();
+  renderSkillStatus();
+  renderLolLive();
+}
+
+function renderAllConfig(){
+  renderPresets();
+  renderBands();
+  renderApps();
+  renderRules();
+  renderHooks();
+  if(cfg && cfg.settings){
+    $('setLowHp').value = cfg.settings.low_hp_percent || 30;
+    $('setHitDrop').value = cfg.settings.lol_hit_drop_percent || 5;
+    $('setLolEp').value = cfg.settings.lol_endpoint || '';
+    if($('setLolGold')) $('setLolGold').value = cfg.settings.lol_gold_remind || 1300;
+    if($('setLolLowMana')) $('setLolLowMana').value = cfg.settings.lol_low_mana_percent || 20;
+  }
+  renderLolLive();
+}
+
+async function refresh(){
+  var s = await api('/api/status');
+  if(s && s.ok !== false){
+    studioStatus = s;
+    if(s.frame && !auroraMode) syncZoneColorsFromFrame(s.frame);
+    renderZoneList();
+    renderStatus();
+  }
+}
+
+async function loadConfig(){
+  var c = await api('/api/config');
+  if(c && c.presets){ cfg = c; renderAllConfig(); }
+}
+
+function enterOffline(){
+  offline = true;
+  cfg = cloneCfg(DEMO_CFG);
+  auroraMode = true;
+  demoModel = newModel();
+  modelApplyMap(demoModel, cfg.presets['极光漫游'].zones);
+  syncZoneColorsFromFrame(modelFrame(demoModel));
+  studioStatus = demoStatus();
+  renderAllConfig();
+  renderZoneList();
+  selectZone('touchpad');
+  renderStatus();
+  loadDeviceProfile();
+  loadHardwareProfile();
+  loadSkillSlots();
+}
+
+
+// ================= 单键自定义 / 技能冷却联动 =================
+var KEY_IDS = {
+  'ESC':0,'M1':1,'M2':2,'M3':3,'M4':4,'F5':5,'F6':6,'F7':7,'F8':8,'F9':9,'F10':10,'F11':11,'F12':12,
+  'HOME':13,'END':14,'DEL':15,'~':20,'1':21,'2':22,'3':23,'4':24,'5':25,'6':26,'7':27,'8':28,'9':29,'0':30,
+  '-':31,'=':32,'←':35,'MIC':19,'TAB':40,'Q':42,'W':43,'E':44,'R':45,'T':46,'Y':47,'U':48,'I':49,'O':50,'P':51,
+  '[':52,']':53,'\\':55,'MUTE':16,'CAPS':61,'A':62,'S':63,'D':64,'F':65,'G':66,'H':67,'J':68,'K':69,'L':70,
+  ';':71,"'":72,'ENTER':74,'VOL+':18,'SHIFT_L':81,'Z':83,'X':84,'C':85,'V':86,'B':87,'N':88,'M':89,',':90,'.':91,'/':92,
+  'SHIFT_R':94,'VOL-':17,'CTRL_L':100,'FN':101,'WIN':103,'ALT_L':104,'ALT_R':111,'CTRL_R':112,'⊞':109,
+  '◀':133,'▶':135
+};
+var KEY_GROUPS = {
+  wasd:[43,62,63,64], skill:[21,22,23,24,25,26], qwer:[42,43,44,45],
+  frow:[1,2,3,4,5,6,7,8,9,10,11,12], arrows:[133,135], all:null
+};
+var perKeyMode = false;
+var keySel = {};
+var kbPresets = {};
+var skillSlots = [];
+var skillLive = {};
+var skillModeChoice = 'skill_watcher';
+var wowCfg = null;
+var pickTimers = {};
+
+function keyNodeId(label, rowIdx, colIdx){
+  if(label==='SHIFT') return rowIdx===4 ? (colIdx===0 ? 81 : 94) : null;
+  if(label==='CTRL') return colIdx===0 ? 100 : 112;
+  if(label==='ALT') return colIdx===3 ? 104 : 111;
+  if(label==='') return null; // 空格键在灯位表中没有独立灯号
+  if(label==='⏻') return null;
+  return KEY_IDS.hasOwnProperty(label) ? KEY_IDS[label] : null;
+}
+
+function togglePerKey(force){
+  perKeyMode = (force===undefined) ? !perKeyMode : !!force;
+  var b = $('kbPerKey'); if(b) b.classList.toggle('on', perKeyMode);
+  if(!perKeyMode){ keySel = {}; }
+  updateKeySelUi();
+}
+function updateKeySelUi(){
+  var n = Object.keys(keySel).length;
+  keyNodes.forEach(function(k){
+    if(!k.g) return;
+    k.g.classList.toggle('ksel', k.lightId!=null && !!keySel[k.lightId]);
+  });
+  document.querySelectorAll('.kb-chip[data-grp]').forEach(function(b){
+    var grp = KEY_GROUPS[b.dataset.grp];
+    var on = false;
+    if(n>0){
+      if(grp===null){ on = n >= allKeyIds().length; }
+      else on = grp.every(function(id){ return keySel[id]; }) && n===grp.length;
+    }
+    b.classList.toggle('on', on);
+  });
+  var st = $('kbStatus');
+  if(st) st.textContent = n>0 ? ('已选 ' + n + ' 个键') : (perKeyMode ? '逐个点击键帽选择，可多选' : '点「单键点选」后可逐个点击键帽');
+}
+function allKeyIds(){
+  var ids = [];
+  keyNodes.forEach(function(k){ if(k.lightId!=null && ids.indexOf(k.lightId)<0) ids.push(k.lightId); });
+  return ids;
+}
+function selectKeyGroup(g){
+  perKeyMode = true;
+  var b = $('kbPerKey'); if(b) b.classList.add('on');
+  keySel = {};
+  var ids = KEY_GROUPS[g]===null ? allKeyIds() : KEY_GROUPS[g];
+  ids.forEach(function(id){ keySel[id] = true; });
+  updateKeySelUi();
+}
+function clearKeySelection(){ keySel = {}; updateKeySelUi(); }
+function onKeyCapClick(k){
+  if(k.lightId==null){ toast('这个键在灯位表里没有独立灯号', true); return; }
+  if(keySel[k.lightId]) delete keySel[k.lightId]; else keySel[k.lightId] = true;
+  updateKeySelUi();
+}
+async function paintSelectedKeys(hex){
+  hex = normHex(hex);
+  if(!hex){ toast('色值格式应为 #RRGGBB', true); return; }
+  var ids = Object.keys(keySel);
+  if(ids.length===0){ toast('请先选择要涂色的键', true); return; }
+  var keys = {};
+  ids.forEach(function(id){ keys[id] = hex; });
+  auroraMode = false;
+  var r = await api('/api/keys', {keys:keys});
+  if(r && r.ok !== false){ toast('已涂色 ' + ids.length + ' 个键'); await refresh(); renderRig(); }
+}
+function currentKeyColors(){
+  var f = studioStatus && studioStatus.frame;
+  return (f && f.keys) ? f.keys : null;
+}
+async function saveKeyboardPreset(){
+  var name = ($('kbPresetName').value || '').trim();
+  if(!name){ toast('请先填写键盘预设名称', true); return; }
+  var body = {savePreset:name, apply:false};
+  var sel = Object.keys(keySel);
+  var cur = currentKeyColors();
+  if(sel.length>0 && cur){
+    // 保存当前整盘颜色，选中键以当前实际颜色为准
+    body.keys = cur;
+  }
+  var r = await api('/api/keys', body);
+  if(r && r.ok !== false){
+    kbPresets = r.keyboard_presets || {};
+    renderKeyboardPresets();
+    $('kbPresetName').value = '';
+    toast('已保存自定义键盘预设：' + name);
+  }
+}
+async function applyKeyboardPreset(name){
+  auroraMode = false;
+  var r = await api('/api/keys', {preset:name});
+  if(r && r.ok !== false){ toast('已应用键盘预设：' + name); await refresh(); }
+}
+async function deleteKeyboardPreset(name){
+  var r = await api('/api/keys', {deletePreset:name});
+  if(r && r.ok !== false){ kbPresets = r.keyboard_presets || {}; renderKeyboardPresets(); toast('已删除键盘预设：' + name); }
+}
+function renderKeyboardPresets(){
+  var box = $('kbPresetStrip'); if(!box) return;
+  box.innerHTML = '';
+  Object.keys(kbPresets || {}).forEach(function(name){
+    var p = kbPresets[name] || {};
+    var keys = p.keys || {};
+    var sample = [21,23,25,42,44,65,87,133].map(function(id){ return normHex(keys[String(id)]) || '#101418'; });
+    var card = document.createElement('div');
+    card.className = 'kbp-card';
+    card.title = '应用键盘预设 ' + name;
+    card.innerHTML = '<span class="kbp-dots">' + sample.map(function(c){ return '<i style="background:' + esc(c) + '"></i>'; }).join('') + '</span>' +
+      '<span>' + esc(name) + '</span><button type="button" class="kbp-del" title="删除">×</button>';
+    card.onclick = function(){ applyKeyboardPreset(name); };
+    card.querySelector('.kbp-del').onclick = function(e){ e.stopPropagation(); deleteKeyboardPreset(name); };
+    box.appendChild(card);
+  });
+}
+async function loadKeyboardPresets(){
+  if(offline) return;
+  try{
+    var r = await fetch('/api/keys');
+    var j = await r.json();
+    kbPresets = j.keyboard_presets || {};
+    renderKeyboardPresets();
+  }catch(e){}
+}
+async function loadDeviceProfile(){
+  var badge = $('hwBadge'); if(!badge) return;
+  if(offline){ badge.style.display = 'none'; return; }
+  try{
+    var r = await fetch('/api/device-profile');
+    var j = await r.json();
+    if(j && j.hardware && j.hardware.device_profile){ applyHardwareProfile(j.hardware); if(j.hardware.has_chassis === false) return; }
+    if(j && j.active){
+      var n = (j.profiles || []).length;
+      badge.querySelector('.hw-name').textContent = (j.active.name || 'Alienware 16 Area-51') + (n>1 ? (' · 配置 ' + n + ' 套') : '');
+      badge.classList.add('ok');
+      badge.title = '当前硬件配置：' + (j.active.id || '') + ((j.profiles||[]).length ? ('\n可用配置：' + j.profiles.map(function(p){ return p.id; }).join(', ')) : '');
+    }
+  }catch(e){ badge.querySelector('.hw-name').textContent = '硬件配置未读取'; }
+}
+
+// ---------- 机型自适应（A51 16寸 / A51 18寸 AA18250 / Dell G16 7630） ----------
+var hwInfo = null;
+var CHASSIS_ZONES = ['head','rear_bar','power','fans','touchpad','chassis_all'];
+var AA18_NUMPAD = [
+  [36,'NumLk'],[37,'/'],[38,'*'],[39,'-'],
+  [56,'7'],[57,'8'],[58,'9'],[79,'+'],
+  [76,'4'],[77,'5'],[78,'6'],[99,'Ent'],
+  [96,'1'],[97,'2'],[98,'3'],[119,'Ent2'],
+  [116,'0'],[118,'Del']
+];
+function syncAA18NumpadColors(keys){
+  var box = document.getElementById('aa18NumpadBox'); if(!box || !keys) return;
+  box.querySelectorAll('.np-key').forEach(function(el){
+    var id = el.getAttribute('data-lid');
+    var c = keys[id];
+    if(c){ el.style.borderColor = c; el.style.boxShadow = 'inset 0 0 8px ' + c + '55'; }
+  });
+}
+function applyHardwareProfile(h){
+  if(!h || !h.device_profile) return;
+  hwInfo = h;
+  var badge = $('hwBadge');
+  if(badge){
+    badge.querySelector('.hw-name').textContent = h.device_label || h.device_profile;
+    badge.classList.add('ok');
+    var devDesc = '键盘设备 #' + h.kbd_dev + (h.has_chassis && typeof h.chassis_dev === 'number' ? ' / 机身设备 #' + h.chassis_dev : '');
+    badge.title = '当前识别机型：' + (h.device_label || '') + '（' + devDesc + '）';
+  }
+  if(h.device_profile === 'aa18250'){
+    ZONES.forEach(function(z){
+      if(z[0]==='rear_bar') z[2] = h.rear_bar_leds || 31;
+      if(z[0]==='chassis_all') z[2] = h.chassis_leds || 44;
+      if(z[0]==='keyboard_all') z[2] = h.keyboard_leds || 103;
+      if(z[0]==='all') z[2] = h.led_count || 147;
+    });
+    renderZoneList();
+    var lab18 = $('zoneCountLabel');
+    if(lab18) lab18.textContent = ZONES.length + ' 分区 · ' + (h.led_count || 147) + ' LED';
+    var hint18 = $('stageHint');
+    if(hint18 && !document.getElementById('aa18Note')){
+      var note18 = document.createElement('div');
+      note18.id = 'aa18Note';
+      note18.className = 'stage-hint';
+      note18.style.marginTop = '4px';
+      note18.textContent = '已启用 18 寸 AA18250 开源社区映射（含右侧小键盘共 103 键 + 机身 44 颗灯：尾灯 0-30、外星人头 32、风扇 33-34、触控板 35-44）。';
+      hint18.parentNode.insertBefore(note18, hint18.nextSibling);
+      var np = document.createElement('div');
+      np.id = 'aa18NumpadBox';
+      np.style.cssText = 'margin-top:6px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:11px;color:var(--ink-2)';
+      np.innerHTML = '<span style="margin-right:4px;opacity:.8">18 寸小键盘区：</span>' + AA18_NUMPAD.map(function(p){
+        return '<button type="button" class="np-key" data-lid="'+p[0]+'" title="灯号 #'+p[0]+'" style="padding:2px 6px;border-radius:4px;border:1px solid rgba(110,220,240,.28);background:rgba(8,18,32,.75);color:#e6f2ff;font-size:11px;cursor:pointer">'+p[1]+'</button>';
+      }).join('');
+      np.addEventListener('click', function(ev){
+        var btn = ev.target && ev.target.closest ? ev.target.closest('.np-key') : null;
+        if(!btn) return;
+        var lid = parseInt(btn.getAttribute('data-lid'), 10);
+        if(typeof onKeyCapClick === 'function'){ if(typeof perKeyMode !== 'undefined' && !perKeyMode){ perKeyMode = true; var kbBtn = $('kbPerKey'); if(kbBtn) kbBtn.classList.add('on'); } onKeyCapClick({ lightId: lid }); }
+      });
+      note18.parentNode.insertBefore(np, note18.nextSibling);
+    }
+  }
+  if(h.has_chassis === false){
+    document.body.classList.add('kbd-only');
+    for(var i=ZONES.length-1;i>=0;i--){ if(CHASSIS_ZONES.indexOf(ZONES[i][0])>=0) ZONES.splice(i,1); }
+    ZONES.forEach(function(z){
+      if(z[0]==='all'){ z[1] = '键盘全部'; z[2] = h.keyboard_leds || 88; }
+      if(z[0]==='keyboard_all'){ z[2] = h.keyboard_leds || 88; }
+    });
+    var shelf = document.getElementById('chassisShelf'); if(shelf) shelf.style.display = 'none';
+    var tp = document.getElementById('touchpadGroup'); if(tp) tp.style.display = 'none';
+    document.querySelectorAll('#rigSvg .zone-hit').forEach(function(g){
+      if(CHASSIS_ZONES.indexOf(g.getAttribute('data-zone'))>=0) g.style.display = 'none';
+    });
+    if(CHASSIS_ZONES.indexOf(selected)>=0) selectZone('keyboard_all');
+    renderZoneList();
+    var lab = $('zoneCountLabel');
+    if(lab) lab.textContent = ZONES.length + ' 分区 · ' + (h.keyboard_leds || 88) + ' 键灯';
+    var hint = $('stageHint');
+    if(hint && !document.getElementById('kbdOnlyNote')){
+      var note = document.createElement('div');
+      note.id = 'kbdOnlyNote';
+      note.className = 'stage-hint';
+      note.style.marginTop = '4px';
+      note.textContent = '当前机型仅配备单键背光键盘，机身灯区（尾灯、风扇灯、外星人头、触控板）已自动隐藏。空格键无灯珠；底排右 Alt 与右 Ctrl 之间的 ⊞ 位置为 WinLock；Backspace、Caps、左 Shift、左 Win 为双灯珠同步点亮。';
+      hint.parentNode.insertBefore(note, hint.nextSibling);
+    }
+    if(typeof keyNodes !== 'undefined'){
+      keyNodes.forEach(function(k){
+        if(k.lightId === 109 && k.legend && !k.isStrokeIcon){ k.legend.textContent = 'WINLK'; k.legend.setAttribute('font-size', '7.2'); }
+      });
+    }
+  }
+}
+async function loadHardwareProfile(){
+  if(offline) return;
+  try{
+    var r = await fetch('/api/status');
+    var j = await r.json();
+    if(j && j.hardware) applyHardwareProfile(j.hardware); if(j && j.frame && j.frame.keys) syncAA18NumpadColors(j.frame.keys);
+  }catch(e){}
+}
+
+
+// ---------- 技能位 ----------
+function chooseSkillMode(m){
+  skillModeChoice = m;
+  document.querySelectorAll('.mode-opt[data-sm]').forEach(function(b){ b.classList.toggle('on', b.dataset.sm===m); });
+}
+function renderSkillRows(){
+  var tb = $('skillRows'); if(!tb) return;
+  tb.innerHTML = '';
+  skillSlots.forEach(function(s, i){
+    var tr = document.createElement('tr');
+    var base = Array.isArray(s.base_rgb) ? s.base_rgb : [0,0,0];
+    var baseHex = rgbToHex(base[0]|0, base[1]|0, base[2]|0);
+    var picked = (s.x || s.y);
+    var live = skillLive[s.id];
+    var liveHtml = '<span class="live-tag">—</span>';
+    if(live && studioStatus && studioStatus.mode==='skill_watcher'){
+      liveHtml = '<span class="live-tag ' + esc(live.state) + '">' + (live.state==='cooldown' ? '冷却' : '就绪') + (live.flashing ? ' 爆闪' : '') + '</span>';
+    }
+    tr.innerHTML =
+      '<td><input type="checkbox" data-f="enabled" ' + (s.enabled ? 'checked' : '') + '></td>' +
+      '<td><span class="skill-key" style="--sk:' + esc(s.ready_color) + '55">' + esc(s.key_name) + '</span></td>' +
+      '<td><button type="button" class="btn-mini" data-pick="' + esc(s.id) + '">3秒取点</button></td>' +
+      '<td><span class="samp" style="background:' + esc(baseHex) + '"></span><span class="coord">' + (picked ? ('(' + s.x + ', ' + s.y + ')') : '未取点') + '</span></td>' +
+      '<td><input type="color" data-f="ready_color" value="' + esc(normHex(s.ready_color) || '#00E5FF') + '"></td>' +
+      '<td><input type="color" data-f="cd_color" value="' + esc(normHex(s.cd_color) || '#220505') + '"></td>' +
+      '<td><input type="color" data-f="flash_color" value="' + esc(normHex(s.flash_color) || '#FFFFFF') + '"></td>' +
+      '<td><input type="number" data-f="threshold" min="0.1" max="1.5" step="0.02" value="' + esc(s.threshold) + '"></td>' +
+      '<td>' + liveHtml + '</td>' +
+      '<td><button type="button" class="btn-mini" data-demo="' + esc(s.id) + '">测试爆闪</button></td>';
+    tr.querySelectorAll('[data-f]').forEach(function(inp){
+      inp.addEventListener('change', function(){
+        var f = inp.dataset.f;
+        if(f==='enabled') s.enabled = inp.checked;
+        else if(f==='threshold') s.threshold = Math.max(0.1, Math.min(1.5, Number(inp.value) || 0.62));
+        else s[f] = inp.value.toUpperCase();
+        saveSkillSlots(false);
+      });
+    });
+    tr.querySelector('[data-pick]').onclick = function(){ pickSkillPoint(s, this); };
+    tr.querySelector('[data-demo]').onclick = function(){ skillDemo(s.id); };
+    tb.appendChild(tr);
+  });
+}
+async function loadSkillSlots(){
+  if(offline){
+    skillSlots = ['1','2','3','4','5','6','Q','E','R','F'].map(function(k){ return {id:'skill_'+k, key_name:k, enabled:false, x:0, y:0, base_rgb:[0,0,0], ready_color:'#00E5FF', cd_color:'#220505', flash_color:'#FFFFFF', threshold:0.62}; });
+    renderSkillRows();
+    return;
+  }
+  try{
+    var r = await fetch('/api/skill-slots');
+    var j = await r.json();
+    skillSlots = j.skill_slots || [];
+    skillLive = j.live || {};
+    wowCfg = j.wow_beacon || null;
+    applyHpBar(j.hp_bar);
+    renderSkillRows();
+    renderHpCard();
+    renderWowColors();
+  }catch(e){}
+}
+async function saveSkillSlots(showToast){
+  var r = await api('/api/skill-slots', {skill_slots: skillSlots, hp_bar: hpBar});
+  if(r && r.ok !== false){
+    skillSlots = r.skill_slots || skillSlots;
+    applyHpBar(r.hp_bar);
+    if(showToast){ toast('技能位已保存'); renderSkillRows(); }
+  }
+}
+async function pickSkillPoint(s, btn){
+  if(offline){ toast('离线预览无法取点', true); return; }
+  if(pickTimers[s.id]) return;
+  var left = 3;
+  btn.classList.add('counting');
+  btn.textContent = left;
+  toast('请在 ' + left + ' 秒内把鼠标移到「' + s.key_name + '」技能图标中央');
+  pickTimers[s.id] = setInterval(function(){
+    left--;
+    if(left>0) btn.textContent = left;
+  }, 1000);
+  var res = null;
+  try{
+    var r = await fetch('/api/pick-point', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({delay_ms:3000, slot_id:s.id})});
+    res = await r.json();
+  }catch(e){ res = {ok:false}; }
+  clearInterval(pickTimers[s.id]); delete pickTimers[s.id];
+  btn.classList.remove('counting');
+  btn.textContent = '3秒取点';
+  if(res && res.ok){
+    s.x = res.x; s.y = res.y; s.base_rgb = res.rgb;
+    if(!s.enabled){ s.enabled = true; await saveSkillSlots(false); }
+    renderSkillRows();
+    toast('「' + s.key_name + '」已取点 (' + res.x + ', ' + res.y + ') 颜色 ' + (res.hex || ''));
+  } else {
+    toast('取点失败' + (res && res.error ? ('：' + res.error) : ''), true);
+  }
+}
+async function skillDemo(id){
+  var r = await api('/api/skill-demo', {slot_id:id});
+  if(r && r.ok !== false) toast('已演示：' + (r.label || id) + '（灯控退出码 ' + (r.exitCodes || []).join(',') + '）');
+  await refresh();
+}
+async function skillDemoAll(){
+  toast('正在演示：技能键先变暗，再爆闪 3 下');
+  var r = await api('/api/skill-demo', {all:true});
+  if(r && r.ok !== false) toast('演示完成：' + (r.keys || []).join(' ') + '（灯控 ' + r.cliCalls + ' 次，退出码 ' + ((r.exitCodes||[]).filter(function(c,i,a){return a.indexOf(c)===i;}).join(',')) + '）');
+  await refresh();
+}
+async function startSkillMode(){
+  if(skillModeChoice==='skill_watcher'){
+    await saveSkillSlots(false);
+    var en = skillSlots.filter(function(s){ return s.enabled; });
+    if(en.length===0){ toast('请先勾选并取点至少一个技能位', true); return; }
+    var unpicked = en.filter(function(s){ return !(s.x || s.y); });
+    if(unpicked.length){ toast('这些已启用的键还没取点：' + unpicked.map(function(s){ return s.key_name; }).join(' '), true); return; }
+  }
+  var r = await api('/api/mode', {mode: skillModeChoice});
+  if(r && r.ok !== false) toast(skillModeChoice==='skill_watcher' ? '已开始全游戏动作条取点联动' : '已开始魔兽插件信标联动');
+  await refresh();
+}
+async function stopSkillMode(){
+  var r = await api('/api/mode', {mode:'idle'});
+  if(r && r.ok !== false) toast('已停止联动');
+  await refresh();
+}
+function renderWowColors(){
+  var box = $('wowColors'); if(!box || !wowCfg) return;
+  var items = [['就绪', wowCfg.ready_color], ['冷却', wowCfg.cd_color], ['触发高亮', wowCfg.proc_color], ['缺蓝', wowCfg.oom_color], ['残血尾灯', wowCfg.low_hp_color]];
+  box.innerHTML = items.map(function(it){ return '<span class="samp" style="background:' + esc(it[1]) + '"></span>' + it[0] + '&nbsp;&nbsp;'; }).join('');
+}
+var WOW_STATE_NAMES = {ready:'就绪', cooldown:'冷却', proc:'触发', oom:'缺蓝', empty:'空', unknown:'?'};
+function renderSkillStatus(){
+  if(!studioStatus) return;
+  var m = studioStatus.mode;
+  var line = $('skillRunLine'), txt = $('skillRunText');
+  if(line && txt){
+    var on = (m==='skill_watcher' || m==='wow_beacon');
+    line.classList.toggle('on', on);
+    txt.textContent = m==='skill_watcher' ? '正在运行：全游戏动作条取点' : (m==='wow_beacon' ? '正在运行：魔兽插件信标' : '当前未运行技能联动');
+  }
+  renderHpLive();
+  if(m==='skill_watcher'){
+    if(studioStatus.modeInfo && studioStatus.modeInfo.slots) skillLive = studioStatus.modeInfo.slots;
+    document.querySelectorAll('#skillRows tr').forEach(function(tr, i){
+      var s = skillSlots[i]; if(!s) return;
+      var cell = tr.children[8]; if(!cell) return;
+      var live = skillLive[s.id];
+      cell.innerHTML = live ? ('<span class="live-tag ' + esc(live.state) + '">' + (live.state==='cooldown' ? '冷却' : '就绪') + (live.flashing ? ' 爆闪' : '') + '</span>') : '<span class="live-tag">—</span>';
+    });
+  }
+  var wl = $('wowLine'), wt = $('wowText'), ws = $('wowSlots');
+  if(wl && wt){
+    var info = (m==='wow_beacon') ? studioStatus.modeInfo : null;
+    wl.classList.toggle('on', !!(info && info.detected));
+    if(!info) wt.textContent = '尚未读取信标';
+    else if(!info.detected) wt.textContent = '未检测到魔兽信标（同步色 ' + (info.sync || '') + '）：请确认游戏已运行且插件已加载';
+    else wt.textContent = '已检测到信标 · 血量 ' + info.hpPercent + '% · 能量 ' + info.powerPercent + '%' + (info.combat ? ' · 战斗中' : '') + (info.lowHp ? ' · 残血警示' : '');
+    if(ws){
+      ws.innerHTML = '';
+      if(info && info.detected && info.slots){
+        info.slots.forEach(function(sl){
+          var d = document.createElement('div');
+          d.className = 'wow-slot';
+          d.innerHTML = '<b>' + esc(sl.key) + '</b>' + esc(WOW_STATE_NAMES[sl.state] || sl.state);
+          ws.appendChild(d);
+        });
+      }
+    }
+  }
+}
+
+async function init(){
+  buildRig();
+  buildSwatches();
+  setupHueBar();
+
+  $('inspPicker').addEventListener('input', function(e){
+    setInspectorColor(e.target.value);
+    zoneColors[selected] = e.target.value.toUpperCase();
+    auroraMode = false;
+    if(offline){ modelSet(demoModel, selected, e.target.value); renderRig(); }
+    renderZoneList();
+  });
+  $('inspPicker').addEventListener('change', function(){ applyToSelected(); });
+  $('inspHex').addEventListener('keydown', function(e){ if(e.key==='Enter') applyToSelected(); });
+
+  if(location.protocol === 'file:'){
+    enterOffline();
+    return;
+  }
+  try{
+    var r = await fetch('/api/status');
+    if(!r.ok) throw new Error('status');
+    var s = await r.json();
+    offline = false;
+    studioStatus = s;
+    var cRes = await fetch('/api/config');
+    cfg = await cRes.json();
+    // If live server has no lit colors yet, keep default AW30 aurora showcase visually subtle until user paints
+    var hasLit = s.frame && (lum(s.frame.head)>10 || lum(s.frame.rear_bar)>10 || lum(s.frame.touchpad)>10);
+    auroraMode = !hasLit;
+    if(hasLit) syncZoneColorsFromFrame(s.frame);
+    else {
+      demoModel = newModel();
+      modelApplyMap(demoModel, DEMO_CFG.presets['极光漫游'].zones);
+      syncZoneColorsFromFrame(modelFrame(demoModel));
+    }
+    renderAllConfig();
+    renderZoneList();
+    selectZone('touchpad');
+    renderStatus();
+    loadDeviceProfile();
+    loadHardwareProfile();
+    loadKeyboardPresets();
+    loadSkillSlots();
+    setInterval(refresh, 1500);
+  }catch(e){
+    enterOffline();
+  }
+}
+
+// ================= 常用软件快捷键灯效 =================
+var scData = null;
+var scLayerView = null; // 页面上正在查看的图层（null = 跟随键盘实际状态）
+var scTimer = null;
+function scEsc(t){ return String(t==null?'':t).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+async function scLoad(){
+  var j = await api('/api/shortcuts');
+  if(!j || j.ok===false){ var st=$('scStatus'); if(st) st.textContent = (j && j.error) ? ('快捷键文件：' + j.error) : '读不到快捷键列表'; if(j && j.apps) scData=j; scRenderApps(); return; }
+  scData = j;
+  scRenderApps();
+  scRenderLegend();
+  if(j.active && !scTimer){ scTimer = setInterval(scPoll, 400); }
+}
+async function scPoll(){
+  var t6 = $('t6');
+  if(!t6 || !t6.classList.contains('on')){ return; }
+  if(offline) return;
+  try{
+    var r = await fetch('/api/shortcuts'); var j = await r.json();
+    if(!j || !j.ok) return;
+    var changed = !scData || scData.currentApp !== j.currentApp || scData.active !== j.active || scData.modifiers !== j.modifiers;
+    scData = j;
+    if(changed){ scRenderApps(); if(scLayerView===null) scRenderLegend(); else scRenderStatus(); }
+    else scRenderStatus();
+    if(!j.active && scTimer){ clearInterval(scTimer); scTimer = null; }
+  }catch(e){}
+}
+function scRenderApps(){
+  var box = $('scApps'); if(!box) return;
+  if(!scData || !scData.apps || !scData.apps.length){ box.innerHTML = '<span class="side-note">没有可用的软件快捷键，可点「导入快捷键文件」。</span>'; return; }
+  box.innerHTML = scData.apps.map(function(a){
+    var on = scData.active && scData.currentApp === a.id;
+    return '<button type="button" class="btn-pill' + (on?' primary':'') + '" data-scapp="' + scEsc(a.id) + '" onclick="scApply(\'' + scEsc(a.id) + '\')" title="' + scEsc(a.variant||'') + '">' +
+      scEsc(a.name) + '<span style="opacity:.65;margin-left:6px;font-size:11px">单键 ' + a.singleCount + ' · 组合 ' + a.comboCount + '</span></button>';
+  }).join('');
+}
+async function scApply(id){
+  var j = await api('/api/shortcuts', {action:'apply', id:id});
+  if(!j || j.ok===false) return;
+  scData = j; scLayerView = null;
+  scRenderApps(); scRenderLegend();
+  var a = (j.apps||[]).filter(function(x){ return x.id===id; })[0];
+  toast('已切换到「' + (a?a.name:id) + '」快捷键灯效，按住 Ctrl / Shift / Alt 看组合键');
+  if(!scTimer) scTimer = setInterval(scPoll, 400);
+}
+async function scStop(){
+  var j = await api('/api/shortcuts', {action:'stop'});
+  if(j && j.ok){ scData = j; scRenderApps(); scRenderStatus(); toast('已退出快捷键灯效'); }
+}
+async function scReload(){
+  var j = await api('/api/shortcuts', {action:'reload'});
+  if(j && j.apps){ scData = j; scRenderApps(); scRenderLegend(); toast('已重新读取 shortcut_profiles.json'); }
+}
+function scImport(input){
+  var f = input.files && input.files[0]; if(!f) return;
+  var rd = new FileReader();
+  rd.onload = async function(){
+    var data;
+    try{ data = JSON.parse(rd.result); }catch(e){ toast('文件不是有效的 JSON', true); input.value=''; return; }
+    var j = await api('/api/shortcuts', {action:'import', data:data});
+    input.value='';
+    if(j && j.ok){ scData = j; scLayerView=null; scRenderApps(); scRenderLegend(); toast('已导入快捷键文件，共 ' + j.apps.length + ' 个软件'); }
+  };
+  rd.readAsText(f, 'utf-8');
+}
+function scLayerName(k){
+  if(k==='single') return '单按键';
+  return k.split('+').map(function(x){ return x.charAt(0).toUpperCase()+x.slice(1); }).join(' + ');
+}
+function scRenderStatus(){
+  var st = $('scStatus'); if(!st || !scData) return;
+  var a = (scData.apps||[]).filter(function(x){ return x.id===scData.currentApp; })[0];
+  if(!scData.currentApp || !a){ st.textContent = '还没有选择软件。'; }
+  else if(!scData.active){ st.textContent = '当前不在快捷键灯效（已被其它模式或熄灯接管）。上次选择：「' + a.name + '」，点上面的软件可重新点亮。'; }
+  else {
+    var m = scData.modifiers ? ('按住 ' + scLayerName(scData.modifiers) + ' → 显示组合键') : '未按修饰键 → 显示单按键快捷键';
+    st.textContent = '键盘当前：「' + a.name + '」 · ' + m + (scData.modifierReader===false ? ' · 修饰键读取不可用' : '');
+  }
+  var src = $('scSource');
+  if(src) src.textContent = a ? ((a.variant ? a.variant + ' · ' : '') + (a.source ? '来源：' + a.source : '') + (a.note ? ' · ' + a.note : '')) : '';
+}
+function scRenderLegend(){
+  scRenderStatus();
+  if(!scData) return;
+  var lb = $('scLayerBtns'), lg = $('scLegend'), gp = $('scGroups'), ms = $('scMissing');
+  var layers = scData.layers || {};
+  var names = Object.keys(layers);
+  var live = scData.active ? (scData.modifiers || 'single') : 'single';
+  var view = scLayerView===null ? live : scLayerView;
+  if(names.indexOf(view)<0) view = 'single';
+  if(lb){
+    lb.innerHTML = names.filter(function(n){ var L=layers[n]; return n==='single' || (L.legend && L.legend.length>1); }).map(function(n){
+      return '<button type="button" class="btn-pill' + (n===view?' primary':'') + '" onclick="scShowLayer(\'' + n + '\')">' + scEsc(scLayerName(n)) + (n===live && scData.active ? ' ●' : '') + '</button>';
+    }).join('') + '<button type="button" class="btn-pill' + (scLayerView===null?' primary':'') + '" onclick="scShowLayer(null)">跟随键盘</button>';
+  }
+  var L = layers[view];
+  var a = (scData.apps||[]).filter(function(x){ return x.id===scData.currentApp; })[0];
+  if($('scLegendTitle')) $('scLegendTitle').textContent = a ? ('颜色图例 · ' + a.name + ' · ' + scLayerName(view)) : '颜色图例';
+  if($('scLegendSub')) $('scLegendSub').textContent = !a ? '选择软件后显示键名、功能和颜色' : (view==='single' ? '默认显示单按键快捷键，按功能分色' : ('按住 ' + scLayerName(view) + ' 时亮起的组合键；修饰键本身用标识色'));
+  if(!L){ if(lg) lg.innerHTML=''; if(gp) gp.innerHTML=''; if(ms) ms.textContent=''; return; }
+  var used = {};
+  (L.legend||[]).forEach(function(e){ used[e.group] = true; });
+  if(gp){
+    gp.innerHTML = (scData.groups||[]).filter(function(g){ return used[g.id]; }).map(function(g){
+      return '<span style="display:inline-flex;align-items:center;gap:6px;font-size:12px"><i style="width:12px;height:12px;border-radius:3px;background:' + scEsc(g.color) + ';display:inline-block;box-shadow:0 0 6px ' + scEsc(g.color) + '"></i>' + scEsc(g.name) + '</span>';
+    }).join('');
+  }
+  if(lg){
+    lg.innerHTML = (L.legend||[]).map(function(e){
+      return '<div style="display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:8px;background:rgba(8,18,32,.55);border:1px solid rgba(110,220,240,.14);' + (e.lit===false?'opacity:.45':'') + '">' +
+        '<i style="flex:none;width:14px;height:14px;border-radius:4px;background:' + scEsc(e.color) + ';box-shadow:0 0 8px ' + scEsc(e.color) + '"></i>' +
+        '<b style="flex:none;min-width:64px;font-family:ui-monospace,Consolas,monospace;font-size:12px">' + scEsc(e.display) + '</b>' +
+        '<span style="font-size:12px">' + scEsc(e.label) + (e.lit===false ? '（本机型此键无灯）' : '') + '</span></div>';
+    }).join('') || '<span class="side-note">这一组没有收录的组合键。</span>';
+  }
+  if(ms){
+    ms.textContent = (L.missing && L.missing.length) ? ('本机型没有灯珠或没有这个键，未点亮：' + L.missing.join('、')) : '';
+  }
+}
+function scShowLayer(n){ scLayerView = n; scRenderLegend(); }
+
+init();
+
+// ---------- 血条联动键盘底色 ----------
+var hpBar = {enabled:false, x1:0, y1:0, x2:0, y2:0, full_rgb:[220,220,220], healthy_color:'#00A838', mid_color:'#5C2A08', low_color:'#A80E1C', low_threshold:30, mid_threshold:60, sync_rear:true, death_white:true};
+function applyHpBar(h){
+  if(!h) return;
+  for(var k in hpBar){ if(h[k] !== undefined && h[k] !== null) hpBar[k] = h[k]; }
+  if(!Array.isArray(hpBar.full_rgb)) hpBar.full_rgb = [220,220,220];
+}
+function hpMarked(){ return Math.sqrt(Math.pow((hpBar.x2||0)-(hpBar.x1||0),2) + Math.pow((hpBar.y2||0)-(hpBar.y1||0),2)) >= 20; }
+function renderHpCard(){
+  if(!$('hpCard')) return;
+  $('hpEnabled').checked = !!hpBar.enabled;
+  $('hpSyncRear').checked = hpBar.sync_rear !== false;
+  if($('hpDeathWhite')) $('hpDeathWhite').checked = hpBar.death_white !== false;
+  $('hpHealthy').value = normHex(hpBar.healthy_color) || '#00A838';
+  $('hpMid').value = normHex(hpBar.mid_color) || '#5C2A08';
+  $('hpLow').value = normHex(hpBar.low_color) || '#A80E1C';
+  $('hpLeftCoord').textContent = (hpBar.x1 || hpBar.y1) ? ('(' + hpBar.x1 + ', ' + hpBar.y1 + ')') : '未标记';
+  $('hpRightCoord').textContent = (hpBar.x2 || hpBar.y2) ? ('(' + hpBar.x2 + ', ' + hpBar.y2 + ')') : '未标记';
+  var fr = hpBar.full_rgb || [0,0,0];
+  $('hpFullSamp').style.background = rgbToHex(fr[0]|0, fr[1]|0, fr[2]|0);
+  $('hpFullText').textContent = rgbToHex(fr[0]|0, fr[1]|0, fr[2]|0);
+  renderHpLive();
+}
+function renderHpLive(){
+  var fill = $('hpMeterFill'), txt = $('hpMeterTxt'), st = $('hpStateText');
+  if(!fill || !txt || !st) return;
+  var running = studioStatus && studioStatus.mode === 'skill_watcher';
+  var hp = running && studioStatus.modeInfo ? studioStatus.modeInfo.hp : null;
+  var names = {healthy:'健康', mid:'半血', low:'残血', dead:'已阵亡 · 全机素白祭奠', hidden:'血条隐藏 · 保持原色', pending:'血量归零 · 确认中', unset:'血条两端还没标记', error:'读取出错', off:'未启用'};
+  if(!hpBar.enabled){ st.textContent = '未启用'; st.className = 'hp-state'; }
+  else if(!hpMarked()){ st.textContent = '已启用，但血条两端还没标记'; st.className = 'hp-state'; }
+  else if(!running){ st.textContent = '已启用，点「开始联动」后生效'; st.className = 'hp-state'; }
+  else if(hp){
+    st.textContent = (hp.state === 'dead' || hp.state === 'hidden') ? names[hp.state] : ('联动中：' + (names[hp.state] || hp.state));
+    st.className = 'hp-state ' + (hp.state || '');
+  }
+  var pct = hp && hp.pct != null ? Number(hp.pct) : null;
+  fill.style.width = (pct == null ? 0 : Math.max(0, Math.min(100, pct))) + '%';
+  fill.className = 'hp-meter-fill' + (hp && (hp.state === 'mid' || hp.state === 'low') ? (' ' + hp.state) : '');
+  if(hp && hp.state === 'hidden'){ fill.style.width = '0'; txt.textContent = '血条隐藏 · 保持原色'; }
+  else if(hp && hp.state === 'dead'){ fill.style.width = '0'; txt.textContent = '已阵亡 · 全机素白祭奠'; }
+  else txt.textContent = pct == null ? '实时血量 —' : ('实时血量 ' + Math.round(pct) + '%');
+}
+async function playDeathPreview(btn){
+  if(offline){ toast('离线预览无法控制灯光', true); return; }
+  if(btn) btn.disabled = true;
+  toast('正在试播：一下全机变白 → 从上到下逐行熄灭 → 全黑默哀，2 秒后自动恢复');
+  try{
+    var r = await api('/api/death-preview', {});
+    if(r && r.ok && r.restoredExit === 0) toast('试播完成，已恢复原来的灯效');
+  } finally { if(btn) btn.disabled = false; await refresh(); }
+}
+async function onHpFieldChange(){
+  hpBar.enabled = $('hpEnabled').checked;
+  hpBar.sync_rear = $('hpSyncRear').checked;
+  if($('hpDeathWhite')) hpBar.death_white = $('hpDeathWhite').checked;
+  hpBar.healthy_color = $('hpHealthy').value.toUpperCase();
+  hpBar.mid_color = $('hpMid').value.toUpperCase();
+  hpBar.low_color = $('hpLow').value.toUpperCase();
+  await saveSkillSlots(false);
+  renderHpCard();
+}
+
+// ---------- 粘贴 / 导入截图点选 ----------
+var snapState = { img:null, full:null, fullCtx:null, w:0, h:0, scale:1, cur:null, order:[], marked:{}, backup:null, hpBackup:null, url:null };
+var SNAP_KEYS = ['1','2','3','4','5','6','Q','E','R','F'];
+var SNAP_PREF = ['1','2','3','4'];
+var SNAP_HP = ['HP_L','HP_R'];
+function snapSlotByKey(k){
+  for(var i=0;i<skillSlots.length;i++){ if(String(skillSlots[i].key_name) === k) return skillSlots[i]; }
+  return null;
+}
+function snapItemName(k){
+  if(k === 'HP_L') return '血条左端';
+  if(k === 'HP_R') return '血条右端';
+  return '技能 ' + k;
+}
+function skillTabActive(){
+  var t = $('t5');
+  return !!(t && t.classList.contains('on'));
+}
+function loadImageFromBlob(blob){
+  return new Promise(function(resolve, reject){
+    var url = URL.createObjectURL(blob);
+    var img = new Image();
+    img.onload = function(){ resolve({img: img, url: url}); };
+    img.onerror = function(){ URL.revokeObjectURL(url); reject(new Error('图片读取失败')); };
+    img.src = url;
+  });
+}
+async function openSnapFromBlob(blob){
+  if(!blob) return;
+  try{
+    var r = await loadImageFromBlob(blob);
+    if(snapState.url) URL.revokeObjectURL(snapState.url);
+    snapState.url = r.url;
+    openSnapModal(r.img, $('snapModal').hidden);
+  }catch(e){ toast('截图读取失败：' + (e && e.message ? e.message : e), true); }
+}
+function onSnapFileChosen(inp){
+  var f = inp.files && inp.files[0];
+  if(f) openSnapFromBlob(f);
+  inp.value = '';
+}
+function onPasteScreenshot(ev){
+  if(!skillTabActive()) return;
+  var cd = ev.clipboardData;
+  if(!cd) return;
+  var blob = null;
+  var items = cd.items || [];
+  for(var i=0;i<items.length;i++){
+    if(items[i].kind === 'file' && /^image\//.test(items[i].type)){ blob = items[i].getAsFile(); break; }
+  }
+  if(!blob && cd.files){
+    for(var j=0;j<cd.files.length;j++){ if(/^image\//.test(cd.files[j].type)){ blob = cd.files[j]; break; } }
+  }
+  if(!blob) return;
+  ev.preventDefault();
+  openSnapFromBlob(blob);
+}
+function snapReimportHint(){
+  toast('回到游戏按 PrtSc 截全屏，再回到本页按 Ctrl+V 粘贴；或关闭弹窗后点「粘贴 / 导入游戏截图点选」选截图文件');
+}
+function prepareSnapFull(img){
+  snapState.img = img;
+  snapState.w = img.naturalWidth; snapState.h = img.naturalHeight;
+  var full = document.createElement('canvas');
+  full.width = snapState.w; full.height = snapState.h;
+  var ctx = full.getContext('2d', {willReadFrequently:true});
+  ctx.drawImage(img, 0, 0);
+  snapState.full = full; snapState.fullCtx = ctx;
+}
+function snapDefaultOrder(){
+  var keys = SNAP_KEYS.filter(function(k){ return !!snapSlotByKey(k); });
+  return keys.concat(SNAP_HP);
+}
+function openSnapModal(img, fresh){
+  if(fresh){
+    snapState.backup = JSON.parse(JSON.stringify(skillSlots));
+    snapState.hpBackup = JSON.parse(JSON.stringify(hpBar));
+    snapState.marked = {};
+  }
+  prepareSnapFull(img);
+  snapState.order = snapDefaultOrder();
+  snapState.cur = snapState.order[0];
+  $('snapModal').hidden = false;
+  document.body.style.overflow = 'hidden';
+  renderSnapSlotBar();
+  layoutSnapCanvas();
+  if(snapState.w < 1000) toast('这张图比较小，建议粘贴游戏全屏截图，坐标才和屏幕对得上', true);
+}
+function closeSnapModal(saved){
+  if(!saved && snapState.backup){
+    skillSlots = snapState.backup;
+    if(snapState.hpBackup) hpBar = snapState.hpBackup;
+    renderSkillRows();
+    renderHpCard();
+  }
+  snapState.backup = null; snapState.hpBackup = null;
+  $('snapModal').hidden = true;
+  $('snapLoupe').hidden = true;
+  document.body.style.overflow = '';
+}
+function renderSnapSlotBar(){
+  var bar = $('snapSlotBar'); if(!bar) return;
+  bar.innerHTML = '';
+  snapState.order.forEach(function(k){
+    var b = document.createElement('button');
+    b.type = 'button';
+    var isHp = SNAP_HP.indexOf(k) >= 0;
+    b.className = 'snap-slot' + (SNAP_PREF.indexOf(k) >= 0 ? ' pref' : '') + (isHp ? ' hp' : '') + (k === snapState.cur ? ' on' : '') + (snapState.marked[k] ? ' done' : '');
+    b.textContent = isHp ? snapItemName(k) : k;
+    b.title = '标记' + snapItemName(k);
+    b.onclick = function(){ snapState.cur = k; renderSnapSlotBar(); drawSnapCanvas(); updateSnapInfo(); };
+    bar.appendChild(b);
+  });
+  var tip = $('snapTip');
+  if(tip) tip.textContent = (snapState.cur && SNAP_HP.indexOf(snapState.cur) >= 0)
+    ? ('点击截图中' + snapItemName(snapState.cur) + '（血条有血部分的端点），点完自动跳下一项')
+    : '点击截图中对应技能图标的中央（需处于可用状态），点完自动跳下一项';
+}
+function layoutSnapCanvas(){
+  var stage = $('snapStage'), cv = $('snapCanvas');
+  if(!stage || !cv || !snapState.full) return;
+  var aw = Math.max(100, stage.clientWidth - 20), ah = Math.max(100, stage.clientHeight - 20);
+  var scale = Math.min(aw / snapState.w, ah / snapState.h, 1);
+  snapState.scale = scale;
+  var dpr = window.devicePixelRatio || 1;
+  var cssW = Math.round(snapState.w * scale), cssH = Math.round(snapState.h * scale);
+  cv.style.width = cssW + 'px'; cv.style.height = cssH + 'px';
+  cv.width = Math.round(cssW * dpr); cv.height = Math.round(cssH * dpr);
+  drawSnapCanvas();
+  updateSnapInfo();
+}
+function drawSnapCanvas(){
+  var cv = $('snapCanvas');
+  if(!cv || !snapState.full) return;
+  var ctx = cv.getContext('2d');
+  var dpr = window.devicePixelRatio || 1;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(snapState.full, 0, 0, cv.width, cv.height);
+  var kx = cv.width / snapState.w, ky = cv.height / snapState.h;
+  var rr = Math.max(9, 11 * dpr);
+  Object.keys(snapState.marked).forEach(function(k){
+    if(SNAP_HP.indexOf(k) >= 0) return;
+    var m = snapState.marked[k];
+    var px = m.ix * kx, py = m.iy * ky;
+    ctx.save();
+    ctx.lineWidth = Math.max(2, 2 * dpr);
+    ctx.strokeStyle = '#00E5FF';
+    ctx.shadowColor = 'rgba(0,229,255,.9)'; ctx.shadowBlur = 8;
+    ctx.beginPath(); ctx.arc(px, py, rr, 0, Math.PI * 2); ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.beginPath();
+    ctx.moveTo(px - rr - 6, py); ctx.lineTo(px - rr + 2, py); ctx.moveTo(px + rr - 2, py); ctx.lineTo(px + rr + 6, py);
+    ctx.moveTo(px, py - rr - 6); ctx.lineTo(px, py - rr + 2); ctx.moveTo(px, py + rr - 2); ctx.lineTo(px, py + rr + 6);
+    ctx.stroke();
+    var fs = Math.max(12, Math.round(13 * dpr));
+    ctx.font = '700 ' + fs + 'px sans-serif';
+    var tw = ctx.measureText(k).width;
+    var lx = px + rr + 6, ly = py - rr - fs - 4;
+    ctx.fillStyle = 'rgba(0,229,255,.92)';
+    ctx.fillRect(lx, ly, tw + 10, fs + 6);
+    ctx.fillStyle = '#03121a';
+    ctx.fillText(k, lx + 5, ly + fs + 1);
+    ctx.restore();
+  });
+  var L = snapState.marked.HP_L, R = snapState.marked.HP_R;
+  if(L || R){
+    ctx.save();
+    ctx.lineWidth = Math.max(2, 2.4 * dpr);
+    ctx.strokeStyle = '#FF4D5A';
+    ctx.fillStyle = '#FF4D5A';
+    ctx.shadowColor = 'rgba(255,77,90,.9)'; ctx.shadowBlur = 8;
+    if(L && R){
+      ctx.beginPath(); ctx.moveTo(L.ix * kx, L.iy * ky); ctx.lineTo(R.ix * kx, R.iy * ky); ctx.stroke();
+    }
+    [L, R].forEach(function(p, i){
+      if(!p) return;
+      var px = p.ix * kx, py = p.iy * ky;
+      ctx.beginPath(); ctx.arc(px, py, Math.max(5, 5 * dpr), 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(px, py - rr); ctx.lineTo(px, py + rr); ctx.stroke();
+      var label = i === 0 ? '血条左' : '血条右';
+      var fs = Math.max(12, Math.round(12 * dpr));
+      ctx.font = '700 ' + fs + 'px sans-serif';
+      ctx.shadowBlur = 0;
+      var tw = ctx.measureText(label).width;
+      ctx.fillStyle = 'rgba(255,77,90,.92)';
+      ctx.fillRect(px - tw / 2 - 5, py + rr + 4, tw + 10, fs + 6);
+      ctx.fillStyle = '#fff';
+      ctx.fillText(label, px - tw / 2, py + rr + fs + 2);
+      ctx.fillStyle = '#FF4D5A';
+      ctx.shadowBlur = 8;
+    });
+    if(snapState.marked.HP_FULL){
+      var fp = snapState.marked.HP_FULL;
+      ctx.strokeStyle = '#FFFFFF'; ctx.shadowBlur = 0;
+      ctx.strokeRect(fp.ix * kx - 5 * dpr, fp.iy * ky - 5 * dpr, 10 * dpr, 10 * dpr);
+    }
+    ctx.restore();
+  }
+}
+function snapEventToImage(ev){
+  var cv = $('snapCanvas');
+  var rect = cv.getBoundingClientRect();
+  return {ix: (ev.clientX - rect.left) * (snapState.w / rect.width), iy: (ev.clientY - rect.top) * (snapState.h / rect.height)};
+}
+function snapPatchAvg(ix, iy){
+  var ctx = snapState.fullCtx;
+  var cx = Math.max(0, Math.min(snapState.w - 1, Math.round(ix)));
+  var cy = Math.max(0, Math.min(snapState.h - 1, Math.round(iy)));
+  var x0 = Math.max(0, cx - 2), y0 = Math.max(0, cy - 2);
+  var x1 = Math.min(snapState.w - 1, cx + 2), y1 = Math.min(snapState.h - 1, cy + 2);
+  var d = ctx.getImageData(x0, y0, x1 - x0 + 1, y1 - y0 + 1).data;
+  var r = 0, g = 0, b = 0, n = 0;
+  for(var i = 0; i < d.length; i += 4){ r += d[i]; g += d[i+1]; b += d[i+2]; n++; }
+  return [Math.round(r / n), Math.round(g / n), Math.round(b / n)];
+}
+// 图标亮环采样：与后端 Get-IconRing 完全一致（half=12，步长 2，score=luma+sat*120，取前 20% 平均）
+function iconScore(r, g, b){
+  var luma = 0.299 * r + 0.587 * g + 0.114 * b;
+  var mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+  var sat = mx <= 0 ? 0 : (mx - mn) / mx;
+  return luma + sat * 120;
+}
+function snapIconRing(ix, iy){
+  var ctx = snapState.fullCtx;
+  var cx = Math.round(ix), cy = Math.round(iy);
+  var x0 = Math.max(0, cx - 12), y0 = Math.max(0, cy - 12);
+  var x1 = Math.min(snapState.w - 1, cx + 12), y1 = Math.min(snapState.h - 1, cy + 12);
+  if(x1 < x0 || y1 < y0) return [0, 0, 0];
+  var d = ctx.getImageData(x0, y0, x1 - x0 + 1, y1 - y0 + 1).data;
+  var w = x1 - x0 + 1;
+  var samples = [];
+  for(var dy = -12; dy <= 12; dy += 2){
+    for(var dx = -12; dx <= 12; dx += 2){
+      var px = cx + dx - x0, py = cy + dy - y0;
+      if(px < 0 || py < 0 || px >= w || py >= (y1 - y0 + 1)) continue;
+      var i = (py * w + px) * 4;
+      var r = d[i], g = d[i+1], b = d[i+2];
+      samples.push([r, g, b, iconScore(r, g, b)]);
+    }
+  }
+  var n = samples.length;
+  if(n === 0) return [0, 0, 0];
+  samples.sort(function(a, b){ return b[3] - a[3]; });
+  var top = Math.max(1, Math.ceil(n * 0.2));
+  var sr = 0, sg = 0, sb = 0;
+  for(var k = 0; k < top; k++){ sr += samples[k][0]; sg += samples[k][1]; sb += samples[k][2]; }
+  return [Math.round(sr / top), Math.round(sg / top), Math.round(sb / top)];
+}
+function snapAdvance(done){
+  var seq = ['1','2','3','4','HP_L','HP_R'];
+  var idx = seq.indexOf(done);
+  if(idx < 0){
+    // 单独重标其它键：跳到序列里下一个还没标的项
+    idx = -1;
+  }
+  for(var j = idx + 1; j < seq.length; j++){
+    if(!snapState.marked[seq[j]]) return seq[j];
+  }
+  return null;
+}
+function sampleHpFull(){
+  var L = snapState.marked.HP_L, R = snapState.marked.HP_R;
+  if(!L || !R) return;
+  var left = L.ix <= R.ix ? L : R, right = L.ix <= R.ix ? R : L;
+  var ix = left.ix + (right.ix - left.ix) * 0.15;
+  var iy = left.iy + (right.iy - left.iy) * 0.15;
+  var rgb = snapPatchAvg(ix, iy);
+  hpBar.full_rgb = rgb;
+  snapState.marked.HP_FULL = {ix: ix, iy: iy};
+}
+function onSnapCanvasClick(ev){
+  if(!snapState.full || !snapState.cur) return;
+  var p = snapEventToImage(ev);
+  if(p.ix < 0 || p.iy < 0 || p.ix >= snapState.w || p.iy >= snapState.h) return;
+  var x = Math.round(p.ix), y = Math.round(p.iy);
+  var done = snapState.cur;
+  var rgb = (done === 'HP_L' || done === 'HP_R') ? snapPatchAvg(p.ix, p.iy) : snapIconRing(p.ix, p.iy);
+  if(done === 'HP_L' || done === 'HP_R'){
+    if(done === 'HP_L'){ hpBar.x1 = x; hpBar.y1 = y; } else { hpBar.x2 = x; hpBar.y2 = y; }
+    snapState.marked[done] = {ix: p.ix, iy: p.iy};
+    if(snapState.marked.HP_L && snapState.marked.HP_R){
+      // 统一左端在左
+      if(hpBar.x1 > hpBar.x2){
+        var tx = hpBar.x1, ty = hpBar.y1; hpBar.x1 = hpBar.x2; hpBar.y1 = hpBar.y2; hpBar.x2 = tx; hpBar.y2 = ty;
+        var tm = snapState.marked.HP_L; snapState.marked.HP_L = snapState.marked.HP_R; snapState.marked.HP_R = tm;
+      }
+      sampleHpFull();
+      hpBar.enabled = true;
+    }
+  } else {
+    var slot = snapSlotByKey(done);
+    if(!slot) return;
+    slot.x = x; slot.y = y; slot.base_rgb = rgb; slot.enabled = true;
+    snapState.marked[done] = {ix: p.ix, iy: p.iy};
+  }
+  var next = snapAdvance(done);
+  if(next) snapState.cur = next;
+  renderSnapSlotBar();
+  drawSnapCanvas();
+  renderSkillRows();
+  renderHpCard();
+  updateSnapInfo();
+  var dim = !(done === 'HP_L' || done === 'HP_R') && (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) < 35;
+  toast(snapItemName(done) + ' 已标记 (' + x + ', ' + y + ')' + (next ? ('，接着点' + snapItemName(next)) : '，可点「保存并关闭」') + (dim ? '。这个位置偏暗，如果技能还没解锁可以取消勾选启用' : ''), dim);
+}
+function onSnapCanvasMove(ev){
+  var loupe = $('snapLoupe');
+  if(!snapState.full) return;
+  var p = snapEventToImage(ev);
+  if(p.ix < 0 || p.iy < 0 || p.ix >= snapState.w || p.iy >= snapState.h){ loupe.hidden = true; return; }
+  var lc = $('snapLoupeCanvas'), lctx = lc.getContext('2d');
+  var zoom = 4, half = lc.width / zoom / 2;
+  lctx.imageSmoothingEnabled = false;
+  lctx.fillStyle = '#000'; lctx.fillRect(0, 0, lc.width, lc.height);
+  lctx.drawImage(snapState.full, p.ix - half, p.iy - half, half * 2, half * 2, 0, 0, lc.width, lc.height);
+  var c = lc.width / 2;
+  lctx.strokeStyle = 'rgba(0,229,255,.95)'; lctx.lineWidth = 1;
+  lctx.strokeRect(c - zoom * 2.5, c - zoom * 2.5, zoom * 5, zoom * 5);
+  lctx.beginPath();
+  lctx.moveTo(c, 0); lctx.lineTo(c, c - zoom * 3); lctx.moveTo(c, c + zoom * 3); lctx.lineTo(c, lc.height);
+  lctx.moveTo(0, c); lctx.lineTo(c - zoom * 3, c); lctx.moveTo(c + zoom * 3, c); lctx.lineTo(lc.width, c);
+  lctx.stroke();
+  $('snapLoupeTxt').textContent = '(' + Math.round(p.ix) + ', ' + Math.round(p.iy) + ')' + (snapState.cur ? ('  → ' + snapItemName(snapState.cur)) : '');
+  var stage = $('snapStage').getBoundingClientRect();
+  var lx = ev.clientX - stage.left + 22, ly = ev.clientY - stage.top + 22;
+  if(lx + 150 > stage.width) lx = ev.clientX - stage.left - 160;
+  if(ly + 170 > stage.height) ly = ev.clientY - stage.top - 180;
+  loupe.style.left = lx + 'px'; loupe.style.top = ly + 'px';
+  loupe.hidden = false;
+}
+function updateSnapInfo(){
+  var info = $('snapInfo');
+  if(!info || !snapState.full) return;
+  var n = Object.keys(snapState.marked).filter(function(k){ return k !== 'HP_FULL'; }).length;
+  info.textContent = '截图 ' + snapState.w + '×' + snapState.h + ' · 显示 ' + Math.round(snapState.scale * 100) + '% · 已标记 ' + n + ' 项' + (snapState.cur ? (' · 当前：' + snapItemName(snapState.cur)) : '') + ' · 点上方名称可单独重标';
+}
+function clearSnapMarks(){
+  if(snapState.backup) skillSlots = JSON.parse(JSON.stringify(snapState.backup));
+  if(snapState.hpBackup) hpBar = JSON.parse(JSON.stringify(snapState.hpBackup));
+  snapState.marked = {};
+  snapState.cur = snapState.order[0];
+  renderSkillRows();
+  renderHpCard();
+  renderSnapSlotBar();
+  drawSnapCanvas();
+  updateSnapInfo();
+  toast('已清空本次标记，从' + snapItemName(snapState.cur) + '重新开始');
+}
+async function saveSnapMarks(){
+  snapState.backup = null; snapState.hpBackup = null;
+  await saveSkillSlots(true);
+  closeSnapModal(true);
+  renderSkillRows();
+  renderHpCard();
+}
+(function initPastePick(){
+  var cv = $('snapCanvas');
+  if(cv){
+    cv.addEventListener('click', onSnapCanvasClick);
+    cv.addEventListener('mousemove', onSnapCanvasMove);
+    cv.addEventListener('mouseleave', function(){ $('snapLoupe').hidden = true; });
+  }
+  document.addEventListener('paste', onPasteScreenshot);
+  window.addEventListener('resize', function(){ if($('snapModal') && !$('snapModal').hidden) layoutSnapCanvas(); });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && $('snapModal') && !$('snapModal').hidden) closeSnapModal(false); });
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+# Local user settings
+custom_config.json
+custom_config.backup.json
+
+# Runtime files
+studio.log
+studio.pid
+studio_stop.flag
+*.log
+
+# Backups and scratch files
+backup_*/
+*.bak*
+_sc_*
+_g16*
+lol_live_probe_*/
+studio_e2e_result.txt
+
+# Release archives
+release/
+*.zip
+
+# OS files
+Thumbs.db
+Desktop.ini
+.DS_Store

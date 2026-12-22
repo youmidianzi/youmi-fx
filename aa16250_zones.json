@@ -1,0 +1,1568 @@
+{
+  "model": "Alienware 16 Area-51 AA16250",
+  "source": "AA16250_灯位对照表.csv (AWCC FXMetadata)",
+  "verified_visually": false,
+  "note": "灯位编号来自本机 AWCC 设备描述，尚未经肉眼核对；请先运行 验灯_逐区核对.cmd",
+  "devices": {
+    "0": {
+      "name": "Alienware AW-ELC",
+      "vid_pid": "187C:0551",
+      "api": "APIv4"
+    },
+    "1": {
+      "name": "DELL Technologies Keyboard",
+      "vid_pid": "0D62:2BBC",
+      "api": "APIv5"
+    }
+  },
+  "command_format": "alienrgb-cli.exe setone=<device>,<light>,<r>,<g>,<b>",
+  "zones": {
+    "head": {
+      "device": 0,
+      "lights": [
+        {
+          "id": 28,
+          "name": "Alienhead"
+        }
+      ]
+    },
+    "rear_bar": {
+      "device": 0,
+      "lights": [
+        {
+          "id": 0,
+          "name": "Rear Thermal Shelf 1"
+        },
+        {
+          "id": 1,
+          "name": "Rear Thermal Shelf 2"
+        },
+        {
+          "id": 2,
+          "name": "Rear Thermal Shelf 3"
+        },
+        {
+          "id": 3,
+          "name": "Rear Thermal Shelf 4"
+        },
+        {
+          "id": 4,
+          "name": "Rear Thermal Shelf 5"
+        },
+        {
+          "id": 5,
+          "name": "Rear Thermal Shelf 6"
+        },
+        {
+          "id": 6,
+          "name": "Rear Thermal Shelf 7"
+        },
+        {
+          "id": 7,
+          "name": "Rear Thermal Shelf 8"
+        },
+        {
+          "id": 8,
+          "name": "Rear Thermal Shelf 9"
+        },
+        {
+          "id": 9,
+          "name": "Rear Thermal Shelf 10"
+        },
+        {
+          "id": 10,
+          "name": "Rear Thermal Shelf 11"
+        },
+        {
+          "id": 11,
+          "name": "Rear Thermal Shelf 12"
+        },
+        {
+          "id": 12,
+          "name": "Rear Thermal Shelf 13"
+        },
+        {
+          "id": 13,
+          "name": "Rear Thermal Shelf 14"
+        },
+        {
+          "id": 14,
+          "name": "Rear Thermal Shelf 15"
+        },
+        {
+          "id": 15,
+          "name": "Rear Thermal Shelf 16"
+        },
+        {
+          "id": 16,
+          "name": "Rear Thermal Shelf 17"
+        },
+        {
+          "id": 17,
+          "name": "Rear Thermal Shelf 18"
+        },
+        {
+          "id": 18,
+          "name": "Rear Thermal Shelf 19"
+        },
+        {
+          "id": 19,
+          "name": "Rear Thermal Shelf 20"
+        },
+        {
+          "id": 20,
+          "name": "Rear Thermal Shelf 21"
+        },
+        {
+          "id": 21,
+          "name": "Rear Thermal Shelf 22"
+        },
+        {
+          "id": 22,
+          "name": "Rear Thermal Shelf 23"
+        },
+        {
+          "id": 23,
+          "name": "Rear Thermal Shelf 24"
+        },
+        {
+          "id": 24,
+          "name": "Rear Thermal Shelf 25"
+        },
+        {
+          "id": 25,
+          "name": "Rear Thermal Shelf 26"
+        },
+        {
+          "id": 26,
+          "name": "Rear Thermal Shelf 27"
+        }
+      ]
+    },
+    "power": {
+      "device": 0,
+      "lights": [
+        {
+          "id": 27,
+          "name": "Power button (电源状态灯)"
+        }
+      ]
+    },
+    "fans": {
+      "device": 0,
+      "lights": [
+        {
+          "id": 29,
+          "name": "Fan2"
+        },
+        {
+          "id": 30,
+          "name": "Fan1"
+        }
+      ]
+    },
+    "touchpad": {
+      "device": 0,
+      "lights": [
+        {
+          "id": 31,
+          "name": "Touchpad 0"
+        },
+        {
+          "id": 32,
+          "name": "Touchpad 1"
+        },
+        {
+          "id": 33,
+          "name": "Touchpad 2"
+        },
+        {
+          "id": 34,
+          "name": "Touchpad 3"
+        },
+        {
+          "id": 35,
+          "name": "Touchpad 4"
+        },
+        {
+          "id": 36,
+          "name": "Touchpad 5"
+        },
+        {
+          "id": 37,
+          "name": "Touchpad 6"
+        },
+        {
+          "id": 38,
+          "name": "Touchpad 7"
+        },
+        {
+          "id": 39,
+          "name": "Touchpad 8"
+        },
+        {
+          "id": 40,
+          "name": "Touchpad 9"
+        }
+      ]
+    },
+    "esc": {
+      "device": 1,
+      "lights": [
+        {
+          "id": 0,
+          "name": "ESC"
+        }
+      ]
+    },
+    "wasd": {
+      "device": 1,
+      "lights": [
+        {
+          "id": 43,
+          "name": "W"
+        },
+        {
+          "id": 62,
+          "name": "A"
+        },
+        {
+          "id": 63,
+          "name": "S"
+        },
+        {
+          "id": 64,
+          "name": "D"
+        }
+      ]
+    },
+    "qwer": {
+      "device": 1,
+      "lights": [
+        {
+          "id": 42,
+          "name": "Q"
+        },
+        {
+          "id": 43,
+          "name": "W"
+        },
+        {
+          "id": 44,
+          "name": "E"
+        },
+        {
+          "id": 45,
+          "name": "R"
+        }
+      ]
+    },
+    "number_row": {
+      "device": 1,
+      "lights": [
+        {
+          "id": 21,
+          "name": "1"
+        },
+        {
+          "id": 22,
+          "name": "2"
+        },
+        {
+          "id": 23,
+          "name": "3"
+        },
+        {
+          "id": 24,
+          "name": "4"
+        },
+        {
+          "id": 25,
+          "name": "5"
+        },
+        {
+          "id": 26,
+          "name": "6"
+        },
+        {
+          "id": 27,
+          "name": "7"
+        },
+        {
+          "id": 28,
+          "name": "8"
+        },
+        {
+          "id": 29,
+          "name": "9"
+        },
+        {
+          "id": 30,
+          "name": "0"
+        }
+      ]
+    },
+    "f_row": {
+      "device": 1,
+      "lights": [
+        {
+          "id": 1,
+          "name": "F1"
+        },
+        {
+          "id": 2,
+          "name": "F2"
+        },
+        {
+          "id": 3,
+          "name": "F3"
+        },
+        {
+          "id": 4,
+          "name": "F4"
+        },
+        {
+          "id": 5,
+          "name": "F5"
+        },
+        {
+          "id": 6,
+          "name": "F6"
+        },
+        {
+          "id": 7,
+          "name": "F7"
+        },
+        {
+          "id": 8,
+          "name": "F8"
+        },
+        {
+          "id": 9,
+          "name": "F9"
+        },
+        {
+          "id": 10,
+          "name": "F10"
+        },
+        {
+          "id": 11,
+          "name": "F11"
+        },
+        {
+          "id": 12,
+          "name": "F12"
+        }
+      ]
+    },
+    "chassis_all": {
+      "device": 0,
+      "lights": [
+        {
+          "id": 0,
+          "name": "Rear Thermal Shelf 1"
+        },
+        {
+          "id": 1,
+          "name": "Rear Thermal Shelf 2"
+        },
+        {
+          "id": 2,
+          "name": "Rear Thermal Shelf 3"
+        },
+        {
+          "id": 3,
+          "name": "Rear Thermal Shelf 4"
+        },
+        {
+          "id": 4,
+          "name": "Rear Thermal Shelf 5"
+        },
+        {
+          "id": 5,
+          "name": "Rear Thermal Shelf 6"
+        },
+        {
+          "id": 6,
+          "name": "Rear Thermal Shelf 7"
+        },
+        {
+          "id": 7,
+          "name": "Rear Thermal Shelf 8"
+        },
+        {
+          "id": 8,
+          "name": "Rear Thermal Shelf 9"
+        },
+        {
+          "id": 9,
+          "name": "Rear Thermal Shelf 10"
+        },
+        {
+          "id": 10,
+          "name": "Rear Thermal Shelf 11"
+        },
+        {
+          "id": 11,
+          "name": "Rear Thermal Shelf 12"
+        },
+        {
+          "id": 12,
+          "name": "Rear Thermal Shelf 13"
+        },
+        {
+          "id": 13,
+          "name": "Rear Thermal Shelf 14"
+        },
+        {
+          "id": 14,
+          "name": "Rear Thermal Shelf 15"
+        },
+        {
+          "id": 15,
+          "name": "Rear Thermal Shelf 16"
+        },
+        {
+          "id": 16,
+          "name": "Rear Thermal Shelf 17"
+        },
+        {
+          "id": 17,
+          "name": "Rear Thermal Shelf 18"
+        },
+        {
+          "id": 18,
+          "name": "Rear Thermal Shelf 19"
+        },
+        {
+          "id": 19,
+          "name": "Rear Thermal Shelf 20"
+        },
+        {
+          "id": 20,
+          "name": "Rear Thermal Shelf 21"
+        },
+        {
+          "id": 21,
+          "name": "Rear Thermal Shelf 22"
+        },
+        {
+          "id": 22,
+          "name": "Rear Thermal Shelf 23"
+        },
+        {
+          "id": 23,
+          "name": "Rear Thermal Shelf 24"
+        },
+        {
+          "id": 24,
+          "name": "Rear Thermal Shelf 25"
+        },
+        {
+          "id": 25,
+          "name": "Rear Thermal Shelf 26"
+        },
+        {
+          "id": 26,
+          "name": "Rear Thermal Shelf 27"
+        },
+        {
+          "id": 27,
+          "name": "Power button (电源状态灯)"
+        },
+        {
+          "id": 28,
+          "name": "Alienhead"
+        },
+        {
+          "id": 29,
+          "name": "Fan2"
+        },
+        {
+          "id": 30,
+          "name": "Fan1"
+        },
+        {
+          "id": 31,
+          "name": "Touchpad 0"
+        },
+        {
+          "id": 32,
+          "name": "Touchpad 1"
+        },
+        {
+          "id": 33,
+          "name": "Touchpad 2"
+        },
+        {
+          "id": 34,
+          "name": "Touchpad 3"
+        },
+        {
+          "id": 35,
+          "name": "Touchpad 4"
+        },
+        {
+          "id": 36,
+          "name": "Touchpad 5"
+        },
+        {
+          "id": 37,
+          "name": "Touchpad 6"
+        },
+        {
+          "id": 38,
+          "name": "Touchpad 7"
+        },
+        {
+          "id": 39,
+          "name": "Touchpad 8"
+        },
+        {
+          "id": 40,
+          "name": "Touchpad 9"
+        }
+      ]
+    },
+    "keyboard_all": {
+      "device": 1,
+      "lights": [
+        {
+          "id": 0,
+          "name": "ESC"
+        },
+        {
+          "id": 1,
+          "name": "F1"
+        },
+        {
+          "id": 2,
+          "name": "F2"
+        },
+        {
+          "id": 3,
+          "name": "F3"
+        },
+        {
+          "id": 4,
+          "name": "F4"
+        },
+        {
+          "id": 5,
+          "name": "F5"
+        },
+        {
+          "id": 6,
+          "name": "F6"
+        },
+        {
+          "id": 7,
+          "name": "F7"
+        },
+        {
+          "id": 8,
+          "name": "F8"
+        },
+        {
+          "id": 9,
+          "name": "F9"
+        },
+        {
+          "id": 10,
+          "name": "F10"
+        },
+        {
+          "id": 11,
+          "name": "F11"
+        },
+        {
+          "id": 12,
+          "name": "F12"
+        },
+        {
+          "id": 13,
+          "name": "Home"
+        },
+        {
+          "id": 14,
+          "name": "End"
+        },
+        {
+          "id": 15,
+          "name": "Delete"
+        },
+        {
+          "id": 20,
+          "name": "`"
+        },
+        {
+          "id": 21,
+          "name": "1"
+        },
+        {
+          "id": 22,
+          "name": "2"
+        },
+        {
+          "id": 23,
+          "name": "3"
+        },
+        {
+          "id": 24,
+          "name": "4"
+        },
+        {
+          "id": 25,
+          "name": "5"
+        },
+        {
+          "id": 26,
+          "name": "6"
+        },
+        {
+          "id": 27,
+          "name": "7"
+        },
+        {
+          "id": 28,
+          "name": "8"
+        },
+        {
+          "id": 29,
+          "name": "9"
+        },
+        {
+          "id": 30,
+          "name": "0"
+        },
+        {
+          "id": 31,
+          "name": "-"
+        },
+        {
+          "id": 32,
+          "name": "="
+        },
+        {
+          "id": 33,
+          "name": "JP1"
+        },
+        {
+          "id": 35,
+          "name": "Backspace"
+        },
+        {
+          "id": 19,
+          "name": "Microphone Mute"
+        },
+        {
+          "id": 40,
+          "name": "Tab"
+        },
+        {
+          "id": 42,
+          "name": "Q"
+        },
+        {
+          "id": 43,
+          "name": "W"
+        },
+        {
+          "id": 44,
+          "name": "E"
+        },
+        {
+          "id": 45,
+          "name": "R"
+        },
+        {
+          "id": 46,
+          "name": "T"
+        },
+        {
+          "id": 47,
+          "name": "Y"
+        },
+        {
+          "id": 48,
+          "name": "U"
+        },
+        {
+          "id": 49,
+          "name": "I"
+        },
+        {
+          "id": 50,
+          "name": "O"
+        },
+        {
+          "id": 51,
+          "name": "P"
+        },
+        {
+          "id": 52,
+          "name": "["
+        },
+        {
+          "id": 53,
+          "name": "]"
+        },
+        {
+          "id": 54,
+          "name": "JP2"
+        },
+        {
+          "id": 55,
+          "name": "\\"
+        },
+        {
+          "id": 16,
+          "name": "Speaker Mute"
+        },
+        {
+          "id": 59,
+          "name": "JP3"
+        },
+        {
+          "id": 61,
+          "name": "Caps Lock"
+        },
+        {
+          "id": 62,
+          "name": "A"
+        },
+        {
+          "id": 63,
+          "name": "S"
+        },
+        {
+          "id": 64,
+          "name": "D"
+        },
+        {
+          "id": 65,
+          "name": "F"
+        },
+        {
+          "id": 66,
+          "name": "G"
+        },
+        {
+          "id": 67,
+          "name": "H"
+        },
+        {
+          "id": 68,
+          "name": "J"
+        },
+        {
+          "id": 69,
+          "name": "K"
+        },
+        {
+          "id": 70,
+          "name": "L"
+        },
+        {
+          "id": 71,
+          "name": ";"
+        },
+        {
+          "id": 72,
+          "name": "'"
+        },
+        {
+          "id": 73,
+          "name": "UK1"
+        },
+        {
+          "id": 74,
+          "name": "Enter"
+        },
+        {
+          "id": 18,
+          "name": "Volume Up"
+        },
+        {
+          "id": 81,
+          "name": "Left Shift"
+        },
+        {
+          "id": 82,
+          "name": "|"
+        },
+        {
+          "id": 83,
+          "name": "Z"
+        },
+        {
+          "id": 84,
+          "name": "X"
+        },
+        {
+          "id": 85,
+          "name": "C"
+        },
+        {
+          "id": 86,
+          "name": "V"
+        },
+        {
+          "id": 87,
+          "name": "B"
+        },
+        {
+          "id": 88,
+          "name": "N"
+        },
+        {
+          "id": 89,
+          "name": "M"
+        },
+        {
+          "id": 90,
+          "name": ","
+        },
+        {
+          "id": 91,
+          "name": "."
+        },
+        {
+          "id": 92,
+          "name": "/"
+        },
+        {
+          "id": 94,
+          "name": "Right Shift"
+        },
+        {
+          "id": 114,
+          "name": "Page Up"
+        },
+        {
+          "id": 17,
+          "name": "Volume Down"
+        },
+        {
+          "id": 100,
+          "name": "Left Ctrl"
+        },
+        {
+          "id": 101,
+          "name": "Fn"
+        },
+        {
+          "id": 103,
+          "name": "Left Windows"
+        },
+        {
+          "id": 104,
+          "name": "Left Alt"
+        },
+        {
+          "id": 105,
+          "name": "JP4"
+        },
+        {
+          "id": 107,
+          "name": "JP6"
+        },
+        {
+          "id": 110,
+          "name": "JP5"
+        },
+        {
+          "id": 111,
+          "name": "Rigth Alt"
+        },
+        {
+          "id": 112,
+          "name": "Rigth Ctrl"
+        },
+        {
+          "id": 109,
+          "name": "Right Windows"
+        },
+        {
+          "id": 133,
+          "name": "Left Arrow"
+        },
+        {
+          "id": 134,
+          "name": "Page Down"
+        },
+        {
+          "id": 135,
+          "name": "Right Arrow"
+        }
+      ]
+    }
+  },
+  "all_lights": [
+    {
+      "device": 0,
+      "id": 0,
+      "name": "Rear Thermal Shelf 1"
+    },
+    {
+      "device": 0,
+      "id": 1,
+      "name": "Rear Thermal Shelf 2"
+    },
+    {
+      "device": 0,
+      "id": 2,
+      "name": "Rear Thermal Shelf 3"
+    },
+    {
+      "device": 0,
+      "id": 3,
+      "name": "Rear Thermal Shelf 4"
+    },
+    {
+      "device": 0,
+      "id": 4,
+      "name": "Rear Thermal Shelf 5"
+    },
+    {
+      "device": 0,
+      "id": 5,
+      "name": "Rear Thermal Shelf 6"
+    },
+    {
+      "device": 0,
+      "id": 6,
+      "name": "Rear Thermal Shelf 7"
+    },
+    {
+      "device": 0,
+      "id": 7,
+      "name": "Rear Thermal Shelf 8"
+    },
+    {
+      "device": 0,
+      "id": 8,
+      "name": "Rear Thermal Shelf 9"
+    },
+    {
+      "device": 0,
+      "id": 9,
+      "name": "Rear Thermal Shelf 10"
+    },
+    {
+      "device": 0,
+      "id": 10,
+      "name": "Rear Thermal Shelf 11"
+    },
+    {
+      "device": 0,
+      "id": 11,
+      "name": "Rear Thermal Shelf 12"
+    },
+    {
+      "device": 0,
+      "id": 12,
+      "name": "Rear Thermal Shelf 13"
+    },
+    {
+      "device": 0,
+      "id": 13,
+      "name": "Rear Thermal Shelf 14"
+    },
+    {
+      "device": 0,
+      "id": 14,
+      "name": "Rear Thermal Shelf 15"
+    },
+    {
+      "device": 0,
+      "id": 15,
+      "name": "Rear Thermal Shelf 16"
+    },
+    {
+      "device": 0,
+      "id": 16,
+      "name": "Rear Thermal Shelf 17"
+    },
+    {
+      "device": 0,
+      "id": 17,
+      "name": "Rear Thermal Shelf 18"
+    },
+    {
+      "device": 0,
+      "id": 18,
+      "name": "Rear Thermal Shelf 19"
+    },
+    {
+      "device": 0,
+      "id": 19,
+      "name": "Rear Thermal Shelf 20"
+    },
+    {
+      "device": 0,
+      "id": 20,
+      "name": "Rear Thermal Shelf 21"
+    },
+    {
+      "device": 0,
+      "id": 21,
+      "name": "Rear Thermal Shelf 22"
+    },
+    {
+      "device": 0,
+      "id": 22,
+      "name": "Rear Thermal Shelf 23"
+    },
+    {
+      "device": 0,
+      "id": 23,
+      "name": "Rear Thermal Shelf 24"
+    },
+    {
+      "device": 0,
+      "id": 24,
+      "name": "Rear Thermal Shelf 25"
+    },
+    {
+      "device": 0,
+      "id": 25,
+      "name": "Rear Thermal Shelf 26"
+    },
+    {
+      "device": 0,
+      "id": 26,
+      "name": "Rear Thermal Shelf 27"
+    },
+    {
+      "device": 0,
+      "id": 27,
+      "name": "Power button (电源状态灯)"
+    },
+    {
+      "device": 0,
+      "id": 28,
+      "name": "Alienhead"
+    },
+    {
+      "device": 0,
+      "id": 29,
+      "name": "Fan2"
+    },
+    {
+      "device": 0,
+      "id": 30,
+      "name": "Fan1"
+    },
+    {
+      "device": 0,
+      "id": 31,
+      "name": "Touchpad 0"
+    },
+    {
+      "device": 0,
+      "id": 32,
+      "name": "Touchpad 1"
+    },
+    {
+      "device": 0,
+      "id": 33,
+      "name": "Touchpad 2"
+    },
+    {
+      "device": 0,
+      "id": 34,
+      "name": "Touchpad 3"
+    },
+    {
+      "device": 0,
+      "id": 35,
+      "name": "Touchpad 4"
+    },
+    {
+      "device": 0,
+      "id": 36,
+      "name": "Touchpad 5"
+    },
+    {
+      "device": 0,
+      "id": 37,
+      "name": "Touchpad 6"
+    },
+    {
+      "device": 0,
+      "id": 38,
+      "name": "Touchpad 7"
+    },
+    {
+      "device": 0,
+      "id": 39,
+      "name": "Touchpad 8"
+    },
+    {
+      "device": 0,
+      "id": 40,
+      "name": "Touchpad 9"
+    },
+    {
+      "device": 1,
+      "id": 0,
+      "name": "ESC"
+    },
+    {
+      "device": 1,
+      "id": 1,
+      "name": "F1"
+    },
+    {
+      "device": 1,
+      "id": 2,
+      "name": "F2"
+    },
+    {
+      "device": 1,
+      "id": 3,
+      "name": "F3"
+    },
+    {
+      "device": 1,
+      "id": 4,
+      "name": "F4"
+    },
+    {
+      "device": 1,
+      "id": 5,
+      "name": "F5"
+    },
+    {
+      "device": 1,
+      "id": 6,
+      "name": "F6"
+    },
+    {
+      "device": 1,
+      "id": 7,
+      "name": "F7"
+    },
+    {
+      "device": 1,
+      "id": 8,
+      "name": "F8"
+    },
+    {
+      "device": 1,
+      "id": 9,
+      "name": "F9"
+    },
+    {
+      "device": 1,
+      "id": 10,
+      "name": "F10"
+    },
+    {
+      "device": 1,
+      "id": 11,
+      "name": "F11"
+    },
+    {
+      "device": 1,
+      "id": 12,
+      "name": "F12"
+    },
+    {
+      "device": 1,
+      "id": 13,
+      "name": "Home"
+    },
+    {
+      "device": 1,
+      "id": 14,
+      "name": "End"
+    },
+    {
+      "device": 1,
+      "id": 15,
+      "name": "Delete"
+    },
+    {
+      "device": 1,
+      "id": 20,
+      "name": "`"
+    },
+    {
+      "device": 1,
+      "id": 21,
+      "name": "1"
+    },
+    {
+      "device": 1,
+      "id": 22,
+      "name": "2"
+    },
+    {
+      "device": 1,
+      "id": 23,
+      "name": "3"
+    },
+    {
+      "device": 1,
+      "id": 24,
+      "name": "4"
+    },
+    {
+      "device": 1,
+      "id": 25,
+      "name": "5"
+    },
+    {
+      "device": 1,
+      "id": 26,
+      "name": "6"
+    },
+    {
+      "device": 1,
+      "id": 27,
+      "name": "7"
+    },
+    {
+      "device": 1,
+      "id": 28,
+      "name": "8"
+    },
+    {
+      "device": 1,
+      "id": 29,
+      "name": "9"
+    },
+    {
+      "device": 1,
+      "id": 30,
+      "name": "0"
+    },
+    {
+      "device": 1,
+      "id": 31,
+      "name": "-"
+    },
+    {
+      "device": 1,
+      "id": 32,
+      "name": "="
+    },
+    {
+      "device": 1,
+      "id": 33,
+      "name": "JP1"
+    },
+    {
+      "device": 1,
+      "id": 35,
+      "name": "Backspace"
+    },
+    {
+      "device": 1,
+      "id": 19,
+      "name": "Microphone Mute"
+    },
+    {
+      "device": 1,
+      "id": 40,
+      "name": "Tab"
+    },
+    {
+      "device": 1,
+      "id": 42,
+      "name": "Q"
+    },
+    {
+      "device": 1,
+      "id": 43,
+      "name": "W"
+    },
+    {
+      "device": 1,
+      "id": 44,
+      "name": "E"
+    },
+    {
+      "device": 1,
+      "id": 45,
+      "name": "R"
+    },
+    {
+      "device": 1,
+      "id": 46,
+      "name": "T"
+    },
+    {
+      "device": 1,
+      "id": 47,
+      "name": "Y"
+    },
+    {
+      "device": 1,
+      "id": 48,
+      "name": "U"
+    },
+    {
+      "device": 1,
+      "id": 49,
+      "name": "I"
+    },
+    {
+      "device": 1,
+      "id": 50,
+      "name": "O"
+    },
+    {
+      "device": 1,
+      "id": 51,
+      "name": "P"
+    },
+    {
+      "device": 1,
+      "id": 52,
+      "name": "["
+    },
+    {
+      "device": 1,
+      "id": 53,
+      "name": "]"
+    },
+    {
+      "device": 1,
+      "id": 54,
+      "name": "JP2"
+    },
+    {
+      "device": 1,
+      "id": 55,
+      "name": "\\"
+    },
+    {
+      "device": 1,
+      "id": 16,
+      "name": "Speaker Mute"
+    },
+    {
+      "device": 1,
+      "id": 59,
+      "name": "JP3"
+    },
+    {
+      "device": 1,
+      "id": 61,
+      "name": "Caps Lock"
+    },
+    {
+      "device": 1,
+      "id": 62,
+      "name": "A"
+    },
+    {
+      "device": 1,
+      "id": 63,
+      "name": "S"
+    },
+    {
+      "device": 1,
+      "id": 64,
+      "name": "D"
+    },
+    {
+      "device": 1,
+      "id": 65,
+      "name": "F"
+    },
+    {
+      "device": 1,
+      "id": 66,
+      "name": "G"
+    },
+    {
+      "device": 1,
+      "id": 67,
+      "name": "H"
+    },
+    {
+      "device": 1,
+      "id": 68,
+      "name": "J"
+    },
+    {
+      "device": 1,
+      "id": 69,
+      "name": "K"
+    },
+    {
+      "device": 1,
+      "id": 70,
+      "name": "L"
+    },
+    {
+      "device": 1,
+      "id": 71,
+      "name": ";"
+    },
+    {
+      "device": 1,
+      "id": 72,
+      "name": "'"
+    },
+    {
+      "device": 1,
+      "id": 73,
+      "name": "UK1"
+    },
+    {
+      "device": 1,
+      "id": 74,
+      "name": "Enter"
+    },
+    {
+      "device": 1,
+      "id": 18,
+      "name": "Volume Up"
+    },
+    {
+      "device": 1,
+      "id": 81,
+      "name": "Left Shift"
+    },
+    {
+      "device": 1,
+      "id": 82,
+      "name": "|"
+    },
+    {
+      "device": 1,
+      "id": 83,
+      "name": "Z"
+    },
+    {
+      "device": 1,
+      "id": 84,
+      "name": "X"
+    },
+    {
+      "device": 1,
+      "id": 85,
+      "name": "C"
+    },
+    {
+      "device": 1,
+      "id": 86,
+      "name": "V"
+    },
+    {
+      "device": 1,
+      "id": 87,
+      "name": "B"
+    },
+    {
+      "device": 1,
+      "id": 88,
+      "name": "N"
+    },
+    {
+      "device": 1,
+      "id": 89,
+      "name": "M"
+    },
+    {
+      "device": 1,
+      "id": 90,
+      "name": ","
+    },
+    {
+      "device": 1,
+      "id": 91,
+      "name": "."
+    },
+    {
+      "device": 1,
+      "id": 92,
+      "name": "/"
+    },
+    {
+      "device": 1,
+      "id": 94,
+      "name": "Right Shift"
+    },
+    {
+      "device": 1,
+      "id": 114,
+      "name": "Page Up"
+    },
+    {
+      "device": 1,
+      "id": 17,
+      "name": "Volume Down"
+    },
+    {
+      "device": 1,
+      "id": 100,
+      "name": "Left Ctrl"
+    },
+    {
+      "device": 1,
+      "id": 101,
+      "name": "Fn"
+    },
+    {
+      "device": 1,
+      "id": 103,
+      "name": "Left Windows"
+    },
+    {
+      "device": 1,
+      "id": 104,
+      "name": "Left Alt"
+    },
+    {
+      "device": 1,
+      "id": 105,
+      "name": "JP4"
+    },
+    {
+      "device": 1,
+      "id": 107,
+      "name": "JP6"
+    },
+    {
+      "device": 1,
+      "id": 110,
+      "name": "JP5"
+    },
+    {
+      "device": 1,
+      "id": 111,
+      "name": "Rigth Alt"
+    },
+    {
+      "device": 1,
+      "id": 112,
+      "name": "Rigth Ctrl"
+    },
+    {
+      "device": 1,
+      "id": 109,
+      "name": "Right Windows"
+    },
+    {
+      "device": 1,
+      "id": 133,
+      "name": "Left Arrow"
+    },
+    {
+      "device": 1,
+      "id": 134,
+      "name": "Page Down"
+    },
+    {
+      "device": 1,
+      "id": 135,
+      "name": "Right Arrow"
+    }
+  ]
+}
