@@ -210,6 +210,43 @@ function Set-AA16250Scene {
     return Invoke-AA16250Lights -Items $items -DryRun:$DryRun -Tag $Tag
 }
 
+# 直接在命令行使用本脚本时，也先读设备表并只认列出的 VID/PID，读取失败或找不到设备就不写灯（作为库被 AlienFX-Studio.ps1 加载时由工坊负责绑定）
+function Initialize-AA16250StandaloneBinding {
+    $fail = {
+        param($why)
+        [Console]::Error.WriteLine("$why，未写灯")
+        exit 4
+    }
+    if (-not (Test-Path -LiteralPath $script:AA16250Cli)) { & $fail "找不到 $($script:AA16250Cli)" }
+    $text = ''; $code = -1
+    try {
+        $text = (& $script:AA16250Cli status 2>&1 | Out-String)
+        $code = $LASTEXITCODE
+    } catch { & $fail "读取设备列表失败（$($_.Exception.Message)）" }
+    $m = [regex]::Match([string]$text, '(\d+)\s+low-level devices found')
+    if ($code -ne 0 -or -not $m.Success) { & $fail '读取设备列表失败' }
+    $devs = @()
+    foreach ($line in ([string]$text -split "\r?\n")) {
+        if ($line -match '^\s*Device #(\d+)\s*-\s*(.+?),\s*VID#(\d+),\s*PID#(\d+)') {
+            $devs += [pscustomobject]@{ Index = [int]$Matches[1]; Vid = [int]$Matches[3]; Pid = [int]$Matches[4] }
+        }
+    }
+    if ([int]$m.Groups[1].Value -ne $devs.Count) { & $fail '读取设备列表失败（输出无法解析）' }
+    $devs = @($devs | Where-Object { -not (($_.Vid -eq 1266 -and $_.Pid -eq 6192) -or ($_.Vid -eq 1121 -and $_.Pid -eq 20160) -or ($_.Vid -eq 6268 -and $_.Pid -eq 4128)) })
+    $chassis = @($devs | Where-Object { $_.Vid -eq 6268 -and $_.Pid -eq 1361 })
+    $a51 = @($devs | Where-Object { $_.Vid -eq 3426 -and $_.Pid -eq 11196 })
+    $aa18 = @($devs | Where-Object { $_.Vid -eq 3426 -and $_.Pid -eq 27324 })
+    $g16 = @($devs | Where-Object { $_.Vid -eq 3426 -and $_.Pid -eq 52412 })
+    $script:AA16250ChassisDev = if ($chassis.Count -gt 0) { [int]$chassis[0].Index } else { -1 }
+    if ($a51.Count -gt 0) { $script:AA16250KbdDev = [int]$a51[0].Index }
+    elseif ($aa18.Count -gt 0) { $script:AA16250KbdDev = [int]$aa18[0].Index }
+    elseif ($g16.Count -gt 0 -and $chassis.Count -eq 0) {
+        $script:AA16250KbdDev = [int]$g16[0].Index
+        $script:AA16250KeyboardOnly = $true
+    } else { $script:AA16250KbdDev = -1 }
+    if ($script:AA16250KbdDev -lt 0 -and $script:AA16250ChassisDev -lt 0) { & $fail '没有找到内置键盘和机身灯控制器' }
+}
+
 if (-not $AsLibrary) {
     if ($ListZones) {
         $d = Get-AA16250Zones
@@ -226,6 +263,7 @@ if (-not $AsLibrary) {
         '      .\AlienFX-AA16250.ps1 -ListZones'
         exit 1
     }
+    if (-not $DryRun) { Initialize-AA16250StandaloneBinding }
     $res = Set-AA16250Zone -Zone $Zone -Color $Color -RedIn $RedIn -GreenIn $GreenIn -BlueIn $BlueIn -Off:$Off -DryRun:$DryRun -Tag 'cli'
     if ($res.DryRun) { $res.Command } else { $res.Output }
     "lights=$($res.Count) exit=$($res.ExitCode) $($res.Ms)ms"

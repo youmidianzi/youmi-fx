@@ -96,6 +96,8 @@ The studio exposes a local command endpoint so a voice assistant or another assi
 - **设备编号重新识别 / Device rebinding**：写灯前按 VID/PID 重新确认内置键盘和机身灯控的当前编号（最多每秒检查一次），修复插拔 USB 外设后编号重排导致灯光写错设备的问题。找不到内置键盘或机身灯控时暂停对该设备写灯，不再退回写死的 0/1 号。外接 Alienware 510K 键盘、610M 鼠标和外星人显示器的 USB 设备（187C:1020）不会被写入。
   Before writing, the studio re-identifies the built-in keyboard and chassis controller by VID/PID, so renumbering after plugging USB peripherals no longer sends colors to the wrong device.
 - 新增回归测试 `tests/device-binding.mjs`（设备重排、外设排除、适配接口）。
+- **设备识别与写灯结果修正 / Device safety fixes**：内置键盘只认列出的 VID/PID（A51 0D62:2BBC、AA18250 0D62:6ABC、G16 7630 0D62:CCBC），机身灯控只认 AW-ELC 187C:0551，不再按名称里的 Keyboard 或 AW-ELC 猜测，普通外接 USB 键盘不会被当成内置键盘。读取设备列表失败（报错、超时、空输出、无法解析）时立即停止写灯，不沿用旧编号，读取恢复后自动重新绑定。没有写成灯的请求返回失败和中文原因，只写入一部分时会说明写入了多少颗。点「全部熄灭」或退出程序时，会一并熄灭适配工具点亮过的灯珠；熄灭失败会保留记录并报告。直接在命令行运行 `AlienFX-AA16250.ps1` 时也会先确认设备，确认不了就不写灯。
+- 新增回归测试 `tests/device-safety.mjs`。
 
 ### v1.0.0（2026-12-22）
 
@@ -126,6 +128,7 @@ The studio exposes a local command endpoint so a voice assistant or another assi
 | `mappings/` | AA16250 开源映射包（CSV / JSON）/ AA16250 mapping pack |
 | `tests/studio-regression.mjs` | 回归测试（Windows + Node 18+）/ Regression tests |
 | `tests/device-binding.mjs` | 设备编号重排与适配接口测试（Windows + Node 18+）/ Device rebinding tests |
+| `tests/device-safety.mjs` | 设备识别、读取失败、写灯结果与适配灯珠清理测试（Windows + Node 18+）/ Device safety tests |
 | `LICENSE` / `THIRD_PARTY_NOTICES.md` | 许可证与第三方声明 / License and third-party notices |
 
 ## 致谢 / Credits

@@ -69,14 +69,17 @@ function Test-ExternalPeripheral($d) {
     return $false
 }
 
-# 机型自动识别：只按 VID/PID（或 AW-ELC 名称）确认机身与内置键盘；找不到时返回 -1，绝不退回写死的 0/1
+# 机型自动识别：内置键盘与机身只认下面列出的 VID/PID，不按设备名称猜测（外接 USB 键盘名称里也常有 Keyboard）。
+# 找不到时返回 -1，绝不退回写死的 0/1。
+#   内置键盘：A51 0D62:2BBC（3426:11196）、AA18250 0D62:6ABC（3426:27324）、G16 7630 0D62:CCBC（3426:52412）
+#   机身 AW-ELC：187C:0551（6268:1361）
 function Resolve-HardwareProfile([string]$statusText) {
     $devs = @(Get-HardwareDeviceList $statusText | ForEach-Object { $_ })
     $usable = @($devs | Where-Object { -not (Test-ExternalPeripheral $_) })
     $aa18 = @($usable | Where-Object { $_.Vid -eq 3426 -and $_.Pid -eq 27324 })
     $g16 = @($usable | Where-Object { $_.Vid -eq 3426 -and $_.Pid -eq 52412 })
+    $a51 = @($usable | Where-Object { $_.Vid -eq 3426 -and $_.Pid -eq 11196 })
     $chassis = @($usable | Where-Object { $_.Vid -eq 6268 -and $_.Pid -eq 1361 })
-    if ($chassis.Count -eq 0) { $chassis = @($usable | Where-Object { $_.Name -match 'AW-ELC' }) }
     $cDev = if ($chassis.Count -gt 0) { [int]$chassis[0].Index } else { -1 }
     $txt = ([string]$statusText).Trim()
     if ($aa18.Count -gt 0) {
@@ -85,19 +88,75 @@ function Resolve-HardwareProfile([string]$statusText) {
     if ($g16.Count -gt 0 -and $chassis.Count -eq 0) {
         return [ordered]@{ profile = 'g16_7630'; label = 'Dell G16 7630 (单键机械)'; kbd_dev = [int]$g16[0].Index; chassis_dev = -1; has_chassis = $false; has_touchpad = $false; detected = $true; status = $txt }
     }
-    $kb = @($usable | Where-Object { $_.Vid -eq 3426 -and $_.Pid -eq 11196 })
-    if ($kb.Count -eq 0) { $kb = @($usable | Where-Object { $_.Vid -eq 3426 -and $_.Name -match 'Keyboard' }) }
-    if ($kb.Count -eq 0) { $kb = @($usable | Where-Object { $_.Name -match 'Keyboard' -and $_.Name -notmatch '510K|410K|920K|Pro' }) }
-    $kbdDev = if ($kb.Count -gt 0) { [int]$kb[0].Index } else { -1 }
-    return [ordered]@{ profile = 'a51'; label = 'Alienware 16 Area-51'; kbd_dev = $kbdDev; chassis_dev = $cDev; has_chassis = $true; has_touchpad = $true; detected = ($devs.Count -gt 0); status = $txt }
+    $kbdDev = if ($a51.Count -gt 0) { [int]$a51[0].Index } else { -1 }
+    return [ordered]@{ profile = 'a51'; label = 'Alienware 16 Area-51'; kbd_dev = $kbdDev; chassis_dev = $cDev; has_chassis = $true; has_touchpad = $true; detected = ($kbdDev -ge 0 -or $cDev -ge 0); status = $txt }
+}
+
+# 设备表读取结果是否可信：必须正常退出、并带有 alienrgb-cli 的设备统计行；统计数量要和解析出的设备行数一致。
+# 报错、超时、空输出、无法解析都算读取失败。
+function Test-HardwareStatusText([string]$statusText) {
+    $t = [string]$statusText
+    $m = [regex]::Match($t, '(\d+)\s+low-level devices found')
+    if (-not $m.Success) { return $false }
+    $declared = [int]$m.Groups[1].Value
+    $lines = @($t -split "\r?\n" | Where-Object { $_ -match '^\s*Device #\d+\s*-' })
+    $parsed = @(Get-HardwareDeviceList $t | ForEach-Object { $_ })
+    if ($lines.Count -ne $parsed.Count) { return $false }   # 有设备行但格式解析不了
+    if ($declared -ne $parsed.Count) { return $false }
+    return $true
+}
+
+$script:DeviceReadTimeoutMs = 8000
+$script:DeviceReadOk = $false
+$script:DeviceReadError = ''
+
+# 读取 alienrgb-cli status。返回 @{ Ok; Text; Error }。超过 DeviceReadTimeoutMs 视为超时并结束该次读取进程。
+function Read-HardwareStatus {
+    $res = @{ Ok = $false; Text = ''; Error = '' }
+    $cli = [string]$script:AA16250Cli
+    if (-not $cli -or -not (Test-Path -LiteralPath $cli)) { $res.Error = '找不到灯控程序 alienrgb-cli'; return $res }
+    try {
+        $psi = New-Object System.Diagnostics.ProcessStartInfo
+        if ($cli -match '\.ps1$') {
+            # 仅测试用的模拟灯控脚本
+            $psi.FileName = Join-Path $PSHOME 'powershell.exe'
+            $psi.Arguments = '-NoProfile -NonInteractive -ExecutionPolicy Bypass -File "' + $cli + '" status'
+        } else {
+            $psi.FileName = $cli
+            $psi.Arguments = 'status'
+        }
+        $psi.UseShellExecute = $false
+        $psi.CreateNoWindow = $true
+        $psi.RedirectStandardOutput = $true
+        $psi.RedirectStandardError = $true
+        try { $psi.StandardOutputEncoding = [Console]::OutputEncoding; $psi.StandardErrorEncoding = [Console]::OutputEncoding } catch {}
+        $p = [System.Diagnostics.Process]::Start($psi)
+        $outTask = $p.StandardOutput.ReadToEndAsync()
+        $errTask = $p.StandardError.ReadToEndAsync()
+        if (-not $p.WaitForExit([int]$script:DeviceReadTimeoutMs)) {
+            try { $p.Kill() } catch {}
+            try { [void]$p.WaitForExit(2000) } catch {}
+            $res.Error = '读取设备列表超时'
+            return $res
+        }
+        $p.WaitForExit()
+        $text = [string]$outTask.Result + [string]$errTask.Result
+        $res.Text = $text
+        if ($p.ExitCode -ne 0) { $res.Error = "读取设备列表失败（灯控程序退出码 $($p.ExitCode)）"; return $res }
+        if (-not $text.Trim()) { $res.Error = '读取设备列表失败（没有输出）'; return $res }
+        if (-not (Test-HardwareStatusText $text)) { $res.Error = '读取设备列表失败（输出无法解析）'; return $res }
+        $res.Ok = $true
+        return $res
+    } catch {
+        $res.Error = "读取设备列表失败（$($_.Exception.Message)）"
+        return $res
+    }
 }
 
 function Get-HardwareStatusText {
-    try {
-        $cli = [string]$script:AA16250Cli
-        if (-not (Test-Path $cli)) { return '' }
-        return ((& $cli status 2>&1 | Out-String))
-    } catch { return '' }
+    $r = Read-HardwareStatus
+    if ($r.Ok) { return [string]$r.Text }
+    return ''
 }
 
 # G16 7630 机械单键版实测键位（2026-12-22 真机点灯）：
@@ -132,7 +191,8 @@ function New-ZoneLightList([int]$dev, [int[]]$ids) {
     return ,$al
 }
 
-$script:HwProfile = Resolve-HardwareProfile (Get-HardwareStatusText)
+$script:StartupRead = Read-HardwareStatus
+$script:HwProfile = Resolve-HardwareProfile $(if ($script:StartupRead.Ok) { [string]$script:StartupRead.Text } else { '' })
 if ($ProfileOverride -in @('a51', 'aa18250', 'g16_7630')) {
     if ($ProfileOverride -eq 'g16_7630') { $script:HwProfile = [ordered]@{ profile = 'g16_7630'; label = 'Dell G16 7630 (单键机械)'; kbd_dev = 0; chassis_dev = -1; has_chassis = $false; has_touchpad = $false; detected = $false; status = 'override' } }
     elseif ($ProfileOverride -eq 'aa18250') { $script:HwProfile = [ordered]@{ profile = 'aa18250'; label = 'Alienware 18 Area-51 (AA18250)'; kbd_dev = 1; chassis_dev = 0; has_chassis = $true; has_touchpad = $true; detected = $false; status = 'override' } }
@@ -151,6 +211,13 @@ $script:DeviceCheckIntervalMs = 1000
 $script:DeviceChecks = 0
 $script:DeviceRebinds = 0
 $script:DeviceMissingNoted = ''
+$script:DeviceReadOk = [bool]$script:StartupRead.Ok -or $script:DeviceBindLocked
+$script:DeviceReadError = if ($script:DeviceBindLocked) { '' } else { [string]$script:StartupRead.Error }
+if (-not $script:DeviceBindLocked -and -not $script:StartupRead.Ok) {
+    $script:KbdDev = -1; $script:ChassisDev = -1
+    $script:AA16250KbdDev = -1; $script:AA16250ChassisDev = -1
+    $script:HwProfile.kbd_dev = -1; $script:HwProfile.chassis_dev = -1
+}
 
 # 运行中重新绑定设备号：外接 510K / 610M / 显示器 USB 线插拔会让 alienrgb-cli 的设备编号重排。
 # 写灯前调用；最多每 DeviceCheckIntervalMs 毫秒读一次 status，不会每帧都跑。返回 $true 表示编号有变化。
@@ -158,8 +225,27 @@ function Update-DeviceBinding([switch]$Force) {
     if ($script:DeviceBindLocked) { return $false }
     if (-not $Force -and $script:DeviceCheckClock.ElapsedMilliseconds -lt $script:DeviceCheckIntervalMs) { return $false }
     $script:DeviceCheckClock.Restart()
-    $txt = Get-HardwareStatusText
-    if ([string]$txt -notmatch 'low-level devices found|Device #\d+') { return $false }   # 读取失败：保持现有绑定
+    $rd = Read-HardwareStatus
+    if (-not $rd.Ok) {
+        # 读取失败：绑定立即失效，绝不沿用旧编号；之后读取成功会自动重新绑定
+        $script:DeviceReadOk = $false
+        $script:DeviceReadError = [string]$rd.Error
+        $oldK = [int]$script:KbdDev; $oldC = [int]$script:ChassisDev
+        if ($oldK -ne -1 -or $oldC -ne -1) {
+            $script:KbdDev = -1; $script:ChassisDev = -1
+            $script:AA16250KbdDev = -1; $script:AA16250ChassisDev = -1
+            $script:HwProfile.kbd_dev = -1; $script:HwProfile.chassis_dev = -1
+            $script:AA16250KbdGlobalCleared = $false
+            $script:Sent = @{}
+            Write-StudioLog ("$($rd.Error)：暂停写灯（键盘 #$oldK、机身 #$oldC 的绑定已失效）")
+            return $true
+        }
+        return $false
+    }
+    $txt = [string]$rd.Text
+    if (-not $script:DeviceReadOk) { Write-StudioLog '设备列表读取恢复正常，重新绑定设备' }
+    $script:DeviceReadOk = $true
+    $script:DeviceReadError = ''
     $script:DeviceChecks++
     $hw = Resolve-HardwareProfile $txt
     $newK = [int]$hw.kbd_dev
@@ -269,6 +355,34 @@ function Register-LightResult($r) {
     }
 }
 
+# 本次请求里的写灯结果：没找到设备 / 设备列表读取失败 / 部分设备缺失，统一在回复时改成 ok=false 并说明原因
+$script:WriteReport = @{ requested = 0; written = 0; unbound = 0; failed = $false; reasons = (New-Object System.Collections.ArrayList) }
+function Reset-WriteReport { $script:WriteReport = @{ requested = 0; written = 0; unbound = 0; failed = $false; reasons = (New-Object System.Collections.ArrayList) } }
+function Add-WriteReason([string]$why) { if ($why -and -not $script:WriteReport.reasons.Contains($why)) { [void]$script:WriteReport.reasons.Add($why) } }
+# 启动后台灯效时，如果当前没有任何可写的目标设备，也如实报告（即使这一拍还没到写灯时间）
+function Test-TargetsAvailable {
+    [void](Update-DeviceBinding)
+    $kMissing = [int]$script:KbdDev -lt 0
+    $cMissing = $script:HasChassis -and [int]$script:AA16250ChassisDev -lt 0
+    if (-not $script:DeviceReadOk -or ($kMissing -and (-not $script:HasChassis -or $cMissing))) { Register-WriteOutcome 0 0 1 }
+    elseif ($kMissing -or $cMissing) { Register-WriteOutcome 0 0 1 }
+}
+function Get-UnboundReason {
+    if (-not $script:DeviceReadOk) { return $(if ($script:DeviceReadError) { [string]$script:DeviceReadError } else { '读取设备列表失败' }) + '，为避免写错设备，本次没有写灯' }
+    $k = [int]$script:KbdDev -lt 0
+    $c = $script:HasChassis -and [int]$script:ChassisDev -lt 0
+    if ($k -and $c) { return '没有找到内置键盘和机身灯控制器，本次没有写灯' }
+    if ($k) { return '没有找到内置键盘，键盘灯没有写入' }
+    if ($c) { return '没有找到机身灯控制器，机身灯没有写入' }
+    return '目标设备未找到，本次没有写灯'
+}
+function Register-WriteOutcome([int]$requested, [int]$written, [int]$unbound) {
+    $script:WriteReport.requested += $requested
+    $script:WriteReport.written += $written
+    $script:WriteReport.unbound += $unbound
+    if ($unbound -gt 0) { $script:WriteReport.failed = $true; Add-WriteReason (Get-UnboundReason) }
+}
+
 function Send-Frame($f, [switch]$Force, [switch]$AllKeyboard) {
     if (Update-DeviceBinding) { $Force = $true }   # 编号变了：整帧重发到新编号
     $items = New-Object System.Collections.ArrayList
@@ -293,13 +407,33 @@ function Send-Frame($f, [switch]$Force, [switch]$AllKeyboard) {
             }
         }
     }
-    if ($items.Count -eq 0) { return [pscustomobject]@{ ExitCode = 0; Count = 0; Ms = 0; Skipped = $true } }
+    if ($items.Count -eq 0) {
+        if ($Force) {
+            # 强制整帧下发却没有任何可写目标：检查目标设备是否缺失
+            $wantK = $false; $wantC = $false
+            foreach ($l in $AllLights) { if ([int]$l[0] -eq 1) { $wantK = $true } elseif ([int]$l[0] -eq 0) { $wantC = $true } }
+            $unb = 0
+            if ($wantK -and [int]$script:KbdDev -lt 0) { $unb++ }
+            if ($wantC -and -not $script:AA16250KeyboardOnly -and [int]$script:AA16250ChassisDev -lt 0) { $unb++ }
+            if ($unb -gt 0) { Register-WriteOutcome 0 0 $unb }
+        }
+        return [pscustomobject]@{ ExitCode = 0; Count = 0; Ms = 0; Skipped = $true }
+    }
+    $unbound = 0; $requested = 0
+    foreach ($it in $items) {
+        if ($script:AA16250KeyboardOnly -and [int]$it[0] -ne 1) { continue }
+        $requested++
+        if ([int]$it[0] -eq 1 -and [int]$script:KbdDev -lt 0) { $unbound++ }
+        elseif ([int]$it[0] -eq 0 -and [int]$script:AA16250ChassisDev -lt 0) { $unbound++ }
+    }
     try {
         $r = Invoke-AA16250Lights -Items $items -DryRun:$script:DryRun -ForceClearKbdGlobal:(($Force -or $script:ModeDirty) -and -not ($AllKeyboard -and -not $Force)) -Tag 'studio'
     } catch {
         $r = @{ ExitCode = -1; Count = $items.Count; Ms = 0; Output = "$_" }
     }
     Register-LightResult $r
+    if ($r.ExitCode -eq 0) { Register-WriteOutcome $requested ([int]$r.Count) $unbound }
+    else { $script:WriteReport.failed = $true; Add-WriteReason "灯控失败（退出码 $($r.ExitCode)），请检查设备连接和灯控程序" }
     if ($r.ExitCode -eq 0) {
         $script:Frame = $f
         foreach ($it in $items) { $script:Sent["$($it[0]):$($it[1])"] = @($it[2], $it[3], $it[4]) }
@@ -2684,6 +2818,12 @@ function Complete-DeathCurtain([switch]$Cancelled, [switch]$Restore, [string]$Fa
         if ($result.ExitCode -ne 0) { $Failure += " 熄灯失败（退出码 $($result.ExitCode)）" }
     }
     if ($run.source -ne 'preview') { $script:ModeDirty = $true }
+    $devMissing = (-not $script:DeviceReadOk) -or [int]$script:KbdDev -lt 0 -or ($script:HasChassis -and [int]$script:AA16250ChassisDev -lt 0)
+    if (-not $Cancelled -and ($run.skipped -or $devMissing)) {
+        $why = Get-UnboundReason
+        if ($run.skipped -or [int]$script:KbdDev -lt 0) { $Failure = ([string]$Failure + ' ' + $why).Trim() }
+        else { $Failure = ([string]$Failure + ' 只写入了部分灯光：' + $why).Trim() }
+    }
     $play.ok = (-not $Cancelled -and -not $Failure)
     $play.error = $Failure
     $script:DeathLastPlay = $play
@@ -2733,9 +2873,16 @@ function Step-DeathCurtain {
     [void](Update-DeviceBinding)
     $stepCmd = @(Convert-DeathCmdList $step.cmd ([int]$run.kbd) ([int]$run.chassis))
     $code = 0
-    if ($step.zone) { $code = Invoke-DeathCli @($step.zone) $stepCmd.Count }
-    if ((-not $step.zone -or $code -ne 0) -and $stepCmd.Count -gt 0) {
+    # setzone 按注册表分组整组写灯，不经过设备编号映射；设备列表读取失败或目标设备缺失时不能用
+    $zoneOk = [bool]$step.zone -and $script:DeviceReadOk -and [int]$script:KbdDev -ge 0 -and ((-not $script:HasChassis) -or [int]$script:AA16250ChassisDev -ge 0)
+    if ($zoneOk -and $stepCmd.Count -eq 0) { $zoneOk = $false }
+    if ($zoneOk) { $code = Invoke-DeathCli @($step.zone) $stepCmd.Count }
+    if ((-not $zoneOk -or $code -ne 0) -and $stepCmd.Count -gt 0) {
         $code = Invoke-DeathCli ([string[]]$stepCmd) $stepCmd.Count
+    } elseif (-not $zoneOk -and $stepCmd.Count -eq 0) {
+        Register-WriteOutcome 0 0 1
+        $run.log += "$($step.name) 跳过：目标设备未确认 t=$($run.clock.ElapsedMilliseconds)ms"
+        $run.skipped = $true
     }
     $run.log += "$($step.name) exit=$code t=$($run.clock.ElapsedMilliseconds)ms"
     if ($code -ne 0) {
@@ -3444,6 +3591,14 @@ function Send-LightResponse($ctx, $data, [int]$failsBefore) {
         $data.ok = $false
         $data.error = "灯控失败（退出码 $($script:Cli.lastFailureExit)），请检查设备连接和灯控程序"
     }
+    $wr = $script:WriteReport
+    if ($wr.failed -and $wr.unbound -gt 0) {
+        $why = (@($wr.reasons) -join '；')
+        if ($wr.written -gt 0) { $why = "只写入了部分灯光（$($wr.written) 颗），其余没有写入：" + $why; $data.partial = $true }
+        $data.ok = $false
+        if (-not $data.error) { $data.error = $why } elseif (([string]$data.error).IndexOf($why) -lt 0) { $data.error = ([string]$data.error) + '；' + $why }
+        $data.lightsWritten = [int]$wr.written
+    }
     Send-Json $ctx $data
 }
 # 限制实际收到的字节数（包括分块传输）。慢客户端只占一个待处理位置，不阻塞灯效和控制请求。
@@ -3587,13 +3742,12 @@ function Get-PcInfo {
 $script:ProbeStatusText = $null
 $script:ProbeLit = [ordered]@{}
 
+$script:ProbeStatusOk = $false
 function Get-ProbeStatusText([bool]$refresh) {
     if ($refresh -or $null -eq $script:ProbeStatusText) {
-        $txt = ''
-        try {
-            if (Test-Path $script:AA16250Cli) { $txt = (& $script:AA16250Cli status 2>&1 | Out-String) }
-        } catch { $txt = "$_" }
-        $script:ProbeStatusText = [string]$txt
+        $rd = Read-HardwareStatus
+        $script:ProbeStatusOk = [bool]$rd.Ok
+        $script:ProbeStatusText = if ($rd.Ok) { [string]$rd.Text } else { '' }
     }
     return $script:ProbeStatusText
 }
@@ -3695,10 +3849,17 @@ function Stop-ProbeConflicts {
     if ($script:Mode -ne 'idle') { Start-Mode 'idle' $null } else { $script:FxQueue.Clear() }
 }
 
-function Get-ProbeLitClearCmds([string]$exceptKey) {
-    # 之前探测点亮的灯珠按 VID/PID 重新找到当前编号再熄灭；设备已拔掉或属于外接外设的跳过
-    $cmds = New-Object System.Collections.ArrayList
+function Get-ProbeLitPlan([string]$exceptKey) {
+    # 之前探测点亮的灯珠按 VID/PID（不按会变的设备编号）重新找到当前编号。
+    # 返回 @{ Ok; Items = @(@{ key; cmd }) ; Missing = @(key) }；Ok=$false 表示设备列表读取失败，此时不能确定编号，不生成指令。
+    $plan = @{ Ok = $true; Items = (New-Object System.Collections.ArrayList); Missing = (New-Object System.Collections.ArrayList); Error = '' }
+    if ($script:ProbeLit.Count -eq 0) { return $plan }
+    [void](Get-ProbeStatusText $true)
     $devs = @(Get-HardwareDeviceList (Get-ProbeStatusText $false) | ForEach-Object { $_ })
+    if (-not $script:ProbeStatusOk -and -not ($script:DeviceBindLocked -and $devs.Count -eq 0)) {
+        $plan.Ok = $false; $plan.Error = '读取设备列表失败，无法确认适配工具点亮的灯珠在哪个设备上，未熄灭这些灯珠'
+        return $plan
+    }
     foreach ($k in @($script:ProbeLit.Keys)) {
         if ($exceptKey -and $k -eq $exceptKey) { continue }
         $e = $script:ProbeLit[$k]
@@ -3709,9 +3870,47 @@ function Get-ProbeLitClearCmds([string]$exceptKey) {
         } elseif ($devs.Count -eq 0 -and $script:DeviceBindLocked) {
             $target = [int]$e.index
         }
-        if ($target -ge 0) { [void]$cmds.Add("setone=$target,$([int]$e.light),0,0,0") }
+        if ($target -ge 0) { [void]$plan.Items.Add(@{ key = $k; cmd = "setone=$target,$([int]$e.light),0,0,0" }) }
+        else { [void]$plan.Missing.Add($k) }
     }
+    return $plan
+}
+
+function Get-ProbeLitClearCmds([string]$exceptKey) {
+    $cmds = New-Object System.Collections.ArrayList
+    $plan = Get-ProbeLitPlan $exceptKey
+    foreach ($it in $plan.Items) { [void]$cmds.Add([string]$it.cmd) }
     return ,$cmds
+}
+
+# 熄灭适配工具点亮过的灯珠；只有确认熄灭成功的才销账，失败或找不到的保留记录并报告。
+# 返回 @{ Ok; Cleared; Remaining; Error }
+function Clear-ProbeLitLights([string]$exceptKey) {
+    $out = @{ Ok = $true; Cleared = 0; Remaining = 0; Error = '' }
+    if ($script:ProbeLit.Count -eq 0) { return $out }
+    $plan = Get-ProbeLitPlan $exceptKey
+    if (-not $plan.Ok) {
+        $out.Ok = $false; $out.Error = [string]$plan.Error; $out.Remaining = $script:ProbeLit.Count
+        $script:WriteReport.failed = $true; Add-WriteReason $out.Error
+        return $out
+    }
+    foreach ($it in $plan.Items) {
+        $r = Invoke-ProbeCli ([string[]]@([string]$it.cmd))
+        if ($r.ExitCode -eq 0) { $script:ProbeLit.Remove([string]$it.key); $out.Cleared++ }
+        else {
+            $out.Ok = $false
+            $out.Error = "适配工具点亮的灯珠熄灭失败（退出码 $($r.ExitCode)）"
+        }
+    }
+    # 设备当前不在列表里（已拔掉）的记录保留，重新插上后下次熄灭时再清
+    $out.Remaining = @($script:ProbeLit.Keys | Where-Object { -not ($exceptKey -and $_ -eq $exceptKey) }).Count
+    if ($plan.Missing.Count -gt 0) {
+        $out.Ok = $false
+        $msg = "有 $($plan.Missing.Count) 颗适配工具点亮的灯珠所在设备当前不在设备列表里，未能熄灭"
+        if ($out.Error) { $out.Error += '；' + $msg } else { $out.Error = $msg }
+    }
+    if (-not $out.Ok) { $script:WriteReport.failed = $true; Add-WriteReason $out.Error }
+    return $out
 }
 
 function Invoke-ProbeLight($ctx, [string]$bodyText) {
@@ -3756,8 +3955,11 @@ function Invoke-ProbeLight($ctx, [string]$bodyText) {
         # 先熄灭工坊已知的全部灯，再熄灭之前探测点亮过的灯珠（含未知机型上工坊不认识的编号）
         $script:Frame = New-Frame
         [void](Send-Frame (New-Frame) -Force)
-        foreach ($c in @(Get-ProbeLitClearCmds $probeKey)) { [void]$cliArgs.Add($c) }
-        $script:ProbeLit = [ordered]@{}
+        $pc = Clear-ProbeLitLights $probeKey
+        if (-not $pc.Ok) {
+            Send-Json $ctx @{ ok = $false; error = "未能熄灭之前点亮的灯珠，本次没有点亮：$($pc.Error)"; dev = $dev; light = $light } 500
+            return
+        }
         $script:ActivePreset = $null
     }
     if ($clear -and [int]$dev -eq [int]$script:KbdDev) {
@@ -3781,17 +3983,17 @@ function Invoke-ProbeOff($ctx) {
     [void](Update-DeviceBinding -Force)
     $r = Send-Frame (New-Frame) -Force
     $code = [int]$r.ExitCode
-    $extra = New-Object System.Collections.ArrayList
-    [void](Get-ProbeStatusText $true)
-    foreach ($c in @(Get-ProbeLitClearCmds $null)) { [void]$extra.Add($c) }
-    if ($extra.Count -gt 0) {
-        $r2 = Invoke-ProbeCli ([string[]]$extra.ToArray())
-        if ($code -eq 0) { $code = [int]$r2.ExitCode }
-    }
-    $script:ProbeLit = [ordered]@{}
+    $pc = Clear-ProbeLitLights $null
     $script:Frame = New-Frame
-    if ($code -eq 0) { $script:ActivePreset = $null; Add-EventLog '适配探测：全部熄灭' }
-    Send-Json $ctx ([ordered]@{ ok = ($code -eq 0); mode = 'idle'; exitCode = $code }) $(if ($code -eq 0) { 200 } else { 500 })
+    $errs = New-Object System.Collections.ArrayList
+    if ($code -ne 0) { [void]$errs.Add("灯控失败（退出码 $code），请检查设备连接和灯控程序") }
+    if ($script:WriteReport.unbound -gt 0) { [void]$errs.Add((@($script:WriteReport.reasons) -join '；')) }
+    if (-not $pc.Ok -and $errs -notcontains $pc.Error) { [void]$errs.Add([string]$pc.Error) }
+    $okAll = ($code -eq 0) -and $pc.Ok -and -not ($script:WriteReport.failed -and $script:WriteReport.unbound -gt 0)
+    if ($okAll) { $script:ActivePreset = $null; Add-EventLog '适配探测：全部熄灭' }
+    $res = [ordered]@{ ok = $okAll; mode = 'idle'; exitCode = $code; probeRemaining = [int]$pc.Remaining }
+    if (-not $okAll) { $res.error = ($errs -join '；') }
+    Send-Json $ctx $res $(if ($okAll) { 200 } else { 500 })
 }
 
 function Get-Status {
@@ -4188,9 +4390,12 @@ function Invoke-VoiceCommand($ctx, [string]$bodyText, [int]$failsBefore) {
             if ($script:DeathRun) { Stop-DeathCurtain }
             Start-Mode 'idle' $null
             $r = Send-Frame (New-Frame) -Force
-            if ($r.ExitCode -eq 0) { $script:ActivePreset = $null; Add-EventLog '全部熄灭（语音口令）' }
-            else { Add-EventLog "熄灯失败 exit=$($r.ExitCode)" }
-            $out.ok = ($r.ExitCode -eq 0); $out.mode = 'idle'; $out.exitCode = $r.ExitCode; $out.lights = $r.Count
+            $pc = Clear-ProbeLitLights $null
+            $okOff = ($r.ExitCode -eq 0) -and $pc.Ok
+            if ($okOff) { $script:ActivePreset = $null; Add-EventLog '全部熄灭（语音口令）' }
+            else { Add-EventLog "熄灯失败 exit=$($r.ExitCode) $($pc.Error)" }
+            $out.ok = $okOff; $out.mode = 'idle'; $out.exitCode = $r.ExitCode; $out.lights = $r.Count
+            if (-not $pc.Ok) { $out.error = [string]$pc.Error }
         }
         'shortcut' {
             $app = Get-ShortcutApp $rule.id
@@ -4200,7 +4405,7 @@ function Invoke-VoiceCommand($ctx, [string]$bodyText, [int]$failsBefore) {
         }
         'mode' {
             Start-Mode $rule.mode $null
-            if ($rule.mode -ne 'idle') { Step-Mode }
+            if ($rule.mode -ne 'idle') { Step-Mode; Test-TargetsAvailable }
             if ($rule.mode -eq 'idle') { Add-EventLog '停止后台模式（语音口令）' }
             $out.mode = $script:Mode; $out.modeInfo = $script:ModeInfo
         }
@@ -4219,6 +4424,7 @@ function Handle-Request($ctx, [string]$bodyText) {
     if ($path -eq '') { $path = '/' }
     $method = $req.HttpMethod.ToUpper()
     $failsBefore = $script:Cli.fails
+    Reset-WriteReport
     $script:Requests++
     try {
         if ($method -eq 'GET' -and $path -eq '/') {
@@ -4264,7 +4470,7 @@ function Handle-Request($ctx, [string]$bodyText) {
             $mode = [string](Get-Prop $body 'mode')
             if ($ValidModes -notcontains $mode) { Send-Json $ctx @{ ok = $false; error = "未知模式：$mode"; modes = $ValidModes } 400; return }
             Start-Mode $mode $body
-            if ($mode -ne 'idle') { Step-Mode }
+            if ($mode -ne 'idle') { Step-Mode; Test-TargetsAvailable }
             if ($mode -eq 'idle') { Add-EventLog '停止后台模式' }
             Send-LightResponse $ctx @{ ok = $true; mode = $script:Mode; modeInfo = $script:ModeInfo; cli = $script:Cli } $failsBefore; return
         }
@@ -4284,9 +4490,13 @@ function Handle-Request($ctx, [string]$bodyText) {
             if ($script:DeathRun) { Stop-DeathCurtain }
             Start-Mode 'idle' $null
             $r = Send-Frame (New-Frame) -Force
-            if ($r.ExitCode -eq 0) { $script:ActivePreset = $null; Add-EventLog '全部熄灭' }
-            else { Add-EventLog "熄灯失败 exit=$($r.ExitCode)" }
-            Send-LightResponse $ctx @{ ok = ($r.ExitCode -eq 0); mode = 'idle'; exitCode = $r.ExitCode; lights = $r.Count } $failsBefore; return
+            $pc = Clear-ProbeLitLights $null
+            $okOff = ($r.ExitCode -eq 0) -and $pc.Ok
+            if ($okOff) { $script:ActivePreset = $null; Add-EventLog '全部熄灭' }
+            else { Add-EventLog "熄灯失败 exit=$($r.ExitCode) $($pc.Error)" }
+            $res = [ordered]@{ ok = $okOff; mode = 'idle'; exitCode = $r.ExitCode; lights = $r.Count }
+            if (-not $pc.Ok) { $res.error = [string]$pc.Error; $res.probeRemaining = [int]$pc.Remaining }
+            Send-LightResponse $ctx $res $failsBefore; return
         }
         if ($method -eq 'GET' -and $path -eq '/api/shortcuts') { Send-Json $ctx (Get-ShortcutsResponse); return }
         if ($method -eq 'POST' -and $path -eq '/api/shortcuts') {
@@ -4357,7 +4567,11 @@ try {
 } finally {
     if ($script:DeathRun) { Stop-DeathCurtain }
     try { $listener.Stop(); $listener.Close() } catch {}
-    try { $r = Send-Frame (New-Frame) -Force; Write-StudioLog "退出时熄灭测试灯 exit=$($r.ExitCode)" } catch {}
+    try {
+        $r = Send-Frame (New-Frame) -Force
+        $pc = Clear-ProbeLitLights $null
+        Write-StudioLog "退出时熄灭测试灯 exit=$($r.ExitCode)$(if (-not $pc.Ok) { '；' + $pc.Error })"
+    } catch {}
     if (Test-Path $PidFile) { Remove-Item $PidFile -Force -ErrorAction SilentlyContinue }
     if (Test-Path $StopFlag) { Remove-Item $StopFlag -Force -ErrorAction SilentlyContinue }
     Write-StudioLog "控制台已退出；灯控调用 $($script:Cli.calls) 次，失败 $($script:Cli.fails) 次"
