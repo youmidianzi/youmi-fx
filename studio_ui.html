@@ -1104,6 +1104,215 @@ select option{background:#0a1230;color:#e6f8ff}
 .hp-meter-fill.mid{background:linear-gradient(90deg,#8a4a10,#f5b951)}
 .hp-meter-fill.low{background:linear-gradient(90deg,#6e0a14,#f25f5c)}
 .hp-meter-txt{position:relative;display:block;text-align:center;font-size:12px;line-height:20px;color:#f1fbff;text-shadow:0 1px 2px rgba(0,0,0,.7)}
+
+/* ============ 语音口令栏 ============ */
+.voice-bar{
+  flex-shrink:0;position:relative;
+  padding:9px 30px;
+  background:linear-gradient(90deg, rgba(12,10,40,.55), rgba(7,14,40,.52) 55%, rgba(4,24,38,.52));
+  border-bottom:1px solid rgba(140,180,255,.09);
+}
+.voice-row{display:flex;align-items:center;gap:10px;max-width:1420px;margin:0 auto}
+.voice-label{
+  flex-shrink:0;font-size:12px;letter-spacing:.18em;color:#bfe6f2;padding-right:2px;
+  display:flex;align-items:center;gap:8px;
+}
+.voice-label::before{content:"";width:6px;height:6px;border-radius:50%;background:#4be4d6;box-shadow:0 0 8px rgba(75,228,214,.7)}
+.voice-input{
+  flex:1 1 auto;min-width:160px;height:34px;padding:0 14px;
+  border-radius:10px;border:1px solid rgba(150,190,255,.14);
+  background:rgba(6,10,32,.55);color:var(--ink);font-size:13px;
+  transition:border-color .15s, box-shadow .15s;
+}
+.voice-input::placeholder{color:#6f9fb8}
+.voice-input:focus{outline:none;border-color:rgba(75,228,214,.55);box-shadow:0 0 0 3px rgba(75,228,214,.10)}
+.voice-auto{
+  flex-shrink:0;display:flex;align-items:center;gap:7px;cursor:pointer;user-select:none;
+  height:30px;padding:0 11px;border-radius:999px;font-size:12px;color:#93bdd0;
+  border:1px solid rgba(150,190,255,.14);background:rgba(120,150,255,.05);
+}
+.voice-auto input{position:absolute;opacity:0;width:0;height:0}
+.voice-auto .voice-knob{width:22px;height:12px;border-radius:999px;background:rgba(150,180,255,.18);position:relative;transition:background .15s}
+.voice-auto .voice-knob::after{content:"";position:absolute;top:2px;left:2px;width:8px;height:8px;border-radius:50%;background:#cfe6f2;transition:transform .15s}
+.voice-auto input:checked + .voice-knob{background:rgba(75,228,214,.55)}
+.voice-auto input:checked + .voice-knob::after{transform:translateX(10px);background:#f2feff}
+.voice-auto input:focus-visible + .voice-knob{outline:1.5px solid rgba(75,228,214,.6);outline-offset:2px}
+.voice-btn{
+  flex-shrink:0;height:30px;padding:0 14px;border-radius:999px;font-size:12px;letter-spacing:.06em;
+  color:#dff6ff;border:1px solid rgba(150,190,255,.16);background:rgba(130,160,255,.08);
+  transition:background .15s,border-color .15s,color .15s;
+}
+.voice-btn:hover{background:rgba(130,180,255,.15);border-color:rgba(140,220,255,.34);color:#f2feff}
+.voice-btn.primary{color:#f2feff;border-color:rgba(120,220,255,.30);background:linear-gradient(135deg, rgba(139,124,255,.36), rgba(62,150,230,.32) 55%, rgba(75,228,214,.30))}
+.voice-btn.on{color:#06121a;background:#4be4d6;border-color:#4be4d6}
+.voice-badge{
+  flex-shrink:0;max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid transparent;
+}
+.voice-badge.ok{color:#9ff3e6;border-color:rgba(75,228,214,.28);background:rgba(75,228,214,.08)}
+.voice-badge.bad{color:#ffb3b1;border-color:rgba(242,95,92,.30);background:rgba(242,95,92,.08)}
+.voice-badge.busy{color:#a9dcea;border-color:rgba(150,190,255,.16)}
+.voice-chips{display:flex;flex-wrap:wrap;gap:6px;max-width:1420px;margin:8px auto 0;padding-left:78px}
+.voice-chips[hidden],.voice-hint[hidden],.voice-badge[hidden]{display:none}
+.voice-chip{
+  height:26px;padding:0 11px;border-radius:999px;font-size:12px;color:#a9dcea;
+  border:1px solid rgba(150,190,255,.13);background:rgba(120,150,255,.04);
+}
+.voice-chip:hover{color:#f2feff;border-color:rgba(120,220,255,.32);background:rgba(120,200,230,.10)}
+.voice-hint{max-width:1420px;margin:6px auto 0;padding-left:78px;font-size:12px;color:#8fc6d8}
+@media (max-width:900px){.voice-row{flex-wrap:wrap}.voice-chips,.voice-hint{padding-left:0}}
+/* Stage view switch: 俯视 / 后视 + A 面外星人头快捷入口 */
+.stage-views{
+  position:absolute;
+  top:13px;
+  left:18px;
+  z-index:3;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.sv-pill{
+  display:inline-flex;
+  padding:3px;
+  gap:2px;
+  border-radius:999px;
+  background:rgba(6,10,30,.62);
+  border:1px solid rgba(150,190,255,.16);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+  backdrop-filter:blur(10px);
+}
+.sv-btn{
+  appearance:none;
+  border:0;
+  background:transparent;
+  color:#8fb4c8;
+  font:500 11px/1 var(--font);
+  letter-spacing:.12em;
+  padding:6px 14px;
+  border-radius:999px;
+  cursor:pointer;
+  transition:color .18s,background .18s,box-shadow .18s;
+}
+.sv-btn:hover{color:#dff6ff}
+.sv-btn.on{
+  color:#eafcff;
+  background:linear-gradient(180deg, rgba(80,200,230,.26), rgba(40,120,200,.22));
+  box-shadow:inset 0 0 0 1px rgba(120,230,240,.38), 0 0 14px rgba(60,200,230,.18);
+}
+.head-badge{
+  appearance:none;
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  height:28px;
+  padding:0 12px 0 9px;
+  border-radius:999px;
+  cursor:pointer;
+  background:rgba(6,10,30,.62);
+  border:1px solid rgba(150,190,255,.16);
+  color:#9fc3d6;
+  font:500 11px/1 var(--font);
+  letter-spacing:.08em;
+  backdrop-filter:blur(10px);
+  transition:border-color .18s,color .18s,box-shadow .18s;
+}
+.head-badge:hover{color:#eafcff;border-color:rgba(140,220,255,.36)}
+.head-badge.sel{border-color:rgba(255,255,255,.42);color:#fff;box-shadow:0 0 12px rgba(255,255,255,.08)}
+.head-badge svg{width:11px;height:16px;display:block;overflow:visible}
+.head-badge .hb-shape{fill:#1c2330;transition:fill .2s}
+.head-badge .hb-glow{fill:#62e8ff;opacity:0;transition:opacity .2s}
+body.kbd-only .stage-views{display:none}
+#aa18Note{top:50px}
+#viewTop,#viewRear{transition:opacity .22s ease}
+/* ================= 机型适配测试工具 ================= */
+#tab-adapter{max-width:1320px;margin:0 auto}
+.ad-stack{display:flex;flex-direction:column;gap:18px}
+.ad-hero{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;padding:4px 4px 2px}
+.ad-kicker{font-size:11px;letter-spacing:.22em;color:#7fe6dc;text-transform:uppercase}
+.ad-title{font-size:24px;font-weight:600;letter-spacing:.01em;color:#f2fbff;margin-top:4px}
+.ad-lead{font-size:13px;color:#9cc6d8;margin-top:6px;max-width:760px;line-height:1.7}
+.ad-steps{display:flex;gap:8px;flex-shrink:0}
+.ad-steps span{font-size:11.5px;color:#9cc6d8;padding:5px 12px;border-radius:999px;border:1px solid rgba(150,190,255,.16);background:rgba(130,160,255,.06);white-space:nowrap}
+.ad-panel{position:relative;overflow:hidden}
+.ad-panel::before{content:"";position:absolute;left:24px;right:24px;top:0;height:1px;background:linear-gradient(90deg,rgba(139,124,255,0),rgba(139,124,255,.5) 20%,rgba(75,228,214,.7) 60%,rgba(75,228,214,0))}
+.ad-stepno{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-size:12px;font-weight:600;color:#04121a;background:linear-gradient(135deg,#8ff3e8,#4be4d6 60%,#6f8bff);box-shadow:0 0 18px rgba(75,228,214,.35);margin-right:10px;flex-shrink:0}
+.ad-h{display:flex;align-items:center}
+.ad-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.ad-card{border-radius:var(--r-lg);padding:16px 18px;background:rgba(6,12,34,.42);border:1px solid rgba(150,190,255,.12);min-width:0}
+.ad-card .k{font-size:11.5px;letter-spacing:.08em;color:#7fa9be}
+.ad-card .v{font-size:19px;font-weight:600;color:#f2fbff;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ad-card .s{font-size:12px;color:#8fb6c9;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ad-devwrap{margin-top:16px}
+.ad-devhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.ad-devhead .t{font-size:13px;font-weight:600;color:#dff6ff}
+.ad-devs{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px}
+.ad-dev{display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:14px;background:rgba(6,12,34,.42);border:1px solid rgba(150,190,255,.12)}
+.ad-dev .idx{font-family:var(--mono);font-size:15px;font-weight:600;color:#7fe6dc;min-width:34px}
+.ad-dev .nm{font-size:13.5px;color:#f2fbff;font-weight:500}
+.ad-dev .mt{font-family:var(--mono);font-size:11.5px;color:#8fb6c9;margin-top:2px}
+.ad-empty{padding:14px 16px;border-radius:14px;border:1px dashed rgba(150,190,255,.2);color:#8fb6c9;font-size:12.5px}
+.ad-raw{margin-top:10px}
+.ad-raw summary{cursor:pointer;font-size:12px;color:#7fa9be}
+.ad-raw pre{margin-top:8px;padding:12px 14px;border-radius:12px;background:rgba(2,6,20,.55);border:1px solid rgba(150,190,255,.1);font-family:var(--mono);font-size:11.5px;color:#bfe8f5;white-space:pre-wrap;max-height:200px;overflow:auto}
+.ad-probe{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px}
+.ad-box{border-radius:var(--r-lg);padding:18px 20px;background:rgba(6,12,34,.42);border:1px solid rgba(150,190,255,.12)}
+.ad-lbl{font-size:11.5px;letter-spacing:.08em;color:#7fa9be;margin-bottom:8px}
+.ad-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ad-seg{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:rgba(2,6,20,.45);border:1px solid rgba(150,190,255,.14)}
+.ad-seg button{padding:6px 14px;border-radius:999px;font-size:12.5px;color:#9cc6d8;font-family:var(--mono)}
+.ad-seg button.on{color:#04121a;background:linear-gradient(135deg,#8ff3e8,#4be4d6);font-weight:600}
+.ad-idbox{display:flex;align-items:center;justify-content:center;gap:18px;margin:18px 0 6px}
+.ad-step{width:46px;height:46px;border-radius:50%;font-size:22px;color:#dff6ff;border:1px solid rgba(150,190,255,.2);background:rgba(130,160,255,.08);transition:all .18s}
+.ad-step:hover{border-color:rgba(75,228,214,.55);background:rgba(75,228,214,.12)}
+.ad-id{min-width:170px;text-align:center}
+.ad-id input{width:150px;height:84px;text-align:center;font-family:var(--mono);font-size:56px!important;font-weight:600;color:#f2fbff!important;background:transparent!important;border:none!important;box-shadow:none!important;outline:none;-moz-appearance:textfield;text-shadow:0 0 24px rgba(75,228,214,.35)}
+.ad-id input::-webkit-outer-spin-button,.ad-id input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.ad-id .cap{font-size:11.5px;color:#7fa9be;letter-spacing:.1em}
+.ad-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.ad-btn{height:38px;padding:0 20px;border-radius:999px;font-size:13px;font-weight:500;color:#dff6ff;background:rgba(130,160,255,.08);border:1px solid rgba(150,190,255,.18);transition:all .18s;white-space:nowrap}
+.ad-btn:hover{background:rgba(130,160,255,.16);border-color:rgba(150,190,255,.32)}
+.ad-btn.primary{color:#04121a;font-weight:600;border-color:transparent;background:linear-gradient(135deg,#8ff3e8 0%,#4be4d6 55%,#3fb8e8 100%);box-shadow:0 6px 22px rgba(75,228,214,.28)}
+.ad-btn.primary:hover{filter:brightness(1.06)}
+.ad-btn.stop{color:#ffd9d8;border-color:rgba(242,95,92,.45);background:rgba(242,95,92,.14)}
+.ad-btn:disabled{opacity:.45;cursor:not-allowed}
+.ad-sub{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:18px;padding-top:16px;border-top:1px solid rgba(150,190,255,.1)}
+.ad-toggle{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-size:12.5px;color:#cfeaf5;user-select:none}
+.ad-toggle input{position:absolute;opacity:0;pointer-events:none}
+.ad-toggle i{width:38px;height:22px;border-radius:999px;background:rgba(130,160,255,.18);border:1px solid rgba(150,190,255,.2);position:relative;transition:all .18s}
+.ad-toggle i::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#cfeaf5;transition:all .18s}
+.ad-toggle input:checked+i{background:rgba(75,228,214,.55);border-color:rgba(75,228,214,.7)}
+.ad-toggle input:checked+i::after{left:18px;background:#04121a}
+.ad-sw{display:inline-flex;gap:10px;align-items:center}
+.ad-sw button{width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,.14);box-shadow:0 0 0 0 transparent;transition:all .18s;position:relative}
+.ad-sw button.on{border-color:#f2fbff;box-shadow:0 0 0 3px rgba(75,228,214,.28),0 0 16px currentColor}
+.ad-scan{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+.ad-scan select{height:34px;padding:0 10px;border-radius:10px;font-size:12.5px}
+.ad-status{margin-top:14px;min-height:20px;font-size:12.5px;color:#9cc6d8}
+.ad-status.bad{color:#ff9a98}
+.ad-status.ok{color:#7fe6dc}
+.ad-tags{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ad-tag{height:52px;border-radius:14px;font-size:13.5px;color:#e6f8ff;background:linear-gradient(160deg,rgba(52,54,128,.35),rgba(10,40,66,.45));border:1px solid rgba(150,190,255,.16);transition:all .18s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.ad-tag small{font-size:10.5px;color:#7fa9be;letter-spacing:.06em}
+.ad-tag:hover{border-color:rgba(75,228,214,.6);background:linear-gradient(160deg,rgba(60,70,150,.45),rgba(12,60,80,.55));transform:translateY(-1px)}
+.ad-tag.skip{color:#b9c9d6}
+.ad-key{display:flex;gap:8px;margin-top:14px}
+.ad-key input{flex:1;height:40px;padding:0 14px;border-radius:12px;font-size:14px;min-width:0}
+.ad-tip{font-size:12px;color:#7fa9be;margin-top:10px;line-height:1.7}
+.ad-now{display:flex;align-items:baseline;gap:8px;margin-bottom:14px}
+.ad-now b{font-family:var(--mono);font-size:20px;color:#7fe6dc}
+.ad-table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
+.ad-table th{font-size:11.5px;font-weight:500;letter-spacing:.08em;color:#7fa9be;text-align:left;padding:8px 12px;border-bottom:1px solid rgba(150,190,255,.14)}
+.ad-table td{padding:10px 12px;border-bottom:1px solid rgba(150,190,255,.07);color:#e6f8ff;vertical-align:middle}
+.ad-table td.mono{font-family:var(--mono)}
+.ad-table tr:hover td{background:rgba(130,160,255,.05)}
+.ad-table .swatch{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:middle;box-shadow:0 0 8px currentColor}
+.ad-cat{display:inline-block;padding:2px 10px;border-radius:999px;font-size:11.5px;border:1px solid rgba(150,190,255,.18);color:#bfe8f5;background:rgba(130,160,255,.08)}
+.ad-del{font-size:12px;color:#8fb6c9;padding:4px 10px;border-radius:999px;border:1px solid transparent}
+.ad-del:hover{color:#ffb3b1;border-color:rgba(242,95,92,.4)}
+.ad-count{font-family:var(--mono);font-size:12.5px;color:#7fe6dc;padding:5px 12px;border-radius:999px;border:1px solid rgba(75,228,214,.3);background:rgba(75,228,214,.08)}
+.ad-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px}
+.ad-foot .sp{flex:1}
+@media (max-width:1100px){.ad-probe{grid-template-columns:1fr}.ad-cards{grid-template-columns:1fr}.ad-hero{flex-direction:column;align-items:flex-start}}
 </style>
 </head>
 <body>
@@ -1134,13 +1343,14 @@ select option{background:#0a1230;color:#e6f8ff}
     <button type="button" data-tab="t4" onclick="switchTab('t4')">触发</button>
     <button type="button" data-tab="t5" onclick="switchTab('t5')">技能</button>
     <button type="button" data-tab="t6" onclick="switchTab('t6'); scLoad();">快捷键</button>
+    <button type="button" data-tab="tab-adapter" onclick="switchTab('tab-adapter'); adOpen();">适配</button>
   </nav>
 
   <div class="top-right">
     <div id="hwBadge" class="hw-badge" title="当前硬件配置"><span class="hw-dot"></span><span class="hw-name">Alienware 16 Area-51</span></div>
     <div id="connBadge" class="tele-pill offline" title="硬件状态">
       <span class="conn-dot"></span>
-      <span>RTX 5090</span>
+      <span id="stGpu">GPU</span>
       <span class="tele-sep">·</span>
       <strong id="stTemp">56°C</strong>
       <span class="tele-sep">·</span>
@@ -1150,6 +1360,24 @@ select option{background:#0a1230;color:#e6f8ff}
     <button type="button" class="btn-off" onclick="allOff()">熄灯</button>
   </div>
 </header>
+
+<section class="voice-bar" id="voiceBar" aria-label="语音口令">
+  <div class="voice-row">
+    <span class="voice-label">语音口令</span>
+    <input id="voiceCmdInput" class="voice-input" type="text" autocomplete="off" spellcheck="false" maxlength="200" placeholder="对着麦克风说：切到剪映 / 换冰蓝色 / 英雄联盟联动 / 关灯">
+    <label class="voice-auto" title="说话停顿约 0.65 秒后自动执行">
+      <input type="checkbox" id="voiceAutoExec" checked>
+      <span class="voice-knob" aria-hidden="true"></span>
+      <span>停顿自动执行</span>
+    </label>
+    <button type="button" class="voice-btn primary" id="voiceExecBtn">执行</button>
+    <button type="button" class="voice-btn" id="voiceMicBtn" aria-pressed="false" title="使用浏览器听写">浏览器听写</button>
+    <button type="button" class="voice-btn" id="voiceListBtn" aria-expanded="false" aria-controls="voiceChips">口令</button>
+    <span class="voice-badge" id="voiceBadge" role="status" aria-live="polite" hidden></span>
+  </div>
+  <div class="voice-chips" id="voiceChips" hidden></div>
+  <div class="voice-hint" id="voiceHint" hidden></div>
+</section>
 
 <main class="workspace">
 
@@ -1178,9 +1406,19 @@ select option{background:#0a1230;color:#e6f8ff}
         </div>
         <div class="kbpreset-strip" id="kbPresetStrip"></div>
         <div class="stage-card">
+          <div class="stage-views" id="stageViews">
+            <div class="sv-pill" role="tablist" aria-label="机身视角">
+              <button type="button" class="sv-btn on" id="svTop" data-view="top" role="tab" aria-selected="true" onclick="setStageView('top')">俯视</button>
+              <button type="button" class="sv-btn" id="svRear" data-view="rear" role="tab" aria-selected="false" onclick="setStageView('rear')">后视</button>
+            </div>
+            <button type="button" class="head-badge" id="headBadge" data-zone="head" title="外星人头 · A 面顶盖（后视可见）" onclick="selectZone('head')">
+              <svg viewBox="0 0 100 144.1" aria-hidden="true"><path class="hb-glow" d="M50.0 0.0 C56.2 0.0 63.5 1.9 68.6 3.7 C73.7 5.5 77.3 8.5 80.4 10.8 C83.5 13.2 85.4 15.6 87.3 18.0 C89.2 20.4 90.6 22.8 91.9 25.2 C93.2 27.6 94.2 29.9 95.2 32.3 C96.1 34.8 96.9 37.3 97.5 39.7 C98.0 42.1 98.3 44.5 98.6 46.9 C98.9 49.3 98.9 51.7 99.1 54.0 C99.3 56.4 99.6 58.8 99.8 61.2 C99.9 63.6 100.0 65.9 100.0 68.4 C100.0 70.8 99.8 73.3 99.5 75.8 C99.3 78.2 99.2 80.5 98.6 82.9 C98.1 85.3 97.1 87.7 96.3 90.1 C95.5 92.5 94.6 94.8 93.5 97.2 C92.5 99.6 91.2 102.0 89.8 104.4 C88.5 106.8 86.8 109.4 85.2 111.8 C83.7 114.2 82.2 116.6 80.6 118.9 C79.0 121.3 77.3 123.7 75.5 126.1 C73.7 128.5 72.1 130.9 69.8 133.3 C67.4 135.6 64.7 138.6 61.4 140.4 C58.1 142.2 53.8 144.1 50.0 144.1 C46.2 144.1 41.9 142.2 38.6 140.4 C35.3 138.6 32.6 135.6 30.2 133.3 C27.9 130.9 26.3 128.5 24.5 126.1 C22.7 123.7 21.0 121.3 19.4 118.9 C17.8 116.6 16.3 114.2 14.8 111.8 C13.2 109.4 11.5 106.8 10.2 104.4 C8.8 102.0 7.5 99.6 6.5 97.2 C5.4 94.8 4.5 92.5 3.7 90.1 C2.9 87.7 1.9 85.3 1.4 82.9 C0.8 80.5 0.7 78.2 0.5 75.8 C0.2 73.3 0.0 70.8 0.0 68.4 C-0.0 65.9 0.1 63.6 0.2 61.2 C0.4 58.8 0.7 56.4 0.9 54.0 C1.1 51.7 1.1 49.3 1.4 46.9 C1.7 44.5 2.0 42.1 2.5 39.7 C3.1 37.3 3.9 34.8 4.8 32.3 C5.8 29.9 6.8 27.6 8.1 25.2 C9.4 22.8 10.8 20.4 12.7 18.0 C14.6 15.6 16.5 13.2 19.6 10.8 C22.7 8.5 26.3 5.5 31.4 3.7 C36.5 1.9 43.8 0.0 50.0 0.0 Z M10.2 74.1 C9.7 74.5 8.3 75.5 7.8 76.2 C7.4 76.9 7.7 77.6 7.6 78.3 C7.6 79.0 7.5 79.7 7.6 80.4 C7.7 81.1 7.9 81.8 8.1 82.5 C8.2 83.1 8.4 83.8 8.6 84.5 C8.7 85.2 8.9 85.9 9.2 86.6 C9.5 87.3 10.0 88.0 10.4 88.7 C10.7 89.4 11.0 90.1 11.3 90.8 C11.7 91.5 12.0 92.1 12.5 92.8 C12.9 93.5 13.5 94.2 14.1 94.9 C14.7 95.6 15.2 96.3 15.9 97.0 C16.7 97.7 17.8 98.4 18.7 99.1 C19.6 99.8 20.1 100.5 21.2 101.2 C22.4 101.8 23.9 102.5 25.6 103.2 C27.4 103.9 29.1 105.0 31.6 105.3 C34.1 105.7 39.1 105.7 40.6 105.3 C42.2 105.0 40.9 103.9 40.6 103.2 C40.4 102.5 39.7 101.8 39.3 101.2 C38.8 100.5 38.5 99.8 38.1 99.1 C37.7 98.4 37.4 97.7 37.0 97.0 C36.5 96.3 35.8 95.6 35.3 94.9 C34.8 94.2 34.5 93.5 34.0 92.8 C33.4 92.1 32.7 91.5 32.1 90.8 C31.5 90.1 31.1 89.4 30.5 88.7 C29.9 88.0 29.1 87.3 28.4 86.6 C27.7 85.9 27.1 85.2 26.3 84.5 C25.6 83.8 24.7 83.1 23.8 82.5 C22.9 81.8 21.9 81.1 21.0 80.4 C20.1 79.7 19.6 79.0 18.5 78.3 C17.4 77.6 15.6 76.9 14.3 76.2 C13.0 75.5 11.5 74.5 10.8 74.1 C10.2 73.8 10.7 73.8 10.2 74.1 Z M89.8 74.1 C90.3 74.5 91.7 75.5 92.2 76.2 C92.6 76.9 92.3 77.6 92.4 78.3 C92.4 79.0 92.5 79.7 92.4 80.4 C92.3 81.1 92.1 81.8 91.9 82.5 C91.8 83.1 91.6 83.8 91.5 84.5 C91.3 85.2 91.1 85.9 90.8 86.6 C90.5 87.3 90.0 88.0 89.6 88.7 C89.3 89.4 89.0 90.1 88.7 90.8 C88.3 91.5 88.0 92.1 87.5 92.8 C87.1 93.5 86.5 94.2 85.9 94.9 C85.3 95.6 84.8 96.3 84.1 97.0 C83.3 97.7 82.2 98.4 81.3 99.1 C80.4 99.8 79.9 100.5 78.8 101.2 C77.6 101.8 76.1 102.5 74.4 103.2 C72.6 103.9 70.9 105.0 68.4 105.3 C65.9 105.7 60.9 105.7 59.4 105.3 C57.8 105.0 59.1 103.9 59.4 103.2 C59.6 102.5 60.3 101.8 60.7 101.2 C61.2 100.5 61.5 99.8 61.9 99.1 C62.3 98.4 62.6 97.7 63.0 97.0 C63.5 96.3 64.2 95.6 64.7 94.9 C65.2 94.2 65.5 93.5 66.0 92.8 C66.6 92.1 67.3 91.5 67.9 90.8 C68.5 90.1 68.9 89.4 69.5 88.7 C70.1 88.0 70.9 87.3 71.6 86.6 C72.3 85.9 72.9 85.2 73.7 84.5 C74.4 83.8 75.3 83.1 76.2 82.5 C77.1 81.8 78.1 81.1 79.0 80.4 C79.9 79.7 80.4 79.0 81.5 78.3 C82.6 77.6 84.4 76.9 85.7 76.2 C87.0 75.5 88.5 74.5 89.2 74.1 C89.8 73.8 89.3 73.8 89.8 74.1 Z" fill-rule="evenodd"></path><path class="hb-shape" d="M50.0 0.0 C56.2 0.0 63.5 1.9 68.6 3.7 C73.7 5.5 77.3 8.5 80.4 10.8 C83.5 13.2 85.4 15.6 87.3 18.0 C89.2 20.4 90.6 22.8 91.9 25.2 C93.2 27.6 94.2 29.9 95.2 32.3 C96.1 34.8 96.9 37.3 97.5 39.7 C98.0 42.1 98.3 44.5 98.6 46.9 C98.9 49.3 98.9 51.7 99.1 54.0 C99.3 56.4 99.6 58.8 99.8 61.2 C99.9 63.6 100.0 65.9 100.0 68.4 C100.0 70.8 99.8 73.3 99.5 75.8 C99.3 78.2 99.2 80.5 98.6 82.9 C98.1 85.3 97.1 87.7 96.3 90.1 C95.5 92.5 94.6 94.8 93.5 97.2 C92.5 99.6 91.2 102.0 89.8 104.4 C88.5 106.8 86.8 109.4 85.2 111.8 C83.7 114.2 82.2 116.6 80.6 118.9 C79.0 121.3 77.3 123.7 75.5 126.1 C73.7 128.5 72.1 130.9 69.8 133.3 C67.4 135.6 64.7 138.6 61.4 140.4 C58.1 142.2 53.8 144.1 50.0 144.1 C46.2 144.1 41.9 142.2 38.6 140.4 C35.3 138.6 32.6 135.6 30.2 133.3 C27.9 130.9 26.3 128.5 24.5 126.1 C22.7 123.7 21.0 121.3 19.4 118.9 C17.8 116.6 16.3 114.2 14.8 111.8 C13.2 109.4 11.5 106.8 10.2 104.4 C8.8 102.0 7.5 99.6 6.5 97.2 C5.4 94.8 4.5 92.5 3.7 90.1 C2.9 87.7 1.9 85.3 1.4 82.9 C0.8 80.5 0.7 78.2 0.5 75.8 C0.2 73.3 0.0 70.8 0.0 68.4 C-0.0 65.9 0.1 63.6 0.2 61.2 C0.4 58.8 0.7 56.4 0.9 54.0 C1.1 51.7 1.1 49.3 1.4 46.9 C1.7 44.5 2.0 42.1 2.5 39.7 C3.1 37.3 3.9 34.8 4.8 32.3 C5.8 29.9 6.8 27.6 8.1 25.2 C9.4 22.8 10.8 20.4 12.7 18.0 C14.6 15.6 16.5 13.2 19.6 10.8 C22.7 8.5 26.3 5.5 31.4 3.7 C36.5 1.9 43.8 0.0 50.0 0.0 Z M10.2 74.1 C9.7 74.5 8.3 75.5 7.8 76.2 C7.4 76.9 7.7 77.6 7.6 78.3 C7.6 79.0 7.5 79.7 7.6 80.4 C7.7 81.1 7.9 81.8 8.1 82.5 C8.2 83.1 8.4 83.8 8.6 84.5 C8.7 85.2 8.9 85.9 9.2 86.6 C9.5 87.3 10.0 88.0 10.4 88.7 C10.7 89.4 11.0 90.1 11.3 90.8 C11.7 91.5 12.0 92.1 12.5 92.8 C12.9 93.5 13.5 94.2 14.1 94.9 C14.7 95.6 15.2 96.3 15.9 97.0 C16.7 97.7 17.8 98.4 18.7 99.1 C19.6 99.8 20.1 100.5 21.2 101.2 C22.4 101.8 23.9 102.5 25.6 103.2 C27.4 103.9 29.1 105.0 31.6 105.3 C34.1 105.7 39.1 105.7 40.6 105.3 C42.2 105.0 40.9 103.9 40.6 103.2 C40.4 102.5 39.7 101.8 39.3 101.2 C38.8 100.5 38.5 99.8 38.1 99.1 C37.7 98.4 37.4 97.7 37.0 97.0 C36.5 96.3 35.8 95.6 35.3 94.9 C34.8 94.2 34.5 93.5 34.0 92.8 C33.4 92.1 32.7 91.5 32.1 90.8 C31.5 90.1 31.1 89.4 30.5 88.7 C29.9 88.0 29.1 87.3 28.4 86.6 C27.7 85.9 27.1 85.2 26.3 84.5 C25.6 83.8 24.7 83.1 23.8 82.5 C22.9 81.8 21.9 81.1 21.0 80.4 C20.1 79.7 19.6 79.0 18.5 78.3 C17.4 77.6 15.6 76.9 14.3 76.2 C13.0 75.5 11.5 74.5 10.8 74.1 C10.2 73.8 10.7 73.8 10.2 74.1 Z M89.8 74.1 C90.3 74.5 91.7 75.5 92.2 76.2 C92.6 76.9 92.3 77.6 92.4 78.3 C92.4 79.0 92.5 79.7 92.4 80.4 C92.3 81.1 92.1 81.8 91.9 82.5 C91.8 83.1 91.6 83.8 91.5 84.5 C91.3 85.2 91.1 85.9 90.8 86.6 C90.5 87.3 90.0 88.0 89.6 88.7 C89.3 89.4 89.0 90.1 88.7 90.8 C88.3 91.5 88.0 92.1 87.5 92.8 C87.1 93.5 86.5 94.2 85.9 94.9 C85.3 95.6 84.8 96.3 84.1 97.0 C83.3 97.7 82.2 98.4 81.3 99.1 C80.4 99.8 79.9 100.5 78.8 101.2 C77.6 101.8 76.1 102.5 74.4 103.2 C72.6 103.9 70.9 105.0 68.4 105.3 C65.9 105.7 60.9 105.7 59.4 105.3 C57.8 105.0 59.1 103.9 59.4 103.2 C59.6 102.5 60.3 101.8 60.7 101.2 C61.2 100.5 61.5 99.8 61.9 99.1 C62.3 98.4 62.6 97.7 63.0 97.0 C63.5 96.3 64.2 95.6 64.7 94.9 C65.2 94.2 65.5 93.5 66.0 92.8 C66.6 92.1 67.3 91.5 67.9 90.8 C68.5 90.1 68.9 89.4 69.5 88.7 C70.1 88.0 70.9 87.3 71.6 86.6 C72.3 85.9 72.9 85.2 73.7 84.5 C74.4 83.8 75.3 83.1 76.2 82.5 C77.1 81.8 78.1 81.1 79.0 80.4 C79.9 79.7 80.4 79.0 81.5 78.3 C82.6 77.6 84.4 76.9 85.7 76.2 C87.0 75.5 88.5 74.5 89.2 74.1 C89.8 73.8 89.3 73.8 89.8 74.1 Z" fill-rule="evenodd"></path></svg>
+              <span>外星人头 · A 面</span>
+            </button>
+          </div>
           <div id="stageHint" class="stage-hint">点击机身或键盘任意区域调色</div>
           <div id="rigWrap">
-            <svg id="rigSvg" viewBox="0 0 920 508" xmlns="http://www.w3.org/2000/svg" aria-label="Alienware 16 Area-51 交互灯效示意图"></svg>
+            <svg id="rigSvg" viewBox="0 0 920 676" xmlns="http://www.w3.org/2000/svg" aria-label="Alienware 16 Area-51 交互灯效示意图"></svg>
           </div>
         </div>
         <div id="presetList" class="preset-strip"></div>
@@ -1255,7 +1493,7 @@ select option{background:#0a1230;color:#e6f8ff}
         <div class="panel">
           <div class="panel-head">
             <div>
-              <div class="panel-title">5090 温控区间与数字行灯条</div>
+              <div class="panel-title">GPU 温控区间与数字行灯条</div>
               <div class="panel-sub">硬件灯条模式下随 GPU 温度自动变色</div>
             </div>
             <div style="display:flex;gap:8px;align-items:center">
@@ -1518,6 +1756,110 @@ select option{background:#0a1230;color:#e6f8ff}
     </div>
   </section>
 
+  <!-- ============ TAB: 适配（机型适配测试工具） ============ -->
+  <section id="tab-adapter" class="tab-view">
+    <div class="ad-stack">
+      <div class="ad-hero">
+        <div>
+          <div class="ad-kicker">Hardware Adaptation</div>
+          <div class="ad-title">机型适配测试工具</div>
+          <div class="ad-lead">按顺序做三步：先确认识别到的电脑和灯控设备，再逐颗点亮灯珠、看到哪颗亮就标记它的位置，最后导出适配文件发给有米电子。探测期间后台灯效会自动暂停，不会和点灯互相干扰。</div>
+        </div>
+        <div class="ad-steps"><span>1 · 识别硬件</span><span>2 · 逐颗点灯</span><span>3 · 记录与导出</span></div>
+      </div>
+
+      <div class="panel ad-panel">
+        <div class="panel-head">
+          <div class="ad-h"><span class="ad-stepno">1</span><div><div class="panel-title">本机硬件识别</div><div class="panel-sub">读取电脑型号、显卡型号和 AlienFX 灯控设备</div></div></div>
+          <button type="button" class="btn-pill" id="adRescan" onclick="adLoadInfo(true)">重新扫描设备</button>
+        </div>
+        <div class="ad-cards">
+          <div class="ad-card"><div class="k">电脑型号</div><div class="v" id="adPcModel">读取中…</div><div class="s" id="adPcMan"></div></div>
+          <div class="ad-card"><div class="k">显卡型号</div><div class="v" id="adGpu">读取中…</div><div class="s" id="adGpuFull"></div></div>
+          <div class="ad-card"><div class="k">当前匹配方案</div><div class="v" id="adProfile">读取中…</div><div class="s" id="adProfileSub"></div></div>
+        </div>
+        <div class="ad-devwrap">
+          <div class="ad-devhead"><span class="t">AlienFX 控制器列表</span><span class="panel-sub" id="adDevCount"></span></div>
+          <div class="ad-devs" id="adDevs"><div class="ad-empty">正在读取设备…</div></div>
+          <details class="ad-raw"><summary>查看灯控程序原始输出</summary><pre id="adRaw"></pre></details>
+        </div>
+      </div>
+
+      <div class="panel ad-panel">
+        <div class="panel-head">
+          <div class="ad-h"><span class="ad-stepno">2</span><div><div class="panel-title">逐颗点灯探测</div><div class="panel-sub">选好设备和灯珠编号，点「点亮这一颗」，看电脑上哪里亮了，再到右侧标记位置</div></div></div>
+        </div>
+        <div class="ad-probe">
+          <div class="ad-box">
+            <div class="ad-lbl">设备</div>
+            <div class="ad-seg" id="adDevSeg"><button type="button" class="on" data-dev="0">设备 #0</button></div>
+            <div class="ad-idbox">
+              <button type="button" class="ad-step" onclick="adStep(-1)" title="上一颗">−</button>
+              <div class="ad-id"><input type="number" id="adLight" min="0" max="255" step="1" value="0" onchange="adSetLight(this.value)" aria-label="灯珠编号"><div class="cap">灯珠编号 0 – 255</div></div>
+              <button type="button" class="ad-step" onclick="adStep(1)" title="下一颗">+</button>
+            </div>
+            <div class="ad-actions">
+              <button type="button" class="ad-btn" onclick="adStep(-1)">上一颗 -1</button>
+              <button type="button" class="ad-btn primary" id="adLightBtn" onclick="adLightNow()">点亮这一颗</button>
+              <button type="button" class="ad-btn" onclick="adStep(1)">下一颗 +1</button>
+              <button type="button" class="ad-btn" onclick="adOff()">熄灭全部</button>
+            </div>
+            <div class="ad-sub">
+              <label class="ad-toggle" title="开启后每次只亮当前这一颗，其他灯全部熄灭"><input type="checkbox" id="adOnly" checked><i></i><span>仅亮当前颗</span></label>
+              <div class="ad-sw" id="adSwatches" aria-label="测试颜色">
+                <button type="button" class="on" data-c="#00FFFF" style="background:#00FFFF;color:#00FFFF" title="高对比青" onclick="adSetColor(this)"></button>
+                <button type="button" data-c="#FF2020" style="background:#FF2020;color:#FF2020" title="亮红" onclick="adSetColor(this)"></button>
+                <button type="button" data-c="#FFFFFF" style="background:#FFFFFF;color:#FFFFFF" title="纯白" onclick="adSetColor(this)"></button>
+                <button type="button" data-c="#00FF60" style="background:#00FF60;color:#00FF60" title="亮绿" onclick="adSetColor(this)"></button>
+              </div>
+            </div>
+            <div class="ad-scan">
+              <button type="button" class="ad-btn" id="adScanBtn" onclick="adToggleScan()">开始扫描</button>
+              <select id="adScanMs" aria-label="扫描间隔"><option value="1200" selected>每颗 1.2 秒</option><option value="2000">每颗 2 秒</option><option value="800">每颗 0.8 秒</option></select>
+              <span class="panel-sub">自动步进扫描：看到目标位置亮起时按空格或「停止」</span>
+            </div>
+            <div class="ad-status" id="adStatus">尚未点灯</div>
+          </div>
+
+          <div class="ad-box">
+            <div class="ad-lbl">标记这颗灯的位置</div>
+            <div class="ad-now"><span class="panel-sub">当前</span><b id="adNow">设备 #0 · 灯珠 0</b></div>
+            <div class="ad-tags">
+              <button type="button" class="ad-tag" onclick="adTag('外星人头','chassis')">外星人头<small>A 面顶盖</small></button>
+              <button type="button" class="ad-tag" onclick="adTag('尾灯/后部散热架','chassis')">尾灯 / 后部散热架<small>机身后沿</small></button>
+              <button type="button" class="ad-tag" onclick="adTag('电源键','power')">电源键<small>开机键</small></button>
+              <button type="button" class="ad-tag" onclick="adTag('风扇灯','chassis')">风扇灯<small>进风区光圈</small></button>
+              <button type="button" class="ad-tag" onclick="adTag('触摸板','touchpad')">触摸板<small>玻璃触控板</small></button>
+              <button type="button" class="ad-tag skip" onclick="adTag('无灯/跳过','none',true)">无灯 / 跳过<small>这颗没亮</small></button>
+            </div>
+            <div class="ad-lbl" style="margin-top:16px">键盘按键</div>
+            <div class="ad-key">
+              <input type="text" id="adKeyInput" maxlength="24" autocomplete="off" spellcheck="false" placeholder="输入亮起的键名，如 ESC、W、Space，按回车记录" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();adTagKey();}">
+              <button type="button" class="ad-btn primary" onclick="adTagKey()">记录按键</button>
+            </div>
+            <div class="ad-tip">每次标记后会自动跳到下一颗并点亮，方便一路往下记录。同一个灯珠重复标记会覆盖之前的记录。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel ad-panel">
+        <div class="panel-head">
+          <div class="ad-h"><span class="ad-stepno">3</span><div><div class="panel-title">已记录的灯珠映射表</div><div class="panel-sub">记录保存在本机浏览器里，关闭页面也不会丢</div></div></div>
+          <span class="ad-count" id="adCount">已记录 0 颗</span>
+        </div>
+        <table class="ad-table">
+          <thead><tr><th style="width:90px">设备</th><th style="width:100px">灯珠 ID</th><th style="width:140px">分类</th><th>位置名称</th><th>备注</th><th style="width:80px"></th></tr></thead>
+          <tbody id="adRows"></tbody>
+        </table>
+        <div class="ad-foot">
+          <button type="button" class="ad-btn primary" onclick="adExport()">导出适配文件 (.json)</button>
+          <button type="button" class="ad-btn" onclick="adCopy()">复制适配摘要</button>
+          <span class="sp"></span>
+          <button type="button" class="ad-del" onclick="adClearAll()">清空记录</button>
+        </div>
+      </div>
+    </div>
+  </section>
 </main>
 
 <footer class="footer">
@@ -1558,7 +1900,7 @@ var SWATCHES = [
   ['#ff4938','熔岩红'],['#f5b951','液态金'],['#e6f2ff','极简冰白'],['#000000','熄灭']
 ];
 var MODES = [
-  ['hardware_bar','硬件灯条','机身随 5090 温度变色，数字行 1-0 实时显示 GPU 或 CPU 占用。'],
+  ['hardware_bar','硬件灯条','机身随 GPU 温度变色，数字行 1-0 实时显示 GPU 或 CPU 占用。'],
   ['ambilight','屏幕氛围灯','实时采样屏幕左 / 中 / 右主色，同步至后部灯带、触摸板与键盘。'],
   ['anim_scanner','后部流光扫描','后部散热架 27 颗灯柔和往复扫描，外星人头同步呼吸。'],
   ['anim_wave','极光波浪','机身与键盘整体柔和极光渐变流动。'],
@@ -1717,6 +2059,7 @@ function toast(msg, bad){
 function switchTab(id){
   document.querySelectorAll('.tab-view').forEach(function(s){ s.classList.toggle('on', s.id===id); });
   document.querySelectorAll('.nav-pill button').forEach(function(b){ b.classList.toggle('on', b.dataset.tab===id); });
+  try{ if(id==='tab-adapter'){ if(location.hash!=='#adapter') history.replaceState(null,'','#adapter'); } else if(location.hash==='#adapter'){ history.replaceState(null,'',location.pathname+location.search); } }catch(e){}
 }
 
 // ================= Demo Model =================
@@ -1759,7 +2102,7 @@ function demoStatus(){
   var util = 18 + Math.round(5*Math.sin(t/4));
   return {
     ok:true, mode:'idle', activePreset:cfg&&cfg.active_preset?cfg.active_preset:'极光漫游',
-    gpu:{name:'NVIDIA GeForce RTX 5090 Laptop GPU',temp:56,util:util,power:42.0},
+    gpu:{name:'GPU',temp:56,util:util,power:42.0},
     cpu:12, ram:31.5, foreground:'AlienFX Studio',
     lastEvent:{time:'演示',text:'当前为离线预览状态'},
     events:[{time:'演示',text:'未连接本机服务，界面支持完整交互预览'}],
@@ -1925,67 +2268,131 @@ function buildRig(){
   var fDrop = svgEl('filter',{id:'deckShadow',x:'-10%',y:'-10%',width:'120%',height:'125%'},defs);
   svgEl('feDropShadow',{dx:'0',dy:'14',stdDeviation:'16','flood-color':'#000000','flood-opacity':'0.62'},fDrop);
 
-  // ---------- 1. SCULPTED REAR THERMAL SHELF (y: 8 .. 90) ----------
-  var shelf = svgEl('g', {id:'chassisShelf'}, svg);
-  svgEl('rect',{x:68,y:10,width:784,height:76,rx:38,fill:'url(#shelfMetal)',stroke:'rgba(255,255,255,.07)','stroke-width':'1',filter:'url(#deckShadow)'},shelf);
-  // Inner recessed dark thermal deck
-  svgEl('rect',{x:86,y:20,width:748,height:56,rx:28,fill:'#07131f',stroke:'rgba(140,210,240,.07)','stroke-width':'1'},shelf);
+  var alienHeadPath = 'M50.0 0.0 C56.2 0.0 63.5 1.9 68.6 3.7 C73.7 5.5 77.3 8.5 80.4 10.8 C83.5 13.2 85.4 15.6 87.3 18.0 C89.2 20.4 90.6 22.8 91.9 25.2 C93.2 27.6 94.2 29.9 95.2 32.3 C96.1 34.8 96.9 37.3 97.5 39.7 C98.0 42.1 98.3 44.5 98.6 46.9 C98.9 49.3 98.9 51.7 99.1 54.0 C99.3 56.4 99.6 58.8 99.8 61.2 C99.9 63.6 100.0 65.9 100.0 68.4 C100.0 70.8 99.8 73.3 99.5 75.8 C99.3 78.2 99.2 80.5 98.6 82.9 C98.1 85.3 97.1 87.7 96.3 90.1 C95.5 92.5 94.6 94.8 93.5 97.2 C92.5 99.6 91.2 102.0 89.8 104.4 C88.5 106.8 86.8 109.4 85.2 111.8 C83.7 114.2 82.2 116.6 80.6 118.9 C79.0 121.3 77.3 123.7 75.5 126.1 C73.7 128.5 72.1 130.9 69.8 133.3 C67.4 135.6 64.7 138.6 61.4 140.4 C58.1 142.2 53.8 144.1 50.0 144.1 C46.2 144.1 41.9 142.2 38.6 140.4 C35.3 138.6 32.6 135.6 30.2 133.3 C27.9 130.9 26.3 128.5 24.5 126.1 C22.7 123.7 21.0 121.3 19.4 118.9 C17.8 116.6 16.3 114.2 14.8 111.8 C13.2 109.4 11.5 106.8 10.2 104.4 C8.8 102.0 7.5 99.6 6.5 97.2 C5.4 94.8 4.5 92.5 3.7 90.1 C2.9 87.7 1.9 85.3 1.4 82.9 C0.8 80.5 0.7 78.2 0.5 75.8 C0.2 73.3 0.0 70.8 0.0 68.4 C-0.0 65.9 0.1 63.6 0.2 61.2 C0.4 58.8 0.7 56.4 0.9 54.0 C1.1 51.7 1.1 49.3 1.4 46.9 C1.7 44.5 2.0 42.1 2.5 39.7 C3.1 37.3 3.9 34.8 4.8 32.3 C5.8 29.9 6.8 27.6 8.1 25.2 C9.4 22.8 10.8 20.4 12.7 18.0 C14.6 15.6 16.5 13.2 19.6 10.8 C22.7 8.5 26.3 5.5 31.4 3.7 C36.5 1.9 43.8 0.0 50.0 0.0 Z M10.2 74.1 C9.7 74.5 8.3 75.5 7.8 76.2 C7.4 76.9 7.7 77.6 7.6 78.3 C7.6 79.0 7.5 79.7 7.6 80.4 C7.7 81.1 7.9 81.8 8.1 82.5 C8.2 83.1 8.4 83.8 8.6 84.5 C8.7 85.2 8.9 85.9 9.2 86.6 C9.5 87.3 10.0 88.0 10.4 88.7 C10.7 89.4 11.0 90.1 11.3 90.8 C11.7 91.5 12.0 92.1 12.5 92.8 C12.9 93.5 13.5 94.2 14.1 94.9 C14.7 95.6 15.2 96.3 15.9 97.0 C16.7 97.7 17.8 98.4 18.7 99.1 C19.6 99.8 20.1 100.5 21.2 101.2 C22.4 101.8 23.9 102.5 25.6 103.2 C27.4 103.9 29.1 105.0 31.6 105.3 C34.1 105.7 39.1 105.7 40.6 105.3 C42.2 105.0 40.9 103.9 40.6 103.2 C40.4 102.5 39.7 101.8 39.3 101.2 C38.8 100.5 38.5 99.8 38.1 99.1 C37.7 98.4 37.4 97.7 37.0 97.0 C36.5 96.3 35.8 95.6 35.3 94.9 C34.8 94.2 34.5 93.5 34.0 92.8 C33.4 92.1 32.7 91.5 32.1 90.8 C31.5 90.1 31.1 89.4 30.5 88.7 C29.9 88.0 29.1 87.3 28.4 86.6 C27.7 85.9 27.1 85.2 26.3 84.5 C25.6 83.8 24.7 83.1 23.8 82.5 C22.9 81.8 21.9 81.1 21.0 80.4 C20.1 79.7 19.6 79.0 18.5 78.3 C17.4 77.6 15.6 76.9 14.3 76.2 C13.0 75.5 11.5 74.5 10.8 74.1 C10.2 73.8 10.7 73.8 10.2 74.1 Z M89.8 74.1 C90.3 74.5 91.7 75.5 92.2 76.2 C92.6 76.9 92.3 77.6 92.4 78.3 C92.4 79.0 92.5 79.7 92.4 80.4 C92.3 81.1 92.1 81.8 91.9 82.5 C91.8 83.1 91.6 83.8 91.5 84.5 C91.3 85.2 91.1 85.9 90.8 86.6 C90.5 87.3 90.0 88.0 89.6 88.7 C89.3 89.4 89.0 90.1 88.7 90.8 C88.3 91.5 88.0 92.1 87.5 92.8 C87.1 93.5 86.5 94.2 85.9 94.9 C85.3 95.6 84.8 96.3 84.1 97.0 C83.3 97.7 82.2 98.4 81.3 99.1 C80.4 99.8 79.9 100.5 78.8 101.2 C77.6 101.8 76.1 102.5 74.4 103.2 C72.6 103.9 70.9 105.0 68.4 105.3 C65.9 105.7 60.9 105.7 59.4 105.3 C57.8 105.0 59.1 103.9 59.4 103.2 C59.6 102.5 60.3 101.8 60.7 101.2 C61.2 100.5 61.5 99.8 61.9 99.1 C62.3 98.4 62.6 97.7 63.0 97.0 C63.5 96.3 64.2 95.6 64.7 94.9 C65.2 94.2 65.5 93.5 66.0 92.8 C66.6 92.1 67.3 91.5 67.9 90.8 C68.5 90.1 68.9 89.4 69.5 88.7 C70.1 88.0 70.9 87.3 71.6 86.6 C72.3 85.9 72.9 85.2 73.7 84.5 C74.4 83.8 75.3 83.1 76.2 82.5 C77.1 81.8 78.1 81.1 79.0 80.4 C79.9 79.7 80.4 79.0 81.5 78.3 C82.6 77.6 84.4 76.9 85.7 76.2 C87.0 75.5 88.5 74.5 89.2 74.1 C89.8 73.8 89.3 73.8 89.8 74.1 Z';
+  // ---------- view groups ----------
+  var viewTop = svgEl('g', {id:'viewTop'}, svg);
+  var viewRear = svgEl('g', {id:'viewRear', display:'none'}, svg);
 
-  // Rear Aurora Stadium Light Ring (rear_bar)
-  var gRear = svgEl('g',{class:'zone-hit','data-zone':'rear_bar'},shelf);
-  svgEl('rect',{id:'rearGlow',x:94,y:26,width:732,height:44,rx:22,fill:'none',stroke:'url(#rearAurora)','stroke-width':'6.5',opacity:'0.48',filter:'url(#glowSoft)'},gRear);
-  svgEl('rect',{id:'rearTube',x:94,y:26,width:732,height:44,rx:22,fill:'none',stroke:'url(#rearAurora)','stroke-width':'2.4',opacity:'0.95'},gRear);
-  svgEl('rect',{x:90,y:22,width:740,height:52,rx:26,fill:'transparent'},gRear);
-  bindZoneHit(gRear, 'rear_bar');
+  // patterns & extra gradients
+  var pMicro = svgEl('pattern', {id:'microDots', width:'4.2', height:'4.2', patternUnits:'userSpaceOnUse'}, defs);
+  svgEl('circle', {cx:'2.1', cy:'2.1', r:'0.95', fill:'#01050b', opacity:'0.92'}, pMicro);
+  var pMicro2 = svgEl('pattern', {id:'microDotsFine', width:'3.4', height:'3.4', patternUnits:'userSpaceOnUse'}, defs);
+  svgEl('circle', {cx:'1.7', cy:'1.7', r:'0.72', fill:'#01050b', opacity:'0.85'}, pMicro2);
 
-  // Dual Recessed Dark Turbine Fans (fans)
-  var gFans = svgEl('g',{class:'zone-hit','data-zone':'fans'},shelf);
-  [234, 686].forEach(function(cx){
-    svgEl('circle',{cx:cx,cy:48,r:20,fill:'#050d18',stroke:'rgba(120,200,240,.10)','stroke-width':'1'},gFans);
-    svgEl('circle',{class:'fanGlow',cx:cx,cy:48,r:17,fill:'none',stroke:'#2be6d8','stroke-width':'2.5',opacity:'0.42',filter:'url(#glowKey)'},gFans);
-    svgEl('circle',{class:'fanRing',cx:cx,cy:48,r:17,fill:'none',stroke:'#2be6d8','stroke-width':'1.2',opacity:'0.8'},gFans);
-    // Subtle impeller blades
-    for(var a=0;a<9;a++){
-      var rad = a*40*Math.PI/180;
-      var x2 = cx + Math.cos(rad)*13.5, y2 = 48 + Math.sin(rad)*13.5;
-      svgEl('line',{x1:cx,y1:48,x2:x2.toFixed(1),y2:y2.toFixed(1),stroke:'rgba(180,200,225,.12)','stroke-width':'1.2'},gFans);
-    }
-    svgEl('circle',{cx:cx,cy:48,r:4.5,fill:'#101520',stroke:'rgba(255,255,255,.12)','stroke-width':'0.8'},gFans);
+  var gDeck = svgEl('linearGradient', {id:'deckMetal', x1:'0%', y1:'0%', x2:'0%', y2:'100%'}, defs);
+  svgEl('stop', {offset:'0%', 'stop-color':'#13293a'}, gDeck);
+  svgEl('stop', {offset:'30%', 'stop-color':'#0e2030'}, gDeck);
+  svgEl('stop', {offset:'100%', 'stop-color':'#0a1726'}, gDeck);
+
+  var gIntake = svgEl('linearGradient', {id:'intakeFade', x1:'0%', y1:'0%', x2:'0%', y2:'100%'}, defs);
+  svgEl('stop', {offset:'0%', 'stop-color':'#0a1624'}, gIntake);
+  svgEl('stop', {offset:'100%', 'stop-color':'#08121e'}, gIntake);
+
+  var gShelfTop = svgEl('linearGradient', {id:'shelfFace', x1:'0%', y1:'0%', x2:'0%', y2:'100%'}, defs);
+  svgEl('stop', {offset:'0%', 'stop-color':'#1a2a36'}, gShelfTop);
+  svgEl('stop', {offset:'100%', 'stop-color':'#0b1620'}, gShelfTop);
+
+  var gFrost = svgEl('linearGradient', {id:'rearFrost', x1:'0%', y1:'0%', x2:'0%', y2:'100%'}, defs);
+  svgEl('stop', {offset:'0%', 'stop-color':'#ffffff', 'stop-opacity':'0.34'}, gFrost);
+  svgEl('stop', {offset:'45%', 'stop-color':'#ffffff', 'stop-opacity':'0.06'}, gFrost);
+  svgEl('stop', {offset:'100%', 'stop-color':'#000000', 'stop-opacity':'0.22'}, gFrost);
+
+  var gLid = svgEl('linearGradient', {id:'lidMetal', x1:'8%', y1:'0%', x2:'92%', y2:'100%'}, defs);
+  svgEl('stop', {offset:'0%', 'stop-color':'#2a3330'}, gLid);
+  svgEl('stop', {offset:'38%', 'stop-color':'#232d2c'}, gLid);
+  svgEl('stop', {offset:'70%', 'stop-color':'#1a2324'}, gLid);
+  svgEl('stop', {offset:'100%', 'stop-color':'#141c1f'}, gLid);
+
+  var gLidSheen = svgEl('radialGradient', {id:'lidSheen', cx:'62%', cy:'18%', r:'70%'}, defs);
+  svgEl('stop', {offset:'0%', 'stop-color':'#ffffff', 'stop-opacity':'0.13'}, gLidSheen);
+  svgEl('stop', {offset:'55%', 'stop-color':'#ffffff', 'stop-opacity':'0.02'}, gLidSheen);
+  svgEl('stop', {offset:'100%', 'stop-color':'#000000', 'stop-opacity':'0.18'}, gLidSheen);
+
+  var gShelfRear = svgEl('linearGradient', {id:'shelfRearMetal', x1:'0%', y1:'0%', x2:'0%', y2:'100%'}, defs);
+  svgEl('stop', {offset:'0%', 'stop-color':'#3a3f3c'}, gShelfRear);
+  svgEl('stop', {offset:'40%', 'stop-color':'#2b302f'}, gShelfRear);
+  svgEl('stop', {offset:'100%', 'stop-color':'#1a1f21'}, gShelfRear);
+
+  var fBloom = svgEl('filter', {id:'glowBloom', x:'-20%', y:'-120%', width:'140%', height:'340%'}, defs);
+  svgEl('feGaussianBlur', {stdDeviation:'11'}, fBloom);
+  var fFan = svgEl('filter', {id:'glowFan', x:'-60%', y:'-60%', width:'220%', height:'220%'}, defs);
+  svgEl('feGaussianBlur', {stdDeviation:'4.5'}, fFan);
+  var fHeadBig = svgEl('filter', {id:'glowHeadBig', x:'-80%', y:'-80%', width:'260%', height:'260%'}, defs);
+  svgEl('feGaussianBlur', {stdDeviation:'9'}, fHeadBig);
+
+  function rearBarLayers(parent, x, y, w, h, rx){
+    var g = svgEl('g', {class:'zone-hit', 'data-zone':'rear_bar'}, parent);
+    // outer frosted bloom spilling around the light guide
+    svgEl('rect', {class:'rearBloom', x:x-6, y:y-5, width:w+12, height:h+10, rx:rx+5, fill:'url(#rearAurora)', opacity:'0.42', filter:'url(#glowBloom)'}, g);
+    // frosted diffuser body
+    svgEl('rect', {class:'rearBody', x:x, y:y, width:w, height:h, rx:rx, fill:'url(#rearAurora)', opacity:'0.95'}, g);
+    // frosted glass shading (top sheen, lower falloff)
+    svgEl('rect', {x:x, y:y, width:w, height:h, rx:rx, fill:'url(#rearFrost)', 'pointer-events':'none'}, g);
+    // bright light-guide core
+    svgEl('rect', {class:'rearCore', x:x+rx*0.6, y:y+h*0.40, width:w-rx*1.2, height:Math.max(2.2, h*0.16), rx:h*0.08, fill:'#ffffff', opacity:'0.0', filter:'url(#glowKey)', 'pointer-events':'none'}, g);
+    bindZoneHit(g, 'rear_bar');
+    return g;
+  }
+
+  // =====================================================================
+  //  俯视 TOP-DOWN VIEW
+  // =====================================================================
+
+  // ---------- 1. Rear thermal shelf seen from above (rear_bar) ----------
+  var shelf = svgEl('g', {id:'chassisShelf'}, viewTop);
+  // shelf body: slightly narrower than the C-deck, rounded ends
+  svgEl('path', {
+    d:'M92 6 H828 Q856 6 856 30 V44 Q856 66 832 66 H88 Q64 66 64 44 V30 Q64 6 92 6 Z',
+    fill:'url(#shelfFace)', stroke:'rgba(160,210,230,.10)', 'stroke-width':'1', filter:'url(#deckShadow)'
+  }, shelf);
+  rearBarLayers(shelf, 70, 9, 780, 27, 13.5);
+  // dark front face of the shelf below the light guide
+  svgEl('path', {d:'M66 42 H854 Q852 64 830 64 H90 Q68 64 66 42 Z', fill:'#0a121b', opacity:'0.92', 'pointer-events':'none'}, shelf);
+  svgEl('line', {x1:90, y1:42.5, x2:830, y2:42.5, stroke:'rgba(255,255,255,.05)', 'stroke-width':'1', 'pointer-events':'none'}, shelf);
+
+  // display bottom edge crossing in front of the shelf (thin dark slab, slightly wider than deck)
+  svgEl('rect', {id:'hingeBar', x:6, y:72, width:908, height:17, rx:5, fill:'#05080e', stroke:'rgba(255,255,255,.05)', 'stroke-width':'0.8'}, viewTop);
+  svgEl('line', {x1:20, y1:72.8, x2:900, y2:72.8, stroke:'rgba(160,200,230,.10)', 'stroke-width':'0.8'}, viewTop);
+
+  // ---------- 2. C-deck body ----------
+  var deck = svgEl('g', {id:'cDeck'}, viewTop);
+  svgEl('rect', {x:20, y:94, width:880, height:556, rx:20, fill:'url(#deckMetal)', stroke:'rgba(120,210,230,.14)', 'stroke-width':'1', filter:'url(#deckShadow)'}, deck);
+  svgEl('line', {x1:44, y1:95, x2:876, y2:95, stroke:'rgba(140,230,240,.20)', 'stroke-width':'1'}, deck);
+
+  // Cryo-Tech perforated intake deck above the keyboard
+  var intake = svgEl('g', {id:'intakeDeck', 'pointer-events':'none'}, deck);
+  svgEl('rect', {x:21, y:95, width:878, height:121, rx:19, fill:'url(#intakeFade)'}, intake);
+  svgEl('rect', {x:21, y:95, width:878, height:121, rx:19, fill:'url(#microDots)'}, intake);
+  svgEl('rect', {x:21, y:190, width:878, height:26, fill:'url(#intakeFade)', opacity:'0'}, intake);
+  // seam line separating intake deck from keyboard deck
+  svgEl('line', {x1:22, y1:216, x2:898, y2:216, stroke:'rgba(0,0,0,.55)', 'stroke-width':'1.2'}, intake);
+  svgEl('line', {x1:22, y1:217.2, x2:898, y2:217.2, stroke:'rgba(160,210,230,.07)', 'stroke-width':'0.8'}, intake);
+
+  // Dual circular fan intake rings (fans), symmetric above the keyboard
+  var gFans = svgEl('g', {class:'zone-hit', id:'fansTop', 'data-zone':'fans'}, deck);
+  [212, 708].forEach(function(cx){
+    var cy = 156, r = 37;
+    svgEl('circle', {cx:cx, cy:cy, r:r+9, fill:'transparent'}, gFans);
+    svgEl('circle', {class:'fanHalo', cx:cx, cy:cy, r:r, fill:'none', stroke:'#2be6d8', 'stroke-width':'7', opacity:'0.34', filter:'url(#glowFan)'}, gFans);
+    svgEl('circle', {cx:cx, cy:cy, r:r+1.5, fill:'#060e18', stroke:'rgba(120,200,240,.08)', 'stroke-width':'1'}, gFans);
+    svgEl('circle', {cx:cx, cy:cy, r:r-6, fill:'url(#microDots)'}, gFans);
+    // perforated ring of the fan intake
+    svgEl('circle', {class:'fanRing', cx:cx, cy:cy, r:r-1.5, fill:'none', stroke:'#2be6d8', 'stroke-width':'3.2', 'stroke-dasharray':'1.6 2.6', opacity:'0.85'}, gFans);
+    svgEl('circle', {cx:cx, cy:cy, r:r-7.5, fill:'none', stroke:'rgba(0,0,0,.55)', 'stroke-width':'1'}, gFans);
   });
   bindZoneHit(gFans, 'fans');
 
-  // Authentic Sculpted Center Alienhead Emblem (head)
-  var gHead = svgEl('g',{class:'zone-hit','data-zone':'head'},shelf);
-  svgEl('circle',{cx:460,cy:48,r:23,fill:'rgba(5,12,24,.90)',stroke:'rgba(110,220,240,.14)','stroke-width':'1'},gHead);
-  var alienHeadPath = 'M50.0 0.0 C56.2 0.0 63.5 1.9 68.6 3.7 C73.7 5.5 77.3 8.5 80.4 10.8 C83.5 13.2 85.4 15.6 87.3 18.0 C89.2 20.4 90.6 22.8 91.9 25.2 C93.2 27.6 94.2 29.9 95.2 32.3 C96.1 34.8 96.9 37.3 97.5 39.7 C98.0 42.1 98.3 44.5 98.6 46.9 C98.9 49.3 98.9 51.7 99.1 54.0 C99.3 56.4 99.6 58.8 99.8 61.2 C99.9 63.6 100.0 65.9 100.0 68.4 C100.0 70.8 99.8 73.3 99.5 75.8 C99.3 78.2 99.2 80.5 98.6 82.9 C98.1 85.3 97.1 87.7 96.3 90.1 C95.5 92.5 94.6 94.8 93.5 97.2 C92.5 99.6 91.2 102.0 89.8 104.4 C88.5 106.8 86.8 109.4 85.2 111.8 C83.7 114.2 82.2 116.6 80.6 118.9 C79.0 121.3 77.3 123.7 75.5 126.1 C73.7 128.5 72.1 130.9 69.8 133.3 C67.4 135.6 64.7 138.6 61.4 140.4 C58.1 142.2 53.8 144.1 50.0 144.1 C46.2 144.1 41.9 142.2 38.6 140.4 C35.3 138.6 32.6 135.6 30.2 133.3 C27.9 130.9 26.3 128.5 24.5 126.1 C22.7 123.7 21.0 121.3 19.4 118.9 C17.8 116.6 16.3 114.2 14.8 111.8 C13.2 109.4 11.5 106.8 10.2 104.4 C8.8 102.0 7.5 99.6 6.5 97.2 C5.4 94.8 4.5 92.5 3.7 90.1 C2.9 87.7 1.9 85.3 1.4 82.9 C0.8 80.5 0.7 78.2 0.5 75.8 C0.2 73.3 0.0 70.8 0.0 68.4 C-0.0 65.9 0.1 63.6 0.2 61.2 C0.4 58.8 0.7 56.4 0.9 54.0 C1.1 51.7 1.1 49.3 1.4 46.9 C1.7 44.5 2.0 42.1 2.5 39.7 C3.1 37.3 3.9 34.8 4.8 32.3 C5.8 29.9 6.8 27.6 8.1 25.2 C9.4 22.8 10.8 20.4 12.7 18.0 C14.6 15.6 16.5 13.2 19.6 10.8 C22.7 8.5 26.3 5.5 31.4 3.7 C36.5 1.9 43.8 0.0 50.0 0.0 Z M10.2 74.1 C9.7 74.5 8.3 75.5 7.8 76.2 C7.4 76.9 7.7 77.6 7.6 78.3 C7.6 79.0 7.5 79.7 7.6 80.4 C7.7 81.1 7.9 81.8 8.1 82.5 C8.2 83.1 8.4 83.8 8.6 84.5 C8.7 85.2 8.9 85.9 9.2 86.6 C9.5 87.3 10.0 88.0 10.4 88.7 C10.7 89.4 11.0 90.1 11.3 90.8 C11.7 91.5 12.0 92.1 12.5 92.8 C12.9 93.5 13.5 94.2 14.1 94.9 C14.7 95.6 15.2 96.3 15.9 97.0 C16.7 97.7 17.8 98.4 18.7 99.1 C19.6 99.8 20.1 100.5 21.2 101.2 C22.4 101.8 23.9 102.5 25.6 103.2 C27.4 103.9 29.1 105.0 31.6 105.3 C34.1 105.7 39.1 105.7 40.6 105.3 C42.2 105.0 40.9 103.9 40.6 103.2 C40.4 102.5 39.7 101.8 39.3 101.2 C38.8 100.5 38.5 99.8 38.1 99.1 C37.7 98.4 37.4 97.7 37.0 97.0 C36.5 96.3 35.8 95.6 35.3 94.9 C34.8 94.2 34.5 93.5 34.0 92.8 C33.4 92.1 32.7 91.5 32.1 90.8 C31.5 90.1 31.1 89.4 30.5 88.7 C29.9 88.0 29.1 87.3 28.4 86.6 C27.7 85.9 27.1 85.2 26.3 84.5 C25.6 83.8 24.7 83.1 23.8 82.5 C22.9 81.8 21.9 81.1 21.0 80.4 C20.1 79.7 19.6 79.0 18.5 78.3 C17.4 77.6 15.6 76.9 14.3 76.2 C13.0 75.5 11.5 74.5 10.8 74.1 C10.2 73.8 10.7 73.8 10.2 74.1 Z M89.8 74.1 C90.3 74.5 91.7 75.5 92.2 76.2 C92.6 76.9 92.3 77.6 92.4 78.3 C92.4 79.0 92.5 79.7 92.4 80.4 C92.3 81.1 92.1 81.8 91.9 82.5 C91.8 83.1 91.6 83.8 91.5 84.5 C91.3 85.2 91.1 85.9 90.8 86.6 C90.5 87.3 90.0 88.0 89.6 88.7 C89.3 89.4 89.0 90.1 88.7 90.8 C88.3 91.5 88.0 92.1 87.5 92.8 C87.1 93.5 86.5 94.2 85.9 94.9 C85.3 95.6 84.8 96.3 84.1 97.0 C83.3 97.7 82.2 98.4 81.3 99.1 C80.4 99.8 79.9 100.5 78.8 101.2 C77.6 101.8 76.1 102.5 74.4 103.2 C72.6 103.9 70.9 105.0 68.4 105.3 C65.9 105.7 60.9 105.7 59.4 105.3 C57.8 105.0 59.1 103.9 59.4 103.2 C59.6 102.5 60.3 101.8 60.7 101.2 C61.2 100.5 61.5 99.8 61.9 99.1 C62.3 98.4 62.6 97.7 63.0 97.0 C63.5 96.3 64.2 95.6 64.7 94.9 C65.2 94.2 65.5 93.5 66.0 92.8 C66.6 92.1 67.3 91.5 67.9 90.8 C68.5 90.1 68.9 89.4 69.5 88.7 C70.1 88.0 70.9 87.3 71.6 86.6 C72.3 85.9 72.9 85.2 73.7 84.5 C74.4 83.8 75.3 83.1 76.2 82.5 C77.1 81.8 78.1 81.1 79.0 80.4 C79.9 79.7 80.4 79.0 81.5 78.3 C82.6 77.6 84.4 76.9 85.7 76.2 C87.0 75.5 88.5 74.5 89.2 74.1 C89.8 73.8 89.3 73.8 89.8 74.1 Z';
-  var gHeadInner = svgEl('g',{transform:'translate(449.0, 32.2) scale(0.22)'},gHead);
-  svgEl('path',{id:'headGlow',d:alienHeadPath,'fill-rule':'evenodd',fill:'#62e8ff',opacity:'0.52',filter:'url(#glowHead)'},gHeadInner);
-  svgEl('path',{id:'headShape',d:alienHeadPath,'fill-rule':'evenodd',fill:'#72f0ff'},gHeadInner);
-  bindZoneHit(gHead, 'head');
-
-  // ---------- 2. SCULPTED AREA-51 C-DECK BODY (y: 102 .. 500) ----------
-  var deck = svgEl('g', {}, svg);
-  svgEl('rect',{x:20,y:104,width:880,height:394,rx:22,fill:'url(#chassisMetal)',stroke:'rgba(120,210,230,.16)','stroke-width':'1',filter:'url(#deckShadow)'},deck);
-  // Subtle upper anodized highlight line
-  svgEl('line',{x1:46,y1:105,x2:874,y2:105,stroke:'rgba(140,230,240,.22)','stroke-width':'1'},deck);
-
-  // Subtle recessed speaker grilles flanking keyboard (Left & Right micro-perforated dot matrix!)
+  // Subtle recessed speaker grilles flanking keyboard
   function drawSpeakerGrille(gx, gy, gw, gh){
-    var g = svgEl('g',{opacity:'0.75'},deck);
-    svgEl('rect',{x:gx,y:gy,width:gw,height:gh,rx:6,fill:'rgba(5,7,12,.45)',stroke:'rgba(255,255,255,.03)','stroke-width':'0.8'},g);
-    var cols = 5, rows = 30;
-    var dx = (gw-10)/(cols-1), dy = (gh-16)/(rows-1);
-    for(var r=0;r<rows;r++){
-      for(var c=0;c<cols;c++){
-        svgEl('circle',{cx:(gx+5+c*dx).toFixed(1),cy:(gy+8+r*dy).toFixed(1),r:'0.95',fill:'#020810'},g);
-      }
-    }
+    var g = svgEl('g', {opacity:'0.75', 'pointer-events':'none'}, deck);
+    svgEl('rect', {x:gx, y:gy, width:gw, height:gh, rx:6, fill:'rgba(5,7,12,.45)', stroke:'rgba(255,255,255,.03)', 'stroke-width':'0.8'}, g);
+    svgEl('rect', {x:gx+3, y:gy+4, width:gw-6, height:gh-8, fill:'url(#microDotsFine)'}, g);
   }
-  drawSpeakerGrille(40, 126, 36, 236);
-  drawSpeakerGrille(844, 126, 36, 236);
+  drawSpeakerGrille(40, 238, 36, 236);
+  drawSpeakerGrille(844, 238, 36, 236);
 
   // Recessed Keyboard Well
-  var kbX = 88, kbY = 122, kbW = 744, kbH = 246;
+  var kbX = 88, kbY = 234, kbW = 744, kbH = 246;
   svgEl('rect',{x:kbX,y:kbY,width:kbW,height:kbH,rx:11,fill:'url(#kbWell)',stroke:'rgba(255,255,255,.05)','stroke-width':'1'},deck);
 
   // ---------- EXACT 1:1 AA16250 16-UNIT KEYBOARD LAYOUT (Photo 2 verified!) ----------
@@ -2115,18 +2522,96 @@ function buildRig(){
     curY += h + rowGap;
   });
 
-  // ---------- 3. FULL-SURFACE FROSTED GLASS AURORA TOUCHPAD (Photos 1, 2, 3!) ----------
-  var tpX = 320, tpY = 386, tpW = 280, tpH = 94;
+  // ---------- 3. FULL-SURFACE FROSTED GLASS TOUCHPAD (real-machine proportions) ----------
+  // Slightly left of centre (aligned under the spacebar), wider-than-tall ~1.65:1
+  var tpW = 258, tpH = 156;
+  var tpX = 419 - tpW/2, tpY = 492;
   var gTp = svgEl('g',{class:'zone-hit',id:'touchpadGroup','data-zone':'touchpad'},deck);
   // Ambient glow cast onto dark anodized palmrest
-  svgEl('rect',{id:'tpHalo',x:tpX-3,y:tpY-3,width:tpW+6,height:tpH+6,rx:11,fill:'url(#tpAurora)',opacity:'0.42',filter:'url(#glowTp)'},gTp);
+  svgEl('rect',{id:'tpHalo',x:tpX-4,y:tpY-4,width:tpW+8,height:tpH+8,rx:13,fill:'url(#tpAurora)',opacity:'0.42',filter:'url(#glowTp)'},gTp);
   // Full-surface luminous frosted glass touchpad fill
-  svgEl('rect',{id:'tpFill',x:tpX,y:tpY,width:tpW,height:tpH,rx:8,fill:'url(#tpAurora)',opacity:'0.92'},gTp);
+  svgEl('rect',{id:'tpFill',x:tpX,y:tpY,width:tpW,height:tpH,rx:9,fill:'url(#tpAurora)',opacity:'0.92'},gTp);
   // Frosted glass specular sheen
-  svgEl('rect',{x:tpX,y:tpY,width:tpW,height:tpH,rx:8,fill:'url(#tpGlassSheen)',pointerEvents:'none'},gTp);
-  // Razor-thin anodized glass bevel rim
-  svgEl('rect',{id:'tpRim',x:tpX,y:tpY,width:tpW,height:tpH,rx:8,fill:'none',stroke:'rgba(255,255,255,.32)','stroke-width':'1.1'},gTp);
+  svgEl('rect',{x:tpX,y:tpY,width:tpW,height:tpH,rx:9,fill:'url(#tpGlassSheen)',pointerEvents:'none'},gTp);
+  // Crisp light-guide border around all 4 edges
+  svgEl('rect',{id:'tpEdge',x:tpX-1.2,y:tpY-1.2,width:tpW+2.4,height:tpH+2.4,rx:10,fill:'none',stroke:'#bffcff','stroke-width':'3.2',opacity:'0.0',filter:'url(#glowKey)',pointerEvents:'none'},gTp);
+  svgEl('rect',{id:'tpRim',x:tpX,y:tpY,width:tpW,height:tpH,rx:9,fill:'none',stroke:'rgba(255,255,255,.32)','stroke-width':'1.6'},gTp);
   bindZoneHit(gTp, 'touchpad');
+
+
+  // =====================================================================
+  //  后视 REAR VIEW: A-lid + Alienhead, rear shelf light bar, rear I/O vents
+  // =====================================================================
+  (function buildRearView(){
+    var rv = viewRear;
+    // ground shadow
+    svgEl('ellipse', {cx:460, cy:640, rx:400, ry:16, fill:'#000', opacity:'0.45', filter:'url(#glowTp)'},
+      rv);
+
+    // ---------- A-lid (top shell), slight perspective taper ----------
+    var lidD = 'M150 22 H770 Q812 22 816 62 L858 470 Q862 506 826 506 H94 Q58 506 62 470 L104 62 Q108 22 150 22 Z';
+    var gLidG = svgEl('g', {}, rv);
+    svgEl('path', {d:lidD, fill:'url(#lidMetal)', stroke:'rgba(200,220,220,.10)', 'stroke-width':'1', filter:'url(#deckShadow)'}, gLidG);
+    svgEl('path', {d:lidD, fill:'url(#lidSheen)', 'pointer-events':'none'}, gLidG);
+    // top edge catchlight
+    svgEl('path', {d:'M156 23.2 H764', stroke:'rgba(255,255,255,.20)', 'stroke-width':'1.2', 'stroke-linecap':'round', fill:'none', 'pointer-events':'none'}, gLidG);
+    // subtle chamfer lines along the side edges
+    svgEl('path', {d:'M107 64 L65 468', stroke:'rgba(255,255,255,.05)', 'stroke-width':'1', fill:'none', 'pointer-events':'none'}, gLidG);
+    svgEl('path', {d:'M813 64 L855 468', stroke:'rgba(255,255,255,.05)', 'stroke-width':'1', fill:'none', 'pointer-events':'none'}, gLidG);
+    // bottom lip of the lid
+    svgEl('path', {d:'M66 496 H854', stroke:'rgba(0,0,0,.45)', 'stroke-width':'1.4', fill:'none', 'pointer-events':'none'}, gLidG);
+
+    // Alienhead emblem centred on the A-lid (head)
+    var gHead = svgEl('g', {class:'zone-hit', id:'headRear', 'data-zone':'head'}, rv);
+    var hs = 0.62, hw = 100*hs, hh = 144.1*hs;
+    var hx = 460 - hw/2, hy = 262 - hh/2;
+    svgEl('circle', {cx:460, cy:262, r:78, fill:'transparent'}, gHead);
+    svgEl('circle', {class:'headHalo', cx:460, cy:262, r:52, fill:'#62e8ff', opacity:'0.20', filter:'url(#glowHeadBig)'}, gHead);
+    var inner = svgEl('g', {transform:'translate('+hx.toFixed(2)+', '+hy.toFixed(2)+') scale('+hs+')'}, gHead);
+    svgEl('path', {class:'headGlow', d:alienHeadPath, 'fill-rule':'evenodd', fill:'#62e8ff', opacity:'0.52', filter:'url(#glowHead)'}, inner);
+    svgEl('path', {class:'headShape', d:alienHeadPath, 'fill-rule':'evenodd', fill:'#72f0ff'}, inner);
+    bindZoneHit(gHead, 'head');
+
+    // ---------- Rear thermal shelf with full-width frosted light bar ----------
+    var shelfD = 'M60 510 H860 Q896 510 896 540 V560 Q896 590 862 590 H58 Q24 590 24 560 V540 Q24 510 60 510 Z';
+    svgEl('path', {d:shelfD, fill:'url(#shelfRearMetal)', stroke:'rgba(220,230,230,.10)', 'stroke-width':'1'}, rv);
+    svgEl('path', {d:'M62 511.5 H858', stroke:'rgba(0,0,0,.55)', 'stroke-width':'1.2', fill:'none'}, rv);
+    rearBarLayers(rv, 30, 540, 860, 22, 11);
+    // shelf lower lip shadow
+    svgEl('path', {d:'M30 584 H890', stroke:'rgba(0,0,0,.40)', 'stroke-width':'1.2', fill:'none', 'pointer-events':'none'}, rv);
+
+    // ---------- Recessed rear I/O fascia ----------
+    var ioD = 'M92 590 H828 L846 604 Q852 632 820 634 H100 Q68 632 74 604 Z';
+    svgEl('path', {d:ioD, fill:'#070a10', stroke:'rgba(255,255,255,.05)', 'stroke-width':'1'}, rv);
+    svgEl('path', {d:'M92 591.5 H828', stroke:'rgba(0,0,0,.7)', 'stroke-width':'2', fill:'none'}, rv);
+
+    // symmetrical rear exhaust vents (fans)
+    var gV = svgEl('g', {class:'zone-hit', id:'fansRear', 'data-zone':'fans'}, rv);
+    [[112, 292], [628, 808]].forEach(function(v){
+      var x0 = v[0], x1 = v[1], y0 = 604, y1 = 626;
+      svgEl('rect', {class:'ventHalo', x:x0-6, y:y0-5, width:(x1-x0)+12, height:(y1-y0)+10, rx:12, fill:'#2b98ff', opacity:'0.30', filter:'url(#glowFan)'}, gV);
+      svgEl('rect', {x:x0, y:y0, width:x1-x0, height:y1-y0, rx:9, fill:'#03060c', stroke:'rgba(255,255,255,.06)', 'stroke-width':'0.8'}, gV);
+      svgEl('rect', {class:'ventFill', x:x0+2, y:y0+2, width:(x1-x0)-4, height:(y1-y0)-4, rx:7, fill:'#2b98ff', opacity:'0.16'}, gV);
+      for(var x = x0+10; x < x1-6; x += 7){
+        svgEl('line', {class:'ventFin', x1:x, y1:y0+4, x2:x-3, y2:y1-4, stroke:'#2b98ff', 'stroke-width':'1.6', 'stroke-linecap':'round', opacity:'0.75'}, gV);
+      }
+    });
+    bindZoneHit(gV, 'fans');
+
+    // centre port silhouettes (decorative, not lit)
+    var ports = svgEl('g', {'pointer-events':'none', opacity:'0.9'}, rv);
+    function port(x, y, w, h, rx){
+      svgEl('rect', {x:x, y:y, width:w, height:h, rx:rx||2, fill:'#020306', stroke:'rgba(190,205,215,.16)', 'stroke-width':'0.9'}, ports);
+      svgEl('rect', {x:x+2, y:y+2, width:w-4, height:Math.max(1, h-4), rx:1, fill:'#0b0f16'}, ports);
+    }
+    port(326, 606, 34, 17, 3);   // power
+    port(374, 608, 28, 13, 6);   // USB-C
+    port(414, 608, 28, 13, 6);   // USB-C / Thunderbolt
+    port(456, 607, 22, 15, 2);   // mini DP
+    port(490, 607, 36, 15, 2);   // HDMI
+    port(540, 606, 30, 17, 2);   // USB-A
+    port(580, 608, 22, 13, 6);   // USB-C
+  })();
 
   // Selection highlight frame (subtle soft hairline, never loud!)
   svgEl('rect',{id:'selRing',x:0,y:0,width:0,height:0,rx:10,fill:'none',stroke:'rgba(255,255,255,.45)','stroke-width':'1.2','stroke-dasharray':'4 3',opacity:'0','pointer-events':'none'},svg);
@@ -2151,6 +2636,35 @@ function bindZoneHit(node, zone){
   });
 }
 
+// ================= Stage view: 俯视 / 后视 =================
+var stageView = 'top';
+function stageHasRearView(){
+  return !(hwInfo && hwInfo.has_chassis === false) && !document.body.classList.contains('kbd-only');
+}
+function setStageView(v){
+  if(v === 'rear' && !stageHasRearView()) v = 'top';
+  stageView = v;
+  var top = $('viewTop'), rear = $('viewRear');
+  if(top) top.setAttribute('display', (v === 'top') ? 'inline' : 'none');
+  if(rear) rear.setAttribute('display', (v === 'rear') ? 'inline' : 'none');
+  var bt = $('svTop'), br = $('svRear');
+  if(bt){ bt.classList.toggle('on', v === 'top'); bt.setAttribute('aria-selected', v === 'top' ? 'true' : 'false'); }
+  if(br){ br.classList.toggle('on', v === 'rear'); br.setAttribute('aria-selected', v === 'rear' ? 'true' : 'false'); }
+  syncHeadBadge();
+}
+function syncHeadBadge(){
+  var b = $('headBadge');
+  if(!b) return;
+  b.style.display = stageHasRearView() ? '' : 'none';
+  b.classList.toggle('sel', selected === 'head');
+}
+function syncStageViewControls(){
+  var sw = $('stageViews');
+  if(sw) sw.style.display = stageHasRearView() ? '' : 'none';
+  if(!stageHasRearView() && stageView !== 'top') setStageView('top');
+  syncHeadBadge();
+}
+
 // ================= Render Hardware Lights =================
 function currentFrame(){
   if(studioStatus && studioStatus.frame) return studioStatus.frame;
@@ -2165,26 +2679,35 @@ function renderRig(){
   var fans = normHex(f.fans) || '#000000';
   var tp = normHex(f.touchpad) || '#000000';
 
-  // Rear shelf ring
+  // Rear shelf light bar (full-width frosted guide, top-down + rear view)
   var rearLit = lum(rear) > 8;
-  var rTube = $('rearTube'), rGlow = $('rearGlow');
-  if(auroraMode && rearLit){
-    rTube.setAttribute('stroke','url(#rearAurora)');
-    rGlow.setAttribute('stroke','url(#rearAurora)');
-    rTube.setAttribute('opacity','0.96');
-    rGlow.setAttribute('opacity','0.52');
-  } else {
-    rTube.setAttribute('stroke', rearLit ? rear : '#1d2432');
-    rGlow.setAttribute('stroke', rear);
-    rTube.setAttribute('opacity', rearLit ? '0.94' : '0.7');
-    rGlow.setAttribute('opacity', rearLit ? '0.48' : '0');
-  }
+  var rearAur = auroraMode && rearLit;
+  document.querySelectorAll('.rearBody').forEach(function(el){
+    el.setAttribute('fill', rearAur ? 'url(#rearAurora)' : (rearLit ? rear : '#141b26'));
+    el.setAttribute('opacity', rearLit ? '0.95' : '0.9');
+  });
+  document.querySelectorAll('.rearBloom').forEach(function(el){
+    el.setAttribute('fill', rearAur ? 'url(#rearAurora)' : rear);
+    el.setAttribute('opacity', rearLit ? '0.46' : '0');
+  });
+  document.querySelectorAll('.rearCore').forEach(function(el){
+    el.setAttribute('fill', rearLit ? mixHex(rearAur ? '#7fe6ff' : rear, '#ffffff', 0.62) : '#ffffff');
+    el.setAttribute('opacity', rearLit ? '0.55' : '0');
+  });
 
-  // Alienhead
+  // Alienhead (A-lid in rear view + stage badge in both views)
   var headLit = lum(head) > 8;
-  $('headShape').setAttribute('fill', headLit ? head : '#1c2330');
-  $('headGlow').setAttribute('fill', head);
-  $('headGlow').setAttribute('opacity', headLit ? '0.52' : '0');
+  document.querySelectorAll('.headShape, .hb-shape').forEach(function(el){
+    el.setAttribute('fill', headLit ? head : '#1c2330');
+  });
+  document.querySelectorAll('.headGlow, .hb-glow').forEach(function(el){
+    el.setAttribute('fill', head);
+    el.setAttribute('opacity', headLit ? '0.52' : '0');
+  });
+  document.querySelectorAll('.headHalo').forEach(function(el){
+    el.setAttribute('fill', head);
+    el.setAttribute('opacity', headLit ? '0.22' : '0');
+  });
 
   // Fans
   var fanLit = lum(fans) > 8;
@@ -2192,20 +2715,35 @@ function renderRig(){
     el.setAttribute('stroke', fanLit ? (auroraMode ? '#32d8dc' : fans) : '#1a202c');
     el.setAttribute('opacity', fanLit ? '0.82' : '0.6');
   });
-  document.querySelectorAll('.fanGlow').forEach(function(el){
+  document.querySelectorAll('.fanHalo').forEach(function(el){
     el.setAttribute('stroke', auroraMode ? '#32d8dc' : fans);
-    el.setAttribute('opacity', fanLit ? '0.40' : '0');
+    el.setAttribute('opacity', fanLit ? '0.42' : '0');
+  });
+  // Rear-view exhaust vents share the fans zone colour
+  var ventCol = auroraMode ? '#32b8f0' : fans;
+  document.querySelectorAll('.ventHalo').forEach(function(el){
+    el.setAttribute('fill', ventCol);
+    el.setAttribute('opacity', fanLit ? '0.38' : '0');
+  });
+  document.querySelectorAll('.ventFill').forEach(function(el){
+    el.setAttribute('fill', ventCol);
+    el.setAttribute('opacity', fanLit ? '0.22' : '0.04');
+  });
+  document.querySelectorAll('.ventFin').forEach(function(el){
+    el.setAttribute('stroke', fanLit ? mixHex(ventCol, '#ffffff', 0.18) : '#1a2230');
+    el.setAttribute('opacity', fanLit ? '0.88' : '0.7');
   });
 
   // Full-surface frosted glass touchpad
   var tpLit = lum(tp) > 8;
-  var tpFill = $('tpFill'), tpHalo = $('tpHalo'), tpRim = $('tpRim');
+  var tpFill = $('tpFill'), tpHalo = $('tpHalo'), tpRim = $('tpRim'), tpEdge = $('tpEdge');
   if(auroraMode && tpLit){
     tpFill.setAttribute('fill','url(#tpAurora)');
     tpFill.setAttribute('opacity','0.94');
     tpHalo.setAttribute('fill','url(#tpAurora)');
     tpHalo.setAttribute('opacity','0.44');
-    tpRim.setAttribute('stroke','rgba(255,255,255,.34)');
+    tpRim.setAttribute('stroke','rgba(235,250,255,.78)');
+    if(tpEdge){ tpEdge.setAttribute('stroke','#bff4ff'); tpEdge.setAttribute('opacity','0.55'); }
   } else if(tpLit){
     $('tpC1').setAttribute('stop-color', mixHex(tp, '#0d1b38', 0.28));
     $('tpC2').setAttribute('stop-color', mixHex(tp, '#ffffff', 0.16));
@@ -2214,12 +2752,14 @@ function renderRig(){
     tpFill.setAttribute('opacity','0.88');
     tpHalo.setAttribute('fill', tp);
     tpHalo.setAttribute('opacity','0.34');
-    tpRim.setAttribute('stroke', mixHex(tp, '#ffffff', 0.45));
+    tpRim.setAttribute('stroke', mixHex(tp, '#ffffff', 0.62));
+    if(tpEdge){ tpEdge.setAttribute('stroke', mixHex(tp, '#ffffff', 0.35)); tpEdge.setAttribute('opacity','0.6'); }
   } else {
     tpFill.setAttribute('fill','#0d111a');
     tpFill.setAttribute('opacity','1');
     tpHalo.setAttribute('opacity','0');
     tpRim.setAttribute('stroke','rgba(255,255,255,.08)');
+    if(tpEdge) tpEdge.setAttribute('opacity','0');
   }
 
   // Keyboard keys
@@ -2301,6 +2841,7 @@ function selectZone(id){
   document.querySelectorAll('#zoneList .zone-item').forEach(function(el){
     el.classList.toggle('sel', el.dataset.zone === id);
   });
+  if(typeof syncHeadBadge === 'function') syncHeadBadge();
 }
 
 function setInspectorColor(hex, updateHueBar){
@@ -2777,9 +3318,17 @@ async function importCfg(){
 }
 
 // ================= Status & Init =================
+function fmtGpuName(n){
+  var t = String(n||'').trim();
+  if(!t) return 'GPU';
+  t = t.replace(/^(NVIDIA\s+)?GeForce\s+/i,'').replace(/^NVIDIA\s+/i,'').replace(/^AMD\s+/i,'').replace(/^Radeon(\s*\(TM\))?\s+/i,'').replace(/^Intel(\s*\(R\))?\s+/i,'').replace(/\s*\((TM|R)\)/gi,'').replace(/\s+Graphics$/i,'').replace(/\s+GPU$/i,'').trim();
+  return t || 'GPU';
+}
 function renderStatus(){
   if(!studioStatus) return;
   var g = studioStatus.gpu || {};
+  var ge = $('stGpu');
+  if(ge){ ge.textContent = studioStatus.gpuName || fmtGpuName(g.name); ge.title = studioStatus.gpuFullName || g.name || ''; }
   $('stTemp').textContent = (g.temp != null ? Math.round(g.temp) : '--') + '°C';
   $('stPower').textContent = (g.power != null ? Math.round(g.power) : '--') + 'W';
   var badge = $('connBadge');
@@ -3082,6 +3631,10 @@ function applyHardwareProfile(h){
       if(z[0]==='keyboard_all'){ z[2] = h.keyboard_leds || 88; }
     });
     var shelf = document.getElementById('chassisShelf'); if(shelf) shelf.style.display = 'none';
+    var intakeEl = document.getElementById('intakeDeck'); if(intakeEl) intakeEl.style.display = 'none';
+    var hingeEl = document.getElementById('hingeBar'); if(hingeEl) hingeEl.style.display = 'none';
+    setStageView('top');
+    syncStageViewControls();
     var tp = document.getElementById('touchpadGroup'); if(tp) tp.style.display = 'none';
     document.querySelectorAll('#rigSvg .zone-hit').forEach(function(g){
       if(CHASSIS_ZONES.indexOf(g.getAttribute('data-zone'))>=0) g.style.display = 'none';
@@ -3893,6 +4446,352 @@ async function saveSnapMarks(){
   document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && $('snapModal') && !$('snapModal').hidden) closeSnapModal(false); });
 })();
 
+
+/* ============ 语音口令栏 ============ */
+(function initVoiceBar(){
+  var input = $('voiceCmdInput');
+  if(!input) return;
+  var autoBox = $('voiceAutoExec'), badge = $('voiceBadge'), hint = $('voiceHint');
+  var chips = $('voiceChips'), micBtn = $('voiceMicBtn'), listBtn = $('voiceListBtn');
+  var composing = false, timer = null, busy = false, queued = null, badgeTimer = null;
+
+  function showBadge(text, kind, keep){
+    clearTimeout(badgeTimer);
+    badge.textContent = text;
+    badge.className = 'voice-badge ' + (kind || '');
+    badge.hidden = false;
+    if(!keep) badgeTimer = setTimeout(function(){ badge.hidden = true; }, 4000);
+  }
+  function showHint(text){ hint.textContent = text || ''; hint.hidden = !text; }
+  function cancelPending(){ clearTimeout(timer); timer = null; }
+
+  async function runVoice(text){
+    text = String(text || '').trim();
+    cancelPending();
+    if(!text) { input.focus(); return; }
+    if(busy){ queued = text; return; }
+    busy = true;
+    showBadge('执行中…', 'busy', true);
+    var status = 0, j = null;
+    try{
+      var r = await fetch('/api/voice', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({text:text})});
+      status = r.status;
+      j = await r.json();
+    }catch(e){ j = null; }
+    busy = false;
+    if(j && status === 200 && j.ok !== false){
+      showBadge('已执行：' + (j.label || j.matched || text), 'ok');
+      if(input.value.trim() === text) input.value = '';
+      if(typeof refresh === 'function'){ try{ refresh(); }catch(e){} }
+    }else if(j && j.error && status !== 200){
+      showBadge(j.error, 'bad', true);
+    }else if(j && j.error){
+      showBadge(j.error, 'bad', true);
+    }else{
+      showBadge('无法连接本机灯效服务', 'bad', true);
+    }
+    input.focus();
+    if(queued !== null){ var q = queued; queued = null; runVoice(q); }
+  }
+
+  function scheduleAuto(){
+    cancelPending();
+    if(!autoBox.checked || composing) return;
+    if(!input.value.trim()) return;
+    timer = setTimeout(function(){
+      timer = null;
+      if(composing || !autoBox.checked) return;
+      runVoice(input.value);
+    }, 650);
+  }
+
+  input.addEventListener('compositionstart', function(){ composing = true; cancelPending(); });
+  input.addEventListener('compositionend', function(){ composing = false; scheduleAuto(); });
+  input.addEventListener('input', function(e){
+    if(composing || e.isComposing) return;
+    if(!input.value.trim()){ cancelPending(); return; }
+    scheduleAuto();
+  });
+  input.addEventListener('keydown', function(e){
+    if(e.key === 'Enter' && !composing && !e.isComposing && e.keyCode !== 229){
+      e.preventDefault();
+      runVoice(input.value);
+    }
+  });
+  $('voiceExecBtn').addEventListener('click', function(){ runVoice(input.value); });
+  autoBox.addEventListener('change', function(){ if(!autoBox.checked) cancelPending(); input.focus(); });
+
+  // 口令示例：默认收起，展开时读取 GET /api/voice
+  var chipsLoaded = false;
+  function renderChips(list){
+    chips.innerHTML = '';
+    list.forEach(function(phrase){
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'voice-chip'; b.textContent = phrase;
+      b.addEventListener('click', function(){ input.value = phrase; runVoice(phrase); });
+      chips.appendChild(b);
+    });
+  }
+  listBtn.addEventListener('click', async function(){
+    var open = chips.hidden;
+    chips.hidden = !open;
+    listBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if(open && !chipsLoaded){
+      var list = ['切到剪映', '剪映PR', '开启英雄联盟联动', '帮我换成冰蓝色', '彩虹波浪', '当前什么状态', '关灯'];
+      try{
+        var r = await fetch('/api/voice');
+        var j = await r.json();
+        if(j && Array.isArray(j.examples) && j.examples.length) list = j.examples;
+        chipsLoaded = true;
+      }catch(e){}
+      renderChips(list);
+    }
+    input.focus();
+  });
+
+  // 浏览器听写（可选）：不支持时提示改用麦克风语音输入
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var recog = null, listening = false;
+  var unsupported = '当前浏览器不支持听写，可直接用麦克风语音输入或 Win+H';
+  function setListening(on){
+    listening = on;
+    micBtn.classList.toggle('on', on);
+    micBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    micBtn.textContent = on ? '停止听写' : '浏览器听写';
+  }
+  micBtn.addEventListener('click', function(){
+    if(!SR){ showHint(unsupported); input.focus(); return; }
+    if(listening && recog){ try{ recog.stop(); }catch(e){} return; }
+    try{
+      recog = new SR();
+      recog.lang = 'zh-CN';
+      recog.interimResults = true;
+      recog.continuous = false;
+      recog.onstart = function(){ setListening(true); showHint(''); showBadge('正在听…', 'busy', true); };
+      recog.onresult = function(ev){
+        var finalText = '', interim = '';
+        for(var i = ev.resultIndex; i < ev.results.length; i++){
+          var t = ev.results[i][0].transcript;
+          if(ev.results[i].isFinal) finalText += t; else interim += t;
+        }
+        if(interim) input.value = interim;
+        if(finalText.trim()){ input.value = finalText.trim(); runVoice(input.value); }
+      };
+      recog.onerror = function(ev){
+        var code = ev && ev.error;
+        if(code === 'not-allowed' || code === 'service-not-allowed') showHint('浏览器没有获得麦克风权限，可直接用麦克风语音输入或 Win+H');
+        else if(code === 'no-speech') showBadge('没有听到口令', 'bad');
+        else showHint(unsupported);
+      };
+      recog.onend = function(){ setListening(false); if(badge.textContent === '正在听…') badge.hidden = true; input.focus(); };
+      recog.start();
+    }catch(e){ setListening(false); showHint(unsupported); }
+  });
+})();
+// ================= 机型适配测试工具 =================
+var adInfo = null, adDev = 0, adLightId = 0, adColor = '#00FFFF', adLoaded = false;
+var adScanTimer = null, adBusy = false, adEntries = [];
+var AD_CATS = {key:'键盘按键', chassis:'机身灯', power:'电源键', touchpad:'触摸板', none:'无灯/跳过'};
+function adKey(){ var m = (adInfo && (adInfo.pcModel || adInfo.profileKey)) || 'unknown'; return 'youmiFxAdapter:' + m; }
+function adLoadEntries(){ try{ adEntries = JSON.parse(localStorage.getItem(adKey()) || '[]') || []; }catch(e){ adEntries = []; } if(!Array.isArray(adEntries)) adEntries = []; }
+function adSaveEntries(){ try{ localStorage.setItem(adKey(), JSON.stringify(adEntries)); }catch(e){} }
+function adSetStatus(msg, kind){ var el = $('adStatus'); if(!el) return; el.textContent = msg; el.className = 'ad-status' + (kind ? ' ' + kind : ''); }
+function adModelSlug(){ var m = (adInfo && (adInfo.pcModel || adInfo.profileName)) || 'unknown'; return String(m).replace(/[^0-9A-Za-z\u4e00-\u9fa5]+/g, '-').replace(/^-+|-+$/g, '') || 'unknown'; }
+
+async function adFetch(path, body){
+  var opt = body === undefined ? {} : {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)};
+  var r = await fetch(path, opt);
+  var j = null;
+  try{ j = await r.json(); }catch(e){ j = {ok:false, error:'返回内容无法解析'}; }
+  j._status = r.status;
+  return j;
+}
+
+async function adLoadInfo(refresh){
+  if(offline){ adSetStatus('当前是离线预览，连接本机灯效服务后才能探测', 'bad'); $('adPcModel').textContent = '未连接'; return; }
+  try{
+    var j = await adFetch('/api/probe/info' + (refresh ? '?refresh=1' : ''));
+    if(!j || j.ok === false){ adSetStatus((j && j.error) || '读取硬件信息失败', 'bad'); return; }
+    adInfo = j;
+    $('adPcModel').textContent = j.pcModel || '未读取到';
+    $('adPcMan').textContent = j.pcManufacturer || '';
+    $('adGpu').textContent = j.gpuName || 'GPU';
+    $('adGpuFull').textContent = j.gpuFullName && j.gpuFullName !== j.gpuName ? j.gpuFullName : '';
+    $('adProfile').textContent = j.profileName || j.profileKey || '—';
+    $('adProfileSub').textContent = (j.profileDetected ? '已按设备自动识别' : '使用默认方案') + ' · 机身灯 ' + (j.hasChassis ? '有' : '无') + ' · 触摸板灯 ' + (j.hasTouchpad ? '有' : '无');
+    var devs = j.devices || [];
+    $('adDevCount').textContent = devs.length ? ('共 ' + devs.length + ' 个') : '';
+    var box = $('adDevs'); box.innerHTML = '';
+    if(!devs.length){ box.innerHTML = '<div class="ad-empty">没有识别到 AlienFX 灯控设备。请确认灯控程序可用，或点「重新扫描设备」。</div>'; }
+    devs.forEach(function(d){
+      var el = document.createElement('div'); el.className = 'ad-dev';
+      var meta = 'VID ' + (d.vidHex || d.vid) + ' · PID ' + (d.pidHex || d.pid) + (d.api ? ' · ' + d.api : '') + (d.lights != null ? ' · ' + d.lights + ' 灯位' : '');
+      el.innerHTML = '<span class="idx">#' + esc(String(d.index)) + '</span><div><div class="nm">' + esc(d.name || '') + '</div><div class="mt">' + esc(meta) + '</div></div>';
+      box.appendChild(el);
+    });
+    $('adRaw').textContent = j.raw || '（无输出）';
+    var seg = $('adDevSeg'); seg.innerHTML = '';
+    var idx = devs.length ? devs.map(function(d){ return d.index; }) : [0];
+    if(idx.indexOf(adDev) < 0) adDev = idx[0];
+    idx.forEach(function(i){
+      var b = document.createElement('button'); b.type = 'button'; b.dataset.dev = i; b.textContent = '设备 #' + i;
+      b.classList.toggle('on', i === adDev);
+      b.onclick = function(){ adDev = i; adRenderNow(); seg.querySelectorAll('button').forEach(function(x){ x.classList.toggle('on', +x.dataset.dev === adDev); }); };
+      seg.appendChild(b);
+    });
+    adLoadEntries(); adRenderTable();
+    if(refresh) toast('设备已重新扫描');
+  }catch(e){ adSetStatus('无法连接本机灯效服务', 'bad'); }
+}
+
+function adRenderNow(){
+  var inp = $('adLight'); if(inp && +inp.value !== adLightId) inp.value = adLightId;
+  var n = $('adNow'); if(n) n.textContent = '设备 #' + adDev + ' · 灯珠 ' + adLightId;
+}
+function adSetLight(v){
+  var n = parseInt(v, 10);
+  if(isNaN(n)) n = adLightId;
+  adLightId = Math.max(0, Math.min(255, n));
+  adRenderNow();
+}
+async function adStep(d){ adSetLight(adLightId + d); await adLightNow(); }
+function adSetColor(btn){
+  adColor = btn.dataset.c;
+  document.querySelectorAll('#adSwatches button').forEach(function(b){ b.classList.toggle('on', b === btn); });
+}
+async function adLightNow(){
+  if(offline){ adSetStatus('当前是离线预览，连接本机灯效服务后才能点灯', 'bad'); return false; }
+  if(adBusy) return false;
+  adBusy = true;
+  try{
+    var only = $('adOnly') ? $('adOnly').checked : true;
+    var j = await adFetch('/api/probe/light', {dev:adDev, light:adLightId, color:adColor, clearOthers:only});
+    if(j && j.ok){ adSetStatus('已点亮 设备 #' + adDev + ' · 灯珠 ' + adLightId + (only ? '（仅亮当前颗）' : '') + '，请看电脑上哪里亮了', 'ok'); return true; }
+    adSetStatus((j && j.error) || '点灯失败', 'bad'); return false;
+  }catch(e){ adSetStatus('无法连接本机灯效服务', 'bad'); return false; }
+  finally{ adBusy = false; }
+}
+async function adOff(){
+  adStopScan();
+  if(offline) return;
+  try{
+    var j = await adFetch('/api/probe/off', {});
+    adSetStatus(j && j.ok ? '已熄灭全部灯' : ((j && j.error) || '熄灯失败'), j && j.ok ? 'ok' : 'bad');
+  }catch(e){ adSetStatus('无法连接本机灯效服务', 'bad'); }
+}
+
+function adToggleScan(){ if(adScanTimer) adStopScan(); else adStartScan(); }
+function adStartScan(){
+  if(offline){ adSetStatus('当前是离线预览，连接本机灯效服务后才能扫描', 'bad'); return; }
+  var ms = parseInt($('adScanMs').value, 10) || 1200;
+  var b = $('adScanBtn'); b.textContent = '停止'; b.classList.add('stop');
+  var tick = async function(){
+    if(!adScanTimer) return;
+    await adLightNow();
+    if(!adScanTimer) return;
+    if(adLightId >= 255){ adStopScan(); return; }
+    adScanTimer = setTimeout(function(){ adSetLight(adLightId + 1); tick(); }, ms);
+  };
+  adScanTimer = setTimeout(tick, 0);
+  adSetStatus('自动扫描中… 看到目标位置亮起时按空格停止');
+}
+function adStopScan(){
+  if(!adScanTimer) return;
+  clearTimeout(adScanTimer); adScanTimer = null;
+  var b = $('adScanBtn'); if(b){ b.textContent = '开始扫描'; b.classList.remove('stop'); }
+  adSetStatus('扫描已停止在 设备 #' + adDev + ' · 灯珠 ' + adLightId + '，可以在右侧标记位置');
+}
+document.addEventListener('keydown', function(e){
+  if(!adScanTimer || e.code !== 'Space') return;
+  var t = e.target; if(t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT')) return;
+  e.preventDefault(); adStopScan();
+});
+
+async function adTag(label, category, noAdvance){
+  adStopScan();
+  var i = adEntries.findIndex(function(x){ return x.dev === adDev && x.light === adLightId; });
+  var item = {dev:adDev, light:adLightId, category:category, label:label, note:''};
+  if(i >= 0) adEntries[i] = item; else adEntries.push(item);
+  adEntries.sort(function(a, b){ return a.dev - b.dev || a.light - b.light; });
+  adSaveEntries(); adRenderTable();
+  toast('已记录：灯珠 ' + adLightId + ' → ' + label);
+  if(!noAdvance && adLightId < 255){ adSetLight(adLightId + 1); await adLightNow(); }
+}
+function adTagKey(){
+  var inp = $('adKeyInput'); var v = (inp.value || '').trim();
+  if(!v){ toast('请先输入亮起的键名', true); inp.focus(); return; }
+  inp.value = '';
+  adTag(v, 'key');
+  inp.focus();
+}
+function adDelete(i){ adEntries.splice(i, 1); adSaveEntries(); adRenderTable(); }
+function adClearAll(){ if(!adEntries.length) return; if(!confirm('确定清空全部已记录的灯珠吗？')) return; adEntries = []; adSaveEntries(); adRenderTable(); }
+function adRenderTable(){
+  var tb = $('adRows'); if(!tb) return;
+  tb.innerHTML = '';
+  if(!adEntries.length){
+    tb.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#7fa9be;padding:26px 12px">还没有记录。点亮一颗灯后，在上方标记它的位置。</td></tr>';
+  }
+  adEntries.forEach(function(x, i){
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td class="mono">#' + esc(String(x.dev)) + '</td><td class="mono">' + esc(String(x.light)) + '</td>' +
+      '<td><span class="ad-cat">' + esc(AD_CATS[x.category] || x.category || '') + '</span></td>' +
+      '<td>' + esc(x.label || '') + '</td><td style="color:#8fb6c9">' + esc(x.note || '') + '</td>' +
+      '<td style="text-align:right"><button type="button" class="ad-del" onclick="adDelete(' + i + ')">删除</button></td>';
+    tb.appendChild(tr);
+  });
+  var lit = adEntries.filter(function(x){ return x.category !== 'none'; }).length;
+  $('adCount').textContent = '已记录 ' + adEntries.length + ' 颗' + (adEntries.length !== lit ? '（有灯 ' + lit + ' 颗）' : '');
+}
+function adBuildExport(){
+  var j = adInfo || {};
+  return {
+    format: 'youmi-fx-adapter', version: 1, exportedAt: new Date().toISOString(),
+    machine: {manufacturer: j.pcManufacturer || '', model: j.pcModel || '', gpu: j.gpuName || '', gpuFullName: j.gpuFullName || ''},
+    matchedProfile: {key: j.profileKey || '', name: j.profileName || '', detected: !!j.profileDetected},
+    devices: (j.devices || []).map(function(d){ return {index:d.index, name:d.name, vid:d.vidHex || d.vid, pid:d.pidHex || d.pid, api:d.api || '', lights:d.lights}; }),
+    deviceListRaw: j.raw || '',
+    entries: adEntries.map(function(x){ return {dev:x.dev, light:x.light, category:x.category, label:x.label, note:x.note || ''}; })
+  };
+}
+function adExport(){
+  var data = JSON.stringify(adBuildExport(), null, 2);
+  var blob = new Blob([data], {type:'application/json'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'youmi-fx-adapter-' + adModelSlug() + '.json';
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  toast('已导出 ' + a.download);
+}
+function adSummaryText(){
+  var j = adInfo || {};
+  var lines = ['Youmi FX 机型适配摘要', '电脑型号：' + (j.pcModel || '未读取到') + (j.pcManufacturer ? '（' + j.pcManufacturer + '）' : ''),
+    '显卡：' + (j.gpuFullName || j.gpuName || '未读取到'), '当前匹配方案：' + (j.profileName || j.profileKey || '—')];
+  (j.devices || []).forEach(function(d){ lines.push('设备 #' + d.index + '：' + d.name + '（VID ' + (d.vidHex || d.vid) + ' / PID ' + (d.pidHex || d.pid) + (d.api ? '，' + d.api : '') + '）'); });
+  lines.push('已记录 ' + adEntries.length + ' 颗：');
+  adEntries.forEach(function(x){ lines.push('  设备 #' + x.dev + '  灯珠 ' + x.light + '  ' + (AD_CATS[x.category] || x.category) + '  ' + x.label); });
+  return lines.join('\n');
+}
+async function adCopy(){
+  var txt = adSummaryText();
+  try{ await navigator.clipboard.writeText(txt); toast('适配摘要已复制，可直接发给有米电子客服'); }
+  catch(e){
+    var ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select();
+    var ok = false; try{ ok = document.execCommand('copy'); }catch(_){}
+    ta.remove(); toast(ok ? '适配摘要已复制，可直接发给有米电子客服' : '复制失败，请改用导出适配文件', !ok);
+  }
+}
+function adOpen(){
+  if(!adLoaded){ adLoaded = true; adLoadEntries(); adRenderTable(); adRenderNow(); }
+  adLoadInfo(false);
+}
+function adApplyHash(){
+  var h = (location.hash || '').replace(/^#/, '').toLowerCase();
+  if(h === 'adapter'){ switchTab('tab-adapter'); adOpen(); }
+}
+window.addEventListener('hashchange', adApplyHash);
+if(document.readyState === 'complete') setTimeout(adApplyHash, 60); else window.addEventListener('load', function(){ setTimeout(adApplyHash, 60); });
 </script>
 </body>
 </html>

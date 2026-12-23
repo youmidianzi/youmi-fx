@@ -4,7 +4,7 @@
 
 **Youmi FX** is a third-party Windows lighting studio by [Youmi Electronics (youmidianzi.com)](https://youmidianzi.com) for Alienware Area-51 and Dell G16 laptops, controlled from a local web page.
 
-> 版本 / Version: **v1.0.0** · 许可证 / License: MIT
+> 版本 / Version: **v1.1.0** · 许可证 / License: MIT
 > 本项目为第三方工具，与 Dell / Alienware 官方无隶属关系。This is a third-party project, not affiliated with Dell or Alienware.
 
 ---
@@ -34,7 +34,7 @@
 
 ## 快速启动（3 步）/ Quick Start
 
-1. **解压** `Youmi-FX-v1.0.0-win.zip` 到任意文件夹。
+1. **解压** `Youmi-FX-v1.1.0-win.zip` 到任意文件夹。
    *Extract* the zip to any folder.
 2. **双击** `Start-Youmi-FX.cmd`。
    *Double-click* `Start-Youmi-FX.cmd`.
@@ -56,11 +56,67 @@ To stop: close the launcher window or use the stop control in the web page. On f
 - 需要 Windows 10 / 11 与系统自带的 Windows PowerShell 5.1。
   Requires Windows 10/11 with the built-in Windows PowerShell 5.1.
 
+## 本地语音与外部助手控制接口 / Local voice & assistant command API
+
+软件在本机提供一个本地指令接口，本机上的语音助手或外部助手可以把听到的话转成一条请求，用来切换灯效。软件本身不做语音识别。
+
+- `GET /api/voice`：返回支持的口令清单、示例说法、请求格式、安全限制和调用示例。快捷键软件列表会读取当前的 `shortcut_profiles.json`。
+- `POST /api/voice`：发送 `Content-Type: application/json`，内容为 `{"text":"切到剪映"}`（也可用 `command` 字段）。
+
+```powershell
+Invoke-RestMethod -Method Post -Uri http://127.0.0.1:18751/api/voice -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes('{"text":"切到剪映"}'))
+```
+
+```bash
+curl -X POST http://127.0.0.1:18751/api/voice -H "Content-Type: application/json" --data-binary '{"text":"切到剪映"}'
+```
+
+常用口令举例：「切到剪映」「剪映PR」「PR快捷键」「英雄联盟快捷键」「英雄联盟 WASD」「开启英雄联盟联动」「跟随前台软件」「彩虹波浪」「帮我换成冰蓝色」「当前什么状态」「关灯」。无法识别的口令返回 400，并提示先查看口令清单。
+
+The studio exposes a local command endpoint so a voice assistant or another assistant on the same computer can switch lighting by sending the recognized phrase. The studio itself does not do speech recognition.
+
+安全保障 / Security guarantees:
+
+1. **只在本机 / Local only**：服务只监听 `127.0.0.1`，局域网和外部网络无法访问；`Host` 不是本机地址的请求会被拒绝（403）。
+2. **防止网页跨站调用 / Cross-site guard**：带 `Origin` 的请求只接受本页面自身来源，其他网页来源返回 403；`POST` 必须使用 `Content-Type: application/json`，否则返回 415。本机脚本和命令行工具不带 `Origin`，可以正常调用。
+3. **只认白名单口令 / Allowlist only**：只执行预先列出的灯效口令（查看状态、关灯、快捷键预设、灯效模式、固定颜色），口令长度最多 200 个字符。
+4. **不执行系统命令 / No system commands**：口令只用来在内部对照表中查找对应灯效，不会拼接或执行任何系统命令；退出程序、保存配置、导入文件、屏幕取点都不在口令范围内。
+
+## 更新日志 / Changelog
+
+### v1.1.0（2026-12-23）
+
+- **舞台界面 / Stage view**：16 寸 Area-51 舞台按实机外观重做，可在「俯视」「后视」之间切换，后视可直接点选 A 面顶盖的外星人头灯区。
+  The AA16250 stage was redrawn from the real machine and can switch between top view and rear view.
+- **显卡名称动态读取 / GPU name detection**：顶栏与适配页显示本机实际显卡型号（先读 nvidia-smi，读不到再读系统显卡信息），不再固定显示 5090；此前在 G16 上会误显示为 5090。
+  The header shows the GPU actually installed instead of a hardcoded model.
+- **机型适配测试工具 / Model adapter tool**：新增「适配」页和 `机型适配工具.cmd`。可查看本机识别到的电脑型号、显卡和灯控设备列表，逐颗点亮灯珠并标记它的位置，最后导出 `youmi-fx-adapter-*.json` 适配文件，方便尚未适配的机型自行记录灯位。
+  A new Adapter tab lights one LED at a time and exports a JSON file describing which LED is where.
+- **本地指令接口 / Local command API**：新增本机 `GET/POST /api/voice`，本机上的语音输入或其它程序可以发送文字口令切换灯效；软件本身不做语音识别。只监听 `127.0.0.1`，详见下文。
+- **设备编号重新识别 / Device rebinding**：写灯前按 VID/PID 重新确认内置键盘和机身灯控的当前编号（最多每秒检查一次），修复插拔 USB 外设后编号重排导致灯光写错设备的问题。找不到内置键盘或机身灯控时暂停对该设备写灯，不再退回写死的 0/1 号。外接 Alienware 510K 键盘、610M 鼠标和外星人显示器的 USB 设备（187C:1020）不会被写入。
+  Before writing, the studio re-identifies the built-in keyboard and chassis controller by VID/PID, so renumbering after plugging USB peripherals no longer sends colors to the wrong device.
+- 新增回归测试 `tests/device-binding.mjs`（设备重排、外设排除、适配接口）。
+
+### v1.0.0（2026-12-22）
+
+- 首版：三机型灯区映射、8 套软件与游戏快捷键分色灯、英雄联盟本地接口对局联动、屏幕取点冷却与氛围光、16 寸映射包与回归测试。
+
+## 已知限制 / Known limitations
+
+- 外接 USB 设备刚插拔、设备编号刚重排后的最多约 1 秒内，仍可能按旧编号写灯（编号检查最多每秒一次）。
+  For up to about 1 second right after devices are renumbered, colors may still go to the old device number.
+- 外接 Alienware 510K 键盘、610M 鼠标和外星人显示器暂不随工坊同步变色。
+  External 510K keyboard, 610M mouse and Alienware monitors are not synced.
+- 「彩虹波浪」由软件逐帧计算颜色，尚无键盘硬件自带的彩虹波动效果。
+  The rainbow wave is software-driven; there is no hardware-native rainbow wave yet.
+- Alienware 18 Area-51（AA18250）的映射来自开源社区资料，尚未在 18 寸真机逐灯核对。
+
 ## 文件说明 / Files
 
 | 文件 File | 说明 Description |
 | :--- | :--- |
 | `Start-Youmi-FX.cmd` | 启动脚本 / Launcher |
+| `机型适配工具.cmd` | 启动工坊并直接打开「适配」页 / Opens the Adapter tab |
 | `AlienFX-Studio.ps1` | 本地网页服务与灯效引擎 / Local web server and lighting engine |
 | `AlienFX-AA16250.ps1` | 底层点灯封装（三机型）/ Low-level lighting wrapper (three models) |
 | `studio_ui.html` | 网页界面 / Web UI |
@@ -69,6 +125,7 @@ To stop: close the launcher window or use the stop control in the web page. On f
 | `alienrgb-cli.exe` | 来自 T-Troll/alienfx-tools 的底层控制程序 / CLI from T-Troll/alienfx-tools |
 | `mappings/` | AA16250 开源映射包（CSV / JSON）/ AA16250 mapping pack |
 | `tests/studio-regression.mjs` | 回归测试（Windows + Node 18+）/ Regression tests |
+| `tests/device-binding.mjs` | 设备编号重排与适配接口测试（Windows + Node 18+）/ Device rebinding tests |
 | `LICENSE` / `THIRD_PARTY_NOTICES.md` | 许可证与第三方声明 / License and third-party notices |
 
 ## 致谢 / Credits

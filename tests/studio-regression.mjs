@@ -50,6 +50,23 @@ async function api(path, data) {
 const status = () => api('status');
 const preview = () => api('death-preview', {});
 
+// Raw request so tests can set Host / Origin / Content-Type (fetch forbids overriding Host).
+function raw(method, path, { headers = {}, body } = {}) {
+  return new Promise((resolve, reject) => {
+    const req = request(base.replace(/\/api\/$/, '') + path, { method, headers, signal: AbortSignal.timeout(15000) }, res => {
+      let text = '';
+      res.setEncoding('utf8');
+      res.on('data', c => { text += c; });
+      res.on('end', () => { let json = null; try { json = JSON.parse(text); } catch {} resolve({ status: res.statusCode, body: json }); });
+    });
+    req.on('error', reject);
+    req.end(body);
+  });
+}
+const voice = (text, headers = {}) => raw('POST', '/api/voice', {
+  headers: { 'Content-Type': 'application/json', ...headers }, body: typeof text === 'string' ? text : JSON.stringify(text)
+});
+
 // Run the actual button handlers with the API results, without a browser or hardware.
 async function checkToasts(offResult, failedRestore) {
   const js = readFileSync(source('studio_ui.html'), 'utf8').split('<script>')[1].split('</script>')[0];
@@ -213,6 +230,227 @@ exit 0
   assert.equal(dead.frame.head, '#000000');
   await api('off', {});
   console.log('PASS LoL polling, early respawn, full curtain and blackout');
+  await stop();
+
+  await start('a51');
+  const catalog = await raw('GET', '/api/voice');
+  assert.equal(catalog.status, 200);
+  assert.equal(catalog.body.ok, true);
+  const ids = catalog.body.commands.map(c => c.id);
+  for (const id of ['status', 'off', 'jianying_fcpx', 'jianying_pr', 'premiere', 'photoshop', 'excel', 'browser',
+    'lol_wasd', 'lol_classic', 'lol_live', 'app_auto', 'ambilight', 'anim_scanner', 'anim_wave', 'hardware_bar', 'idle', 'color_alien_blue']) {
+    assert.ok(ids.includes(id), 'catalog missing ' + id);
+  }
+  // The user's shortcut_profiles.json may hold extra apps, so compare against the file instead of a fixed count.
+  const profileApps = JSON.parse(readFileSync(source('shortcut_profiles.json'), 'utf8').replace(/^\uFEFF/, '')).apps || [];
+  assert.equal(catalog.body.shortcutApps.length, profileApps.length);
+  assert.ok(profileApps.length >= 8);
+  const appIds = catalog.body.shortcutApps.map(x => typeof x === 'string' ? x : x.id);
+  for (const id of ['jianying_fcpx', 'jianying_pr', 'premiere', 'photoshop', 'excel', 'browser', 'lol_classic', 'lol_wasd']) {
+    assert.ok(profileApps.some(x => x.id === id), 'shortcut_profiles.json missing built-in ' + id);
+  }
+  assert.equal(catalog.body.usage.command, 'POST /api/voice');
+  assert.match(catalog.body.powershell, /127\.0\.0\.1:\d+\/api\/voice/);
+  assert.equal((await raw('GET', '/api/voice', { headers: { Origin: base.match(/http:\/\/[^/]+/)[0] } })).status, 200);
+  assert.equal((await raw('GET', '/api/voice', { headers: { Origin: 'https://evil.com' } })).status, 403);
+  // A foreign Host is refused: 403 from the studio, or 400/404 when the HTTP listener drops it first.
+  assert.ok([400, 403, 404].includes((await raw('GET', '/api/voice', { headers: { Host: 'evil.com:' + new URL(base).port } })).status));
+  assert.ok([200, 400, 404].includes((await raw('GET', '/api/voice', { headers: { Host: 'localhost:' + new URL(base).port } })).status));
+  console.log('PASS voice catalog and GET origin/host guard');
+
+  let v = await voice({ text: '切到剪映' });
+  assert.equal(v.status, 200, JSON.stringify(v.body));
+  assert.equal(v.body.ok, true);
+  assert.equal(v.body.matched, 'jianying_fcpx');
+  let vs = await status();
+  assert.equal(vs.mode, 'shortcuts');
+  assert.equal(vs.modeInfo.app, 'jianying_fcpx');
+
+  v = await voice({ text: '剪映PR' });
+  assert.equal(v.status, 200, JSON.stringify(v.body));
+  assert.equal(v.body.matched, 'jianying_pr');
+  assert.equal((await status()).modeInfo.app, 'jianying_pr');
+
+  for (const [text, id] of [['PR快捷键', 'premiere'], ['ps', 'photoshop'], ['打开表格', 'excel'], ['浏览器', 'browser'],
+    ['英雄联盟 WASD', 'lol_wasd'], ['英雄联盟快捷键', 'lol_classic'], ['经典英雄联盟', 'lol_classic']]) {
+    v = await voice(JSON.stringify({ command: text }));
+    assert.equal(v.status, 200, text + ' ' + JSON.stringify(v.body));
+    assert.equal(v.body.matched, id, text);
+    assert.equal((await status()).modeInfo.app, id, text);
+  }
+
+  v = await voice({ text: '开启英雄联盟联动' });
+  assert.equal(v.status, 200, JSON.stringify(v.body));
+  assert.equal(v.body.matched, 'lol_live');
+  assert.equal((await status()).mode, 'lol_live');
+
+  for (const [text, mode] of [['跟随前台软件', 'app_auto'], ['屏幕取色', 'ambilight'], ['彩虹波浪', 'anim_wave'], ['扫描', 'anim_scanner'],
+    ['硬件监控', 'hardware_bar'], ['停止模式', 'idle'], ['英雄联盟', 'lol_live']]) {
+    v = await voice({ text });
+    assert.equal(v.status, 200, text + ' ' + JSON.stringify(v.body));
+    assert.equal((await status()).mode, mode, text);
+  }
+  console.log('PASS voice shortcut presets and modes');
+
+  await voice({ text: '关灯' });
+  v = await voice({ text: '帮我换成冰蓝色' });
+  assert.equal(v.status, 200, JSON.stringify(v.body));
+  assert.equal(v.body.matched, 'color_alien_blue');
+  assert.equal(v.body.color, '#00D4FF');
+  vs = await status();
+  assert.equal(vs.frame.head, '#00D4FF');
+  assert.equal(vs.frame.keyboard_all, '#00D4FF');
+  assert.equal(vs.mode, 'idle');
+  for (const [text, hex] of [['红色', '#FF1A1A'], ['暖白', '#FFE4B5'], ['把灯调成紫色吧', '#9933FF'], ['白色', '#FFFFFF']]) {
+    v = await voice({ text });
+    assert.equal(v.status, 200, text + ' ' + JSON.stringify(v.body));
+    assert.equal((await status()).frame.head, hex, text);
+  }
+
+  await voice({ text: '彩虹' });
+  assert.equal((await status()).mode, 'anim_wave');
+  v = await voice({ text: '当前什么状态' });
+  assert.equal(v.status, 200, JSON.stringify(v.body));
+  assert.equal(v.body.matched, 'status');
+  assert.equal(v.body.status.mode, 'anim_wave');
+  assert.equal((await status()).mode, 'anim_wave');
+
+  v = await voice({ text: '关灯' });
+  assert.equal(v.status, 200, JSON.stringify(v.body));
+  assert.equal(v.body.matched, 'off');
+  vs = await status();
+  assert.equal(vs.mode, 'idle');
+  assert.equal(vs.frame.head, '#000000');
+  assert.equal(vs.frame.keyboard_all, '#000000');
+  console.log('PASS voice colors, status query and lights off');
+
+  await voice({ text: '切到剪映' });
+  const before = await status();
+  const callsBefore = calls().length;
+  const rejected = [
+    [{ Origin: 'https://evil.com' }, JSON.stringify({ text: '关灯' }), 403],
+    [{ Origin: 'null' }, JSON.stringify({ text: '关灯' }), 403],
+    [{ Host: 'evil.com:' + new URL(base).port }, JSON.stringify({ text: '关灯' }), [400, 403, 404]],
+    [{ 'Content-Type': 'text/plain' }, JSON.stringify({ text: '关灯' }), 415],
+    [{ 'Content-Type': 'application/x-www-form-urlencoded' }, 'text=%E5%85%B3%E7%81%AF', 415],
+    [{ 'Content-Type': '' }, JSON.stringify({ text: '关灯' }), 415],
+    [{}, JSON.stringify({ text: '灯'.repeat(201) }), 400],
+    [{}, JSON.stringify({ text: '   ' }), 400],
+    [{}, JSON.stringify({ text: 42 }), 400],
+    [{}, '{}', 400],
+    [{}, 'not json', 400],
+    [{}, JSON.stringify({ text: '$(calc); rm -rf /' }), 400],
+    [{}, JSON.stringify({ text: '退出程序' }), 400],
+    [{}, JSON.stringify({ text: 'shutdown' }), 400],
+    [{}, JSON.stringify({ text: '保存配置' }), 400]
+  ];
+  for (const [headers, body, code] of rejected) {
+    v = await voice(body, headers);
+    assert.ok((Array.isArray(code) ? code : [code]).includes(v.status), JSON.stringify({ headers, body, got: v }));
+    if (v.body) assert.equal(v.body.ok, false);
+    else assert.notEqual(v.status, 200);
+  }
+  v = await voice(JSON.stringify({ text: '$(calc); rm -rf /' }));
+  assert.match(v.body.error, /未识别的口令/);
+  assert.match(v.body.hint, /GET \/api\/voice/);
+  assert.ok(Array.isArray(v.body.examples) && v.body.examples.length > 0);
+  const after = await status();
+  assert.equal(after.mode, before.mode);
+  assert.equal(after.modeInfo.app, 'jianying_fcpx');
+  assert.equal(after.pid, child.pid);
+  assert.equal(calls().length, callsBefore);
+  console.log('PASS voice rejects foreign origin/host, non-JSON, bad input, injection and shutdown attempts');
+
+  await voice({ text: '切到剪映' });
+  const negBefore = await status();
+  const negCalls = calls().length;
+  for (const text of ['不要关灯', '别切到剪映', "don't turn off", '不用开彩虹', '取消英雄联盟联动', '不想换成冰蓝色', 'do not turn off lights']) {
+    v = await voice({ text });
+    assert.equal(v.status, 400, text + ' ' + JSON.stringify(v.body));
+    assert.equal(v.body.ok, false, text);
+    assert.equal(v.body.negated, true, text);
+    assert.match(v.body.error, /否定词/, text);
+  }
+  for (const text of ['切到剪映', '彩虹', '冰蓝', '跟随前台', '剪映PR', '帮我换成冰蓝色']) {
+    v = await voice({ text });
+    assert.equal(v.status, 200, text + ' ' + JSON.stringify(v.body));
+    assert.equal(v.body.ok, true, text);
+  }
+  await voice({ text: '切到剪映' });
+  const negAfter = await status();
+  assert.equal(negAfter.mode, negBefore.mode);
+  assert.equal(negAfter.modeInfo.app, 'jianying_fcpx');
+  assert.ok(calls().length > negCalls);
+  console.log('PASS voice negation phrases ignored, normal phrases still recognized');
+
+  const html = readFileSync(source('studio_ui.html'), 'utf8');
+  for (const id of ['voiceCmdInput', 'voiceAutoExec', 'voiceExecBtn', 'voiceMicBtn', 'voiceListBtn', 'voiceBadge']) {
+    assert.ok(html.includes('id="' + id + '"'), 'UI missing ' + id);
+  }
+  assert.ok(html.indexOf('id="voiceBar"') > html.indexOf('</header>') && html.indexOf('id="voiceBar"') < html.indexOf('<main class="workspace">'));
+  assert.match(html, /compositionstart/);
+  assert.match(html, /compositionend/);
+  console.log('PASS voice command bar present in UI below the top bar');
+
+  // Adapter probe tool: local-only guard, strict validation, GPU name in status.
+  const st = await status();
+  assert.equal(typeof st.gpuName, 'string');
+  assert.ok(st.gpuName.length > 0);
+  assert.ok('gpuFullName' in st && 'pcModel' in st);
+  const info = await raw('GET', '/api/probe/info');
+  assert.equal(info.status, 200, JSON.stringify(info.body));
+  assert.equal(info.body.ok, true);
+  assert.ok(Array.isArray(info.body.devices));
+  assert.equal(typeof info.body.profileKey, 'string');
+  assert.equal((await raw('GET', '/api/probe/info?refresh=1')).status, 200);
+  assert.equal((await raw('GET', '/api/probe/info', { headers: { Origin: 'https://evil.com' } })).status, 403);
+  assert.ok([400, 403, 404].includes((await raw('GET', '/api/probe/info', { headers: { Host: 'evil.com:' + new URL(base).port } })).status));
+  assert.equal((await raw('POST', '/api/probe/info', { headers: { 'Content-Type': 'application/json' }, body: '{}' })).status, 405);
+  const probePost = (path, body, headers = {}) => raw('POST', path, {
+    headers: { 'Content-Type': 'application/json', ...headers }, body: typeof body === 'string' ? body : JSON.stringify(body)
+  });
+  await api('paint', { zones: { esc: '#654321' } });
+  await api('mode', { mode: 'anim_wave' });
+  let probeCallsBefore = calls().length;
+  let pr = await probePost('/api/probe/light', { dev: 0, light: 42, color: '#00ffff', clearOthers: true });
+  assert.equal(pr.status, 200, JSON.stringify(pr.body));
+  assert.deepEqual([pr.body.ok, pr.body.dev, pr.body.light, pr.body.color, pr.body.exitCode], [true, 0, 42, '#00FFFF', 0]);
+  assert.equal((await status()).mode, 'idle', 'probe pauses running modes');
+  let pc = calls().slice(probeCallsBefore).join(' ');
+  assert.match(pc, /setone=\d+,42,0,255,255/);
+  pr = await probePost('/api/probe/light', { dev: 0, light: 43, color: '#FF2020' });
+  assert.equal(pr.status, 200, JSON.stringify(pr.body));
+  probeCallsBefore = calls().length;
+  pr = await probePost('/api/probe/light', { dev: '1', light: '7', color: '#FFFFFF', clearOthers: false });
+  assert.equal(pr.status, 200, JSON.stringify(pr.body));
+  pc = calls().slice(probeCallsBefore).join(' ');
+  assert.doesNotMatch(pc, /,0,0,0/, 'clearOthers=false leaves other lights alone');
+  const probeBad = [
+    [{ dev: 16, light: 1 }, 400], [{ dev: -1, light: 1 }, 400], [{ dev: 0.5, light: 1 }, 400], [{ dev: true, light: 1 }, 400],
+    [{ dev: 0, light: 256 }, 400], [{ dev: 0, light: -3 }, 400], [{ dev: 0, light: '1; calc' }, 400], [{ dev: 0 }, 400],
+    [{ dev: 0, light: 1, color: 'red' }, 400], [{ dev: 0, light: 1, color: '#12345' }, 400], [{ dev: 0, light: 1, color: '#GGHHII' }, 400],
+    [{ dev: 0, light: 1, clearOthers: 'yes' }, 400], ['[1,2]', 400], ['{bad json', 400],
+  ];
+  probeCallsBefore = calls().length;
+  for (const [body, code] of probeBad) {
+    const r = await probePost('/api/probe/light', body);
+    assert.equal(r.status, code, JSON.stringify(body) + ' ' + JSON.stringify(r.body));
+  }
+  assert.equal((await probePost('/api/probe/light', { dev: 0, light: 1 }, { 'Content-Type': 'text/plain' })).status, 415);
+  assert.equal((await probePost('/api/probe/light', { dev: 0, light: 1 }, { Origin: 'https://evil.com' })).status, 403);
+  assert.equal((await probePost('/api/probe/light', { dev: 0, light: 1 }, { Origin: 'null' })).status, 403);
+  assert.equal((await probePost('/api/probe/off', {}, { Origin: 'https://evil.com' })).status, 403);
+  assert.equal(calls().length, probeCallsBefore, 'rejected probe requests never touch the lights');
+  pr = await probePost('/api/probe/off', {});
+  assert.equal(pr.status, 200, JSON.stringify(pr.body));
+  assert.equal(pr.body.ok, true);
+  const afterOff = await status();
+  assert.equal(afterOff.mode, 'idle');
+  assert.equal(afterOff.frame.esc, '#000000');
+  const ui = readFileSync(source('studio_ui.html'), 'utf8');
+  for (const id of ['tab-adapter', 'adDevs', 'adLight', 'adOnly', 'adScanBtn', 'adKeyInput', 'adRows', 'stGpu']) assert.ok(ui.includes('id="' + id + '"'), 'UI missing ' + id);
+  assert.ok(!ui.includes('5090'), 'UI must not hardcode a GPU model');
+  console.log('PASS adapter probe info, light validation, local-only guard and lights off');
   await stop();
 
   for (const profile of ['g16_7630', 'aa18250', 'a51']) {

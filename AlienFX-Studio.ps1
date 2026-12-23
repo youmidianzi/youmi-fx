@@ -49,33 +49,52 @@ $AllLights = $ZoneLights['all']
 # 真正下发时由 AlienFX-AA16250.ps1 的 Invoke-AA16250Lights 映射到识别到的设备号。
 $script:HwProfile = [ordered]@{ profile = 'a51'; label = 'Alienware 16 Area-51'; kbd_dev = 1; chassis_dev = 0; has_chassis = $true; has_touchpad = $true; detected = $false; status = '' }
 
-function Resolve-HardwareProfile([string]$statusText) {
+function Get-HardwareDeviceList([string]$statusText) {
     $devs = @()
     foreach ($line in ([string]$statusText -split "`r?`n")) {
         if ($line -match '^\s*Device #(\d+)\s*-\s*(.+?),\s*VID#(\d+),\s*PID#(\d+)') {
             $devs += [pscustomobject]@{ Index = [int]$Matches[1]; Name = $Matches[2].Trim(); Vid = [int]$Matches[3]; Pid = [int]$Matches[4] }
         }
     }
-    $aa18 = @($devs | Where-Object { $_.Vid -eq 3426 -and $_.Pid -eq 27324 })
-    $g16 = @($devs | Where-Object { $_.Vid -eq 3426 -and $_.Pid -eq 52412 })
-    $chassis = @($devs | Where-Object { ($_.Vid -eq 6268 -and $_.Pid -eq 1361) -or ($_.Name -match 'AW-ELC|Alienware' -and $_.Pid -ne 52412 -and $_.Pid -ne 27324) })
+    return ,@($devs)
+}
+
+# 外接外星人外设：工坊不控制它们，任何自动写灯路径都不发给它们（不是在 Windows 里禁用设备）
+function Test-ExternalPeripheral($d) {
+    if ($null -eq $d) { return $false }
+    if ([int]$d.Vid -eq 1266 -and [int]$d.Pid -eq 6192) { return $true }    # Alienware 510K
+    if ([int]$d.Vid -eq 1121 -and [int]$d.Pid -eq 20160) { return $true }   # Alienware 610M
+    if ([int]$d.Vid -eq 6268 -and [int]$d.Pid -eq 4128) { return $true }    # 外星人显示器的 USB HID（VID 187C / PID 1020，2026-12-23 插入时实测）
+    if ([string]$d.Name -match '510K|610M') { return $true }
+    return $false
+}
+
+# 机型自动识别：只按 VID/PID（或 AW-ELC 名称）确认机身与内置键盘；找不到时返回 -1，绝不退回写死的 0/1
+function Resolve-HardwareProfile([string]$statusText) {
+    $devs = @(Get-HardwareDeviceList $statusText | ForEach-Object { $_ })
+    $usable = @($devs | Where-Object { -not (Test-ExternalPeripheral $_) })
+    $aa18 = @($usable | Where-Object { $_.Vid -eq 3426 -and $_.Pid -eq 27324 })
+    $g16 = @($usable | Where-Object { $_.Vid -eq 3426 -and $_.Pid -eq 52412 })
+    $chassis = @($usable | Where-Object { $_.Vid -eq 6268 -and $_.Pid -eq 1361 })
+    if ($chassis.Count -eq 0) { $chassis = @($usable | Where-Object { $_.Name -match 'AW-ELC' }) }
+    $cDev = if ($chassis.Count -gt 0) { [int]$chassis[0].Index } else { -1 }
+    $txt = ([string]$statusText).Trim()
     if ($aa18.Count -gt 0) {
-        $cDev = if ($chassis.Count -gt 0) { [int]$chassis[0].Index } else { 0 }
-        return [ordered]@{ profile = 'aa18250'; label = 'Alienware 18 Area-51 (AA18250)'; kbd_dev = [int]$aa18[0].Index; chassis_dev = $cDev; has_chassis = $true; has_touchpad = $true; detected = $true; status = ([string]$statusText).Trim() }
+        return [ordered]@{ profile = 'aa18250'; label = 'Alienware 18 Area-51 (AA18250)'; kbd_dev = [int]$aa18[0].Index; chassis_dev = $cDev; has_chassis = $true; has_touchpad = $true; detected = $true; status = $txt }
     }
     if ($g16.Count -gt 0 -and $chassis.Count -eq 0) {
-        return [ordered]@{ profile = 'g16_7630'; label = 'Dell G16 7630 (单键机械)'; kbd_dev = [int]$g16[0].Index; chassis_dev = -1; has_chassis = $false; has_touchpad = $false; detected = $true; status = ([string]$statusText).Trim() }
+        return [ordered]@{ profile = 'g16_7630'; label = 'Dell G16 7630 (单键机械)'; kbd_dev = [int]$g16[0].Index; chassis_dev = -1; has_chassis = $false; has_touchpad = $false; detected = $true; status = $txt }
     }
-    $kb = @($devs | Where-Object { $_.Name -match 'Keyboard' })
-    $kbdDev = 1
-    if ($kb.Count -gt 0) { $kbdDev = [int]$kb[0].Index }
-    $cDev = if ($chassis.Count -gt 0) { [int]$chassis[0].Index } else { 0 }
-    return [ordered]@{ profile = 'a51'; label = 'Alienware 16 Area-51'; kbd_dev = $kbdDev; chassis_dev = $cDev; has_chassis = $true; has_touchpad = $true; detected = ($devs.Count -gt 0); status = ([string]$statusText).Trim() }
+    $kb = @($usable | Where-Object { $_.Vid -eq 3426 -and $_.Pid -eq 11196 })
+    if ($kb.Count -eq 0) { $kb = @($usable | Where-Object { $_.Vid -eq 3426 -and $_.Name -match 'Keyboard' }) }
+    if ($kb.Count -eq 0) { $kb = @($usable | Where-Object { $_.Name -match 'Keyboard' -and $_.Name -notmatch '510K|410K|920K|Pro' }) }
+    $kbdDev = if ($kb.Count -gt 0) { [int]$kb[0].Index } else { -1 }
+    return [ordered]@{ profile = 'a51'; label = 'Alienware 16 Area-51'; kbd_dev = $kbdDev; chassis_dev = $cDev; has_chassis = $true; has_touchpad = $true; detected = ($devs.Count -gt 0); status = $txt }
 }
 
 function Get-HardwareStatusText {
     try {
-        $cli = Join-Path $here 'alienrgb-cli.exe'
+        $cli = [string]$script:AA16250Cli
         if (-not (Test-Path $cli)) { return '' }
         return ((& $cli status 2>&1 | Out-String))
     } catch { return '' }
@@ -125,7 +144,41 @@ $script:ChassisDev = [int]$script:HwProfile.chassis_dev
 $script:HasChassis = [bool]$script:HwProfile.has_chassis
 $script:HasTouchpad = [bool]$script:HwProfile.has_touchpad
 $script:AA16250KbdDev = $script:KbdDev
-$script:AA16250ChassisDev = $(if ($script:ChassisDev -ge 0) { $script:ChassisDev } else { 0 })
+$script:AA16250ChassisDev = [int]$script:ChassisDev   # 机身缺失时为 -1，下发时跳过机身灯，不退回 0
+$script:DeviceBindLocked = ($ProfileOverride -in @('a51', 'aa18250', 'g16_7630'))   # 测试用强制机型：不按实时设备表重新绑定
+$script:DeviceCheckClock = [Diagnostics.Stopwatch]::StartNew()
+$script:DeviceCheckIntervalMs = 1000
+$script:DeviceChecks = 0
+$script:DeviceRebinds = 0
+$script:DeviceMissingNoted = ''
+
+# 运行中重新绑定设备号：外接 510K / 610M / 显示器 USB 线插拔会让 alienrgb-cli 的设备编号重排。
+# 写灯前调用；最多每 DeviceCheckIntervalMs 毫秒读一次 status，不会每帧都跑。返回 $true 表示编号有变化。
+function Update-DeviceBinding([switch]$Force) {
+    if ($script:DeviceBindLocked) { return $false }
+    if (-not $Force -and $script:DeviceCheckClock.ElapsedMilliseconds -lt $script:DeviceCheckIntervalMs) { return $false }
+    $script:DeviceCheckClock.Restart()
+    $txt = Get-HardwareStatusText
+    if ([string]$txt -notmatch 'low-level devices found|Device #\d+') { return $false }   # 读取失败：保持现有绑定
+    $script:DeviceChecks++
+    $hw = Resolve-HardwareProfile $txt
+    $newK = [int]$hw.kbd_dev
+    if ([string]$hw.profile -ne [string]$script:DeviceProfileId) { $newK = -1 }   # 内置键盘型号对不上当前机型：不写键盘
+    $newC = if ($script:DeviceProfileId -eq 'g16_7630') { -1 } else { [int]$hw.chassis_dev }
+    $oldK = [int]$script:KbdDev; $oldC = [int]$script:ChassisDev
+    if ($newK -eq $oldK -and $newC -eq $oldC) { return $false }
+    $script:KbdDev = $newK
+    $script:ChassisDev = $newC
+    $script:AA16250KbdDev = $newK
+    $script:AA16250ChassisDev = $newC
+    $script:HwProfile.kbd_dev = $newK
+    $script:HwProfile.chassis_dev = $newC
+    $script:AA16250KbdGlobalCleared = $false
+    $script:Sent = @{}
+    $script:DeviceRebinds++
+    Write-StudioLog ("设备编号变化：键盘 #{0} -> #{1}，机身 #{2} -> #{3}（-1 表示未找到，暂停对该设备写灯）" -f $oldK, $newK, $oldC, $newC)
+    return $true
+}
 if ($script:DeviceProfileId -eq 'g16_7630') {
     $script:AA16250KeyboardOnly = $true
     $script:AA16250TwinMap = $G16TwinMap
@@ -217,6 +270,7 @@ function Register-LightResult($r) {
 }
 
 function Send-Frame($f, [switch]$Force, [switch]$AllKeyboard) {
+    if (Update-DeviceBinding) { $Force = $true }   # 编号变了：整帧重发到新编号
     $items = New-Object System.Collections.ArrayList
     foreach ($l in $AllLights) {
         $k = "$($l[0]):$($l[1])"
@@ -2549,6 +2603,7 @@ if ($script:DeviceProfileId -eq 'g16_7630') {
 }
 function Get-DeathKbdCmds($ids, [string]$rgbText) {
     $a = @()
+    if ([int]$script:KbdDev -lt 0) { return ,@() }   # 内置键盘未找到：不生成键盘指令
     foreach ($id in $ids) { $a += (Get-KbdSetOne ([int]$id) $rgbText) }
     return ,@($a | Select-Object -Unique)
 }
@@ -2575,6 +2630,7 @@ function Start-DeathCurtain([string]$source, $ctx = $null) {
         if ($source -eq 'preview') { throw '阵亡动画正在播放' }
         Stop-DeathCurtain
     }
+    [void](Update-DeviceBinding -Force)
     $white = $DeathWhiteRgb -join ','
     $all = @()
     $steps = @()
@@ -2591,6 +2647,7 @@ function Start-DeathCurtain([string]$source, $ctx = $null) {
             foreach ($zn in $group) {
                 foreach ($l in $ZoneLights[$zn]) {
                     if ([int]$l[0] -ne 0) { continue }
+                    if ([int]$script:AA16250ChassisDev -lt 0) { continue }   # 机身未找到：不生成机身指令
                     $prefix = "setone=$($script:AA16250ChassisDev),$($l[1])"
                     $all += "$prefix,$white"
                     $cmd += "$prefix,0,0,0"
@@ -2603,6 +2660,7 @@ function Start-DeathCurtain([string]$source, $ctx = $null) {
     $first = @{ name = '低亮冷灰白'; cmd = $all; zone = $zone; delay = 1100 }
     $script:DeathRun = @{
         source = $source; ctx = $ctx; clock = [Diagnostics.Stopwatch]::StartNew()
+        kbd = [int]$script:KbdDev; chassis = [int]$script:AA16250ChassisDev
         steps = @($first) + $steps; index = 0; due = 0; log = @()
     }
     $script:Sent = @{}
@@ -2642,6 +2700,27 @@ function Stop-DeathCurtain([switch]$Restore) {
     Complete-DeathCurtain -Cancelled -Restore:$Restore -Failure '阵亡动画已中断'
 }
 
+# 阵亡动画的指令在开始时就按当时的设备号生成；之后编号若变化，按角色（键盘 / 机身）换到新编号，目标缺失则丢弃该条
+function Convert-DeathCmdList($cmds, [int]$fromK, [int]$fromC) {
+    $nowK = [int]$script:KbdDev; $nowC = [int]$script:AA16250ChassisDev
+    $out = @()
+    foreach ($c in @($cmds)) {
+        if ([string]$c -match '^setone=(-?\d+),(.*)$') {
+            $d = [int]$Matches[1]; $rest = $Matches[2]
+            if ($fromK -ge 0 -and $d -eq $fromK) {
+                if ($nowK -lt 0) { continue }
+                $out += "setone=$nowK,$rest"
+            } elseif ($fromC -ge 0 -and $d -eq $fromC) {
+                if ($nowC -lt 0) { continue }
+                $out += "setone=$nowC,$rest"
+            }
+            continue
+        }
+        $out += $c
+    }
+    return ,@($out)
+}
+
 function Step-DeathCurtain {
     $run = $script:DeathRun
     if (-not $run -or $run.clock.ElapsedMilliseconds -lt $run.due) { return }
@@ -2651,9 +2730,12 @@ function Step-DeathCurtain {
         return
     }
     $step = $run.steps[$run.index]
-    $code = if ($step.zone) { Invoke-DeathCli @($step.zone) $step.cmd.Count }
-    if (-not $step.zone -or $code -ne 0) {
-        $code = Invoke-DeathCli $step.cmd $step.cmd.Count
+    [void](Update-DeviceBinding)
+    $stepCmd = @(Convert-DeathCmdList $step.cmd ([int]$run.kbd) ([int]$run.chassis))
+    $code = 0
+    if ($step.zone) { $code = Invoke-DeathCli @($step.zone) $stepCmd.Count }
+    if ((-not $step.zone -or $code -ne 0) -and $stepCmd.Count -gt 0) {
+        $code = Invoke-DeathCli ([string[]]$stepCmd) $stepCmd.Count
     }
     $run.log += "$($step.name) exit=$code t=$($run.clock.ElapsedMilliseconds)ms"
     if ($code -ne 0) {
@@ -3439,7 +3521,281 @@ $script:ShutdownRequested = $false
 $script:StartedAt = Get-Date
 $script:Requests = 0
 
+# ---------------- 显卡型号识别（顶栏与适配工具显示真实显卡） ----------------
+$script:GpuModel = $null
+function Format-GpuDisplayName([string]$name) {
+    $n = ([string]$name).Trim()
+    if (-not $n) { return 'GPU' }
+    $n = $n -replace '^(NVIDIA\s+)?GeForce\s+', ''
+    $n = $n -replace '^NVIDIA\s+', ''
+    $n = $n -replace '^AMD\s+', ''
+    $n = $n -replace '^Radeon(\s*\(TM\))?\s+', ''
+    $n = $n -replace '^Intel(\s*\(R\))?\s+', ''
+    $n = $n -replace '\s*\(TM\)|\s*\(R\)', ''
+    $n = $n -replace '\s+Graphics$', ''
+    $n = $n -replace '\s+GPU$', ''
+    $n = ($n -replace '\s+', ' ').Trim()
+    if (-not $n) { return 'GPU' }
+    return $n
+}
+function Get-GpuModelName {
+    # 显卡型号开机后不会变，只识别一次并缓存，避免每次轮询都启动进程
+    if ($null -ne $script:GpuModel) { return $script:GpuModel }
+    $full = ''
+    $source = ''
+    try {
+        $smiExe = $null
+        if ($smi -and (Test-Path $smi)) { $smiExe = $smi }
+        else { $cmd = Get-Command 'nvidia-smi' -ErrorAction SilentlyContinue; if ($cmd) { $smiExe = $cmd.Source } }
+        if ($smiExe) {
+            $out = (& $smiExe --query-gpu=name --format=csv,noheader 2>&1 | Out-String).Trim()
+            if ($LASTEXITCODE -eq 0 -and $out) {
+                $first = @($out -split "\r?\n" | ForEach-Object { $_.Trim() } | Where-Object { $_ -and $_ -notmatch '^(N/A|\[)' })
+                if ($first.Count -gt 0) { $full = $first[0]; $source = 'nvidia-smi' }
+            }
+        }
+    } catch {}
+    if (-not $full) {
+        try {
+            $vcs = @(Get-CimInstance -ClassName Win32_VideoController -ErrorAction Stop | Where-Object { $_.Name })
+            $real = @($vcs | Where-Object { $_.Name -notmatch 'Basic Display|Basic Render|Remote|Virtual|Parsec|Indirect|Mirror' })
+            if ($real.Count -eq 0) { $real = $vcs }
+            $pick = @($real | Where-Object { $_.Name -match 'NVIDIA|GeForce|RTX|GTX|Quadro' })
+            if ($pick.Count -eq 0) { $pick = @($real | Where-Object { $_.Name -match 'Radeon\s+(RX|Pro)|RX\s*\d' }) }
+            if ($pick.Count -eq 0) { $pick = @($real | Where-Object { $_.Name -match 'Arc' -and $_.Name -notmatch 'Arc\s*\(TM\)\s*Graphics$|Arc Graphics$' }) }
+            if ($pick.Count -eq 0) { $pick = $real }
+            if ($pick.Count -gt 0) { $full = ([string]$pick[0].Name).Trim(); $source = 'Win32_VideoController' }
+        } catch {}
+    }
+    $script:GpuModel = [ordered]@{ full = $full; name = (Format-GpuDisplayName $full); source = $source }
+    return $script:GpuModel
+}
+$script:PcInfo = $null
+function Get-PcInfo {
+    if ($null -ne $script:PcInfo) { return $script:PcInfo }
+    $man = ''; $model = ''
+    try {
+        $cs = Get-CimInstance -ClassName Win32_ComputerSystem -ErrorAction Stop | Select-Object -First 1
+        if ($cs) { $man = ([string]$cs.Manufacturer).Trim(); $model = ([string]$cs.Model).Trim() }
+    } catch {}
+    $script:PcInfo = [ordered]@{ manufacturer = $man; model = $model }
+    return $script:PcInfo
+}
+
+# ---------------- 机型适配测试工具（逐颗点灯探测） ----------------
+# 只接受本机页面调用（同 /api/voice 的 Host / Origin 检查），参数只允许整数和 #RRGGBB，直接按设备号调用 alienrgb-cli.exe。
+$script:ProbeStatusText = $null
+$script:ProbeLit = [ordered]@{}
+
+function Get-ProbeStatusText([bool]$refresh) {
+    if ($refresh -or $null -eq $script:ProbeStatusText) {
+        $txt = ''
+        try {
+            if (Test-Path $script:AA16250Cli) { $txt = (& $script:AA16250Cli status 2>&1 | Out-String) }
+        } catch { $txt = "$_" }
+        $script:ProbeStatusText = [string]$txt
+    }
+    return $script:ProbeStatusText
+}
+
+function ConvertFrom-ProbeDeviceList([string]$text) {
+    $list = New-Object System.Collections.ArrayList
+    foreach ($line in ([string]$text -split "\r?\n")) {
+        if ($line -match '^\s*Device #(\d+)\s*-\s*(.+?),\s*VID#(\d+),\s*PID#(\d+)(?:,\s*([^,\r\n]+))?(?:,\s*(\d+)\s*lights)?') {
+            $vid = [int]$Matches[3]; $pid_ = [int]$Matches[4]
+            $lights = $null; if ($Matches[6]) { $lights = [int]$Matches[6] }
+            [void]$list.Add([ordered]@{
+                index = [int]$Matches[1]; name = $Matches[2].Trim()
+                vid = $vid; pid = $pid_
+                vidHex = ('0x{0:X4}' -f $vid); pidHex = ('0x{0:X4}' -f $pid_)
+                api = $(if ($Matches[5]) { $Matches[5].Trim() } else { '' })
+                lights = $lights
+                raw = $line.Trim()
+            })
+        }
+    }
+    return $list.ToArray()
+}
+
+function Get-ProbeInfo([bool]$refresh) {
+    $txt = Get-ProbeStatusText $refresh
+    $gm = Get-GpuModelName
+    $pc = Get-PcInfo
+    return [ordered]@{
+        ok = $true
+        pcManufacturer = $pc.manufacturer
+        pcModel = $pc.model
+        gpuName = $gm.name
+        gpuFullName = $gm.full
+        profileKey = [string]$script:DeviceProfileId
+        profileName = [string]$script:HwProfile.label
+        profileDetected = [bool]$script:HwProfile.detected
+        hasChassis = [bool]$script:HasChassis
+        hasTouchpad = [bool]$script:HasTouchpad
+        kbdDev = [int]$script:KbdDev
+        chassisDev = [int]$script:ChassisDev
+        devices = @(ConvertFrom-ProbeDeviceList $txt)
+        raw = ([string]$txt).Trim()
+        mode = $script:Mode
+        lit = @($script:ProbeLit.Keys)
+    }
+}
+
+function ConvertTo-ProbeInt($v, [int]$min, [int]$max) {
+    # 只接受 JSON 整数（或纯数字字符串），拒绝小数、布尔、数组
+    if ($null -eq $v -or $v -is [bool] -or $v -is [System.Array] -or $v -is [System.Management.Automation.PSCustomObject]) { return $null }
+    $n = 0L
+    if ($v -is [string]) {
+        if ($v -notmatch '^\s*\d{1,4}\s*$') { return $null }
+        $n = [long]$v.Trim()
+    } elseif ($v -is [int] -or $v -is [long] -or $v -is [int16] -or $v -is [byte]) {
+        $n = [long]$v
+    } elseif ($v -is [double] -or $v -is [decimal] -or $v -is [single]) {
+        $d = [double]$v
+        if ([double]::IsNaN($d) -or [math]::Floor($d) -ne $d -or $d -lt 0 -or $d -gt 100000) { return $null }
+        $n = [long]$d
+    } else { return $null }
+    if ($n -lt $min -or $n -gt $max) { return $null }
+    return [int]$n
+}
+
+function Invoke-ProbeCli([string[]]$cliArgs) {
+    $sw = [Diagnostics.Stopwatch]::StartNew()
+    $code = -1; $output = ''
+    try {
+        if (-not (Test-Path $script:AA16250Cli)) { throw "找不到 $($script:AA16250Cli)" }
+        $output = (& $script:AA16250Cli @cliArgs 2>&1 | Out-String).Trim()
+        $code = $LASTEXITCODE
+    } catch { $output = "$_"; $code = -1 }
+    $sw.Stop()
+    Register-LightResult ([pscustomobject]@{ ExitCode = $code; Count = $cliArgs.Count; Ms = $sw.ElapsedMilliseconds; Output = $output })
+    # 直接改写了硬件，内部帧缓存失效，下次正常下发要全量重发
+    $script:Sent = @{}
+    return [pscustomobject]@{ ExitCode = $code; Output = $output }
+}
+
+function Read-ProbeBody($ctx, [string]$bodyText) {
+    $ct = [string]$ctx.Request.ContentType
+    if ($ct.IndexOf('application/json', [StringComparison]::OrdinalIgnoreCase) -lt 0) {
+        Send-Json $ctx @{ ok = $false; error = 'Content-Type 必须是 application/json' } 415; return $null
+    }
+    if (-not $bodyText.Trim()) { return [pscustomobject]@{} }
+    $body = $null
+    try { $body = ConvertFrom-Body $bodyText } catch { Send-Json $ctx @{ ok = $false; error = '请求内容不是有效的 JSON' } 400; return $null }
+    if ($null -eq $body) { return [pscustomobject]@{} }
+    if ($body -is [string] -or $body -is [System.Array] -or $body -is [ValueType]) {
+        Send-Json $ctx @{ ok = $false; error = '请求内容应为 JSON 对象' } 400; return $null
+    }
+    return $body
+}
+
+function Stop-ProbeConflicts {
+    # 暂停后台灯效与一次性效果，避免动画和逐颗点灯互相覆盖
+    if ($script:DeathRun) { Stop-DeathCurtain }
+    if ($script:Mode -ne 'idle') { Start-Mode 'idle' $null } else { $script:FxQueue.Clear() }
+}
+
+function Get-ProbeLitClearCmds([string]$exceptKey) {
+    # 之前探测点亮的灯珠按 VID/PID 重新找到当前编号再熄灭；设备已拔掉或属于外接外设的跳过
+    $cmds = New-Object System.Collections.ArrayList
+    $devs = @(Get-HardwareDeviceList (Get-ProbeStatusText $false) | ForEach-Object { $_ })
+    foreach ($k in @($script:ProbeLit.Keys)) {
+        if ($exceptKey -and $k -eq $exceptKey) { continue }
+        $e = $script:ProbeLit[$k]
+        $target = -1
+        if ($devs.Count -gt 0 -and $null -ne $e.vid) {
+            $m = @($devs | Where-Object { [int]$_.Vid -eq [int]$e.vid -and [int]$_.Pid -eq [int]$e.pid })
+            if ($m.Count -gt 0 -and -not (Test-ExternalPeripheral $m[0])) { $target = [int]$m[0].Index }
+        } elseif ($devs.Count -eq 0 -and $script:DeviceBindLocked) {
+            $target = [int]$e.index
+        }
+        if ($target -ge 0) { [void]$cmds.Add("setone=$target,$([int]$e.light),0,0,0") }
+    }
+    return ,$cmds
+}
+
+function Invoke-ProbeLight($ctx, [string]$bodyText) {
+    $body = Read-ProbeBody $ctx $bodyText
+    if ($null -eq $body) { return }
+    $names = @(Get-PropNames $body)
+    $dev = ConvertTo-ProbeInt (Get-Prop $body 'dev') 0 15
+    if ($null -eq $dev) { Send-Json $ctx @{ ok = $false; error = 'dev 必须是 0 到 15 的整数' } 400; return }
+    $light = ConvertTo-ProbeInt (Get-Prop $body 'light') 0 255
+    if ($null -eq $light) { Send-Json $ctx @{ ok = $false; error = 'light 必须是 0 到 255 的整数' } 400; return }
+    $color = '#00FFFF'
+    if ($names -contains 'color' -and $null -ne (Get-Prop $body 'color')) {
+        $c = Get-Prop $body 'color'
+        if ($c -isnot [string] -or $c -notmatch '^#[0-9A-Fa-f]{6}$') { Send-Json $ctx @{ ok = $false; error = 'color 必须是 #RRGGBB 格式' } 400; return }
+        $color = $c.ToUpperInvariant()
+    }
+    $clear = $true
+    if ($names -contains 'clearOthers' -and $null -ne (Get-Prop $body 'clearOthers')) {
+        $co = Get-Prop $body 'clearOthers'
+        if ($co -isnot [bool]) { Send-Json $ctx @{ ok = $false; error = 'clearOthers 必须是 true 或 false' } 400; return }
+        $clear = [bool]$co
+    }
+    Stop-ProbeConflicts
+    # 按当前设备表确认这个编号现在是哪台设备：外接 510K / 610M / 显示器不写，编号不存在也不写
+    [void](Get-ProbeStatusText $true)
+    [void](Update-DeviceBinding -Force)
+    $probeDevs = @(Get-HardwareDeviceList (Get-ProbeStatusText $false) | ForEach-Object { $_ })
+    $probeKey = "idx:${dev}:${light}"
+    $probeVid = $null; $probePid = $null
+    if ($probeDevs.Count -gt 0) {
+        $hit = @($probeDevs | Where-Object { [int]$_.Index -eq [int]$dev })
+        if ($hit.Count -eq 0) { Send-Json $ctx @{ ok = $false; error = "当前设备表里没有设备 #$dev，请刷新设备列表" } 400; return }
+        if (Test-ExternalPeripheral $hit[0]) { Send-Json $ctx @{ ok = $false; error = "设备 #$dev 是外接外设（$($hit[0].Name)），工坊不对外接外设写灯" } 400; return }
+        $probeVid = [int]$hit[0].Vid; $probePid = [int]$hit[0].Pid
+        $probeKey = "${probeVid}:${probePid}:${light}"
+    } elseif (-not $script:DeviceBindLocked) {
+        Send-Json $ctx @{ ok = $false; error = '读不到设备列表，未写灯' } 503; return
+    }
+    $rgb = ConvertTo-Rgb $color
+    $cliArgs = New-Object System.Collections.ArrayList
+    if ($clear) {
+        # 先熄灭工坊已知的全部灯，再熄灭之前探测点亮过的灯珠（含未知机型上工坊不认识的编号）
+        $script:Frame = New-Frame
+        [void](Send-Frame (New-Frame) -Force)
+        foreach ($c in @(Get-ProbeLitClearCmds $probeKey)) { [void]$cliArgs.Add($c) }
+        $script:ProbeLit = [ordered]@{}
+        $script:ActivePreset = $null
+    }
+    if ($clear -and [int]$dev -eq [int]$script:KbdDev) {
+        # 键盘若处于硬件自带灯效，先切回逐键控制，单颗灯才会亮出来
+        [void]$cliArgs.Insert(0, ('setglobal={0},0,1' -f [int]$dev))
+    }
+    [void]$cliArgs.Add("setone=$dev,$light,$([int]$rgb[0]),$([int]$rgb[1]),$([int]$rgb[2])")
+    $r = Invoke-ProbeCli ([string[]]$cliArgs.ToArray())
+    if ($r.ExitCode -eq 0) {
+        if ([int]$rgb[0] -eq 0 -and [int]$rgb[1] -eq 0 -and [int]$rgb[2] -eq 0) { $script:ProbeLit.Remove($probeKey) }
+        else { $script:ProbeLit[$probeKey] = @{ vid = $probeVid; pid = $probePid; light = [int]$light; index = [int]$dev } }
+    }
+    Add-EventLog ("适配探测：设备 #{0} 灯珠 {1} {2}" -f $dev, $light, $color)
+    $res = [ordered]@{ ok = ($r.ExitCode -eq 0); dev = $dev; light = $light; color = $color; clearOthers = $clear; exitCode = $r.ExitCode; mode = $script:Mode }
+    if ($r.ExitCode -ne 0) { $res.error = "灯控失败（退出码 $($r.ExitCode)），请检查设备连接和灯控程序" }
+    Send-Json $ctx $res $(if ($r.ExitCode -eq 0) { 200 } else { 500 })
+}
+
+function Invoke-ProbeOff($ctx) {
+    Stop-ProbeConflicts
+    [void](Update-DeviceBinding -Force)
+    $r = Send-Frame (New-Frame) -Force
+    $code = [int]$r.ExitCode
+    $extra = New-Object System.Collections.ArrayList
+    [void](Get-ProbeStatusText $true)
+    foreach ($c in @(Get-ProbeLitClearCmds $null)) { [void]$extra.Add($c) }
+    if ($extra.Count -gt 0) {
+        $r2 = Invoke-ProbeCli ([string[]]$extra.ToArray())
+        if ($code -eq 0) { $code = [int]$r2.ExitCode }
+    }
+    $script:ProbeLit = [ordered]@{}
+    $script:Frame = New-Frame
+    if ($code -eq 0) { $script:ActivePreset = $null; Add-EventLog '适配探测：全部熄灭' }
+    Send-Json $ctx ([ordered]@{ ok = ($code -eq 0); mode = 'idle'; exitCode = $code }) $(if ($code -eq 0) { 200 } else { 500 })
+}
+
 function Get-Status {
+    [void](Update-DeviceBinding)
     try { return (Get-StatusCore) } catch { Write-StudioLog ("status trace: " + $_.ScriptStackTrace + " @ " + $_.InvocationInfo.Line.Trim()); throw }
 }
 function Get-StatusCore {
@@ -3455,6 +3811,10 @@ function Get-StatusCore {
         deathLastPlay = $script:DeathLastPlay
         modeInfo = $script:ModeInfo
         activePreset = $script:ActivePreset
+        gpuName = (Get-GpuModelName).name
+        gpuFullName = (Get-GpuModelName).full
+        pcManufacturer = (Get-PcInfo).manufacturer
+        pcModel = (Get-PcInfo).model
         gpu = [ordered]@{ name = $script:Gpu.name; temp = $script:Gpu.temp; util = $script:Gpu.util; power = $script:Gpu.power; at = $script:Gpu.at; error = $script:Gpu.error }
         cpu = $script:Sys.cpu
         ram = $script:Sys.ram
@@ -3604,6 +3964,255 @@ function Save-ConfigChecked($body, $ctx) {
     Send-Json $ctx @{ ok = $true; backup = (Split-Path $BackupFile -Leaf) }
 }
 
+# ---------------- 本地语音口令 / 外部助手指令接口 ----------------
+# 只接受预先列出的口令，匹配结果只会调用本文件内已有的灯效函数；
+# 不拼接、不执行任何系统命令，也不能退出程序、保存配置、导入快捷键或取屏幕坐标。
+$VoiceMaxLength = 200
+$VoiceStripChars = @(' ', "`t", "`r", "`n", [string][char]0x3000, [string][char]0x00A0, '。', '！', '？', '，', '、', '.', ',', '!', '?', ';', '；', ':', '：', '"', "'", '“', '”', '‘', '’', '「', '」')
+$VoicePrefixes = @('请帮我', '麻烦帮我', '麻烦你', '请你', '帮我', '帮忙', '麻烦', '请', '给我', '我想要', '我想', '我要',
+    '把灯光', '把灯效', '把键盘灯', '把键盘', '把灯', '灯光', '灯效', '键盘灯',
+    '切换到', '切换成', '切换为', '切换', '切到', '切成', '调到', '调成', '调为', '换成', '换到', '换为', '换个', '变成', '改成', '改为',
+    '打开', '开启', '启用', '启动', '进入', '使用', '显示', '来个', '来一个', 'please', 'switchto', 'changeto', 'turnon', 'setto', 'set')
+$VoiceSuffixes = @('谢谢', '好吗', '可以吗', '一下', '吧', '模式', '灯效', '灯光', '的灯', 'please')
+$VoiceRules = @(
+    @{ id = 'status'; kind = 'status'; label = '查看当前状态'; phrases = @('状态', '当前状态', '现在状态', '当前什么状态', '什么状态', '当前灯效', '当前模式', '现在什么模式', 'status', 'currentstatus') }
+    @{ id = 'off'; kind = 'off'; label = '全部熄灭'; phrases = @('关灯', '熄灯', '关闭灯效', '关闭灯光', '关掉灯', '关掉灯光', '全部熄灭', '灯光关掉', '灯关掉', '关掉', 'lightsoff', 'turnoffthelights', 'turnofflights', 'off') }
+    @{ id = 'jianying_pr'; kind = 'shortcut'; label = '剪映专业版 · Premiere Pro 预设'; phrases = @('剪映pr', '剪映premiere', '剪映pr预设', '剪映premiere预设', 'jianyingpr') }
+    @{ id = 'jianying_fcpx'; kind = 'shortcut'; label = '剪映专业版'; phrases = @('剪映', '剪映专业版', '剪映快捷键', '剪映fcpx', 'jianying', 'capcut') }
+    @{ id = 'premiere'; kind = 'shortcut'; label = 'Premiere'; phrases = @('premiere', 'premierepro', 'pr快捷键', 'pr灯效', 'pr') }
+    @{ id = 'photoshop'; kind = 'shortcut'; label = 'Photoshop'; phrases = @('photoshop', 'ps快捷键', 'ps灯效', 'ps') }
+    @{ id = 'excel'; kind = 'shortcut'; label = 'Excel'; phrases = @('excel', '表格', '表格快捷键', 'excel快捷键') }
+    @{ id = 'browser'; kind = 'shortcut'; label = '浏览器（Chrome / Edge）'; phrases = @('浏览器', '浏览器快捷键', 'chrome', 'edge') }
+    @{ id = 'lol_wasd'; kind = 'shortcut'; label = '英雄联盟 · 2026 WASD'; phrases = @('英雄联盟wasd', 'lolwasd', '新版英雄联盟', 'wasd', '英雄联盟2026', '2026英雄联盟') }
+    @{ id = 'lol_classic'; kind = 'shortcut'; label = '英雄联盟 · 经典 QWER'; phrases = @('英雄联盟快捷键', 'lol快捷键', 'qwer', '经典英雄联盟', 'lolclassic') }
+    @{ id = 'lol_live'; kind = 'mode'; mode = 'lol_live'; label = '英雄联盟联动'; phrases = @('英雄联盟联动', 'lol联动', '英雄联盟实况', '游戏联动', '英雄联盟模式', '英雄联盟', 'lol', 'leagueoflegends', 'lollive') }
+    @{ id = 'app_auto'; kind = 'mode'; mode = 'app_auto'; label = '跟随前台软件'; phrases = @('跟随前台', '自动切换', '跟随软件', '自动跟随', '跟随前台软件', 'appauto') }
+    @{ id = 'ambilight'; kind = 'mode'; mode = 'ambilight'; label = '屏幕取色氛围灯'; phrases = @('屏幕取色', '氛围灯', '环境光', '屏幕同步', 'ambilight') }
+    @{ id = 'anim_scanner'; kind = 'mode'; mode = 'anim_scanner'; label = '扫描灯效'; phrases = @('扫描', '雷达', '激光扫描', '扫描灯效', 'scanner') }
+    @{ id = 'anim_wave'; kind = 'mode'; mode = 'anim_wave'; label = '彩虹波浪'; phrases = @('彩虹', '波浪', '彩虹波浪', '流光', 'wave', 'rainbow') }
+    @{ id = 'hardware_bar'; kind = 'mode'; mode = 'hardware_bar'; label = '硬件监控条'; phrases = @('硬件监控', '性能条', '温度条', '负载条', 'hardware') }
+    @{ id = 'idle'; kind = 'mode'; mode = 'idle'; label = '停止后台模式'; phrases = @('停止模式', '待机', '停止动画', '暂停模式', 'idle', 'stopmode') }
+    @{ id = 'color_alien_blue'; kind = 'color'; hex = '#00D4FF'; label = '外星蓝'; phrases = @('外星蓝', '冰蓝', '青蓝', '冰蓝色', 'alienblue', 'iceblue') }
+    @{ id = 'color_blue'; kind = 'color'; hex = '#0066FF'; label = '蓝色'; phrases = @('蓝色', '深蓝', 'blue') }
+    @{ id = 'color_white'; kind = 'color'; hex = '#FFFFFF'; label = '纯白'; phrases = @('纯白', '白色', '照明', 'white') }
+    @{ id = 'color_warm_white'; kind = 'color'; hex = '#FFE4B5'; label = '暖白'; phrases = @('暖白', '暖光', '暖白色', 'warmwhite') }
+    @{ id = 'color_red'; kind = 'color'; hex = '#FF1A1A'; label = '红色'; phrases = @('红色', '战斗红', 'red') }
+    @{ id = 'color_green'; kind = 'color'; hex = '#00FF66'; label = '绿色'; phrases = @('绿色', '翡翠绿', 'green') }
+    @{ id = 'color_purple'; kind = 'color'; hex = '#9933FF'; label = '紫色'; phrases = @('紫色', '暗紫', 'purple') }
+    @{ id = 'color_pink'; kind = 'color'; hex = '#FF2E93'; label = '粉色'; phrases = @('粉色', '赛博粉', 'pink') }
+    @{ id = 'color_orange'; kind = 'color'; hex = '#FF6A00'; label = '橙色'; phrases = @('橙色', '琥珀橙', 'orange') }
+    @{ id = 'color_yellow'; kind = 'color'; hex = '#FFD000'; label = '黄色'; phrases = @('黄色', '金色', 'yellow', 'gold') }
+)
+$VoiceExamples = @('切到剪映', '剪映PR', '开启英雄联盟联动', '帮我换成冰蓝色', '彩虹波浪', '当前什么状态', '关灯')
+
+function Test-VoiceLocalRequest($req) {
+    # Host 只允许本机地址，防止外部域名解析到 127.0.0.1 后借用浏览器访问（DNS 重绑定）
+    $h = ([string]$req.Headers['Host']).Trim().ToLowerInvariant()
+    $hosts = @("127.0.0.1:$Port", "localhost:$Port")
+    $hosts += @('127.0.0.1', 'localhost')   # 端口省略时的写法
+    if ($hosts -notcontains $h) { return '只接受来自本机 127.0.0.1 或 localhost 的请求' }
+    # 带 Origin 的浏览器请求只允许本页面自己发出；本机脚本和命令行工具通常不带 Origin
+    $o = ([string]$req.Headers['Origin']).Trim()
+    if ($o) {
+        $okOrigin = $false
+        foreach ($x in @("http://127.0.0.1:$Port", "http://localhost:$Port")) { if ($o.Equals($x, [StringComparison]::OrdinalIgnoreCase)) { $okOrigin = $true } }
+        if (-not $okOrigin) { return '不允许其他网页调用本地指令接口' }
+    }
+    return $null
+}
+
+function ConvertTo-VoiceKey([string]$s) {
+    if ($null -eq $s) { return '' }
+    $t = $s.ToLowerInvariant()
+    foreach ($c in $VoiceStripChars) { $t = $t.Replace([string]$c, '') }
+    return $t
+}
+
+function Get-VoiceShortcutApps {
+    if ($null -eq $script:ShortcutDoc) { Read-ShortcutDoc }
+    $apps = @()
+    if ($null -ne $script:ShortcutDoc) { $apps = @(Get-Prop $script:ShortcutDoc 'apps' | Where-Object { $_ }) }
+    return ,$apps
+}
+
+function Get-VoiceRules {
+    # 固定口令表 + shortcut_profiles.json 里当前软件的 id / 名称（导入自定义软件后也能按名称呼叫）
+    $rules = New-Object System.Collections.ArrayList
+    foreach ($r in $VoiceRules) { [void]$rules.Add($r) }
+    foreach ($ap in (Get-VoiceShortcutApps)) {
+        $id = [string](Get-Prop $ap 'id')
+        if (-not $id) { continue }
+        $known = $false
+        foreach ($r in $VoiceRules) { if ($r.kind -eq 'shortcut' -and $r.id -eq $id) { $known = $true } }
+        if ($known) { continue }
+        $name = [string](Get-Prop $ap 'name'); if (-not $name) { $name = $id }
+        $ph = @(@((ConvertTo-VoiceKey $id), (ConvertTo-VoiceKey $name)) | Where-Object { $_ -and $_.Length -ge 2 } | Select-Object -Unique)
+        if ($ph.Count -eq 0) { continue }
+        [void]$rules.Add(@{ id = $id; kind = 'shortcut'; label = $name; phrases = $ph })
+    }
+    return ,$rules
+}
+
+function Test-VoiceNegation([string]$text) {
+    # 否定说法不执行任何灯效，避免「不要关灯」被当成「关灯」
+    if ($null -eq $text) { return $false }
+    $raw = $text.ToLowerInvariant()
+    $key = ConvertTo-VoiceKey $text
+    foreach ($w in @('不要', '不用', '不想', '不关', '不开', '不换', '不切', '不需要', '取消', '别')) {
+        if ($key.Contains($w)) { return $true }
+    }
+    if ($raw -match "(^|[^a-z])(don't|don’t|dont|do\s+not|not|never)([^a-z]|$)") { return $true }
+    return $false
+}
+
+function Find-VoiceRule([string]$text) {
+    $rules = Get-VoiceRules
+    $key = ConvertTo-VoiceKey $text
+    if (-not $key) { return $null }
+    if (Test-VoiceNegation $text) { return $null }
+    # 候选：原样，以及去掉礼貌用语、动词前缀和语气后缀之后的形式
+    $cands = New-Object System.Collections.ArrayList
+    [void]$cands.Add($key)
+    $core = $key
+    for ($round = 0; $round -lt 8; $round++) {
+        $changed = $false
+        foreach ($p in $VoicePrefixes) {
+            if ($core.Length -gt $p.Length -and $core.StartsWith($p, [StringComparison]::Ordinal)) { $core = $core.Substring($p.Length); $changed = $true; break }
+        }
+        foreach ($s in $VoiceSuffixes) {
+            if ($core.Length -gt $s.Length -and $core.EndsWith($s, [StringComparison]::Ordinal)) { $core = $core.Substring(0, $core.Length - $s.Length); $changed = $true; break }
+        }
+        if (-not $changed) { break }
+    }
+    if ($core -ne $key) { [void]$cands.Add($core) }
+    foreach ($cand in $cands) {
+        foreach ($r in $rules) {
+            foreach ($ph in $r.phrases) {
+                if ($cand.Equals((ConvertTo-VoiceKey $ph), [StringComparison]::Ordinal)) { return $r }
+            }
+        }
+    }
+    # 仍然没有完全一致时，只接受包含关系；短口令（pr / ps / lol / off 等，少于 3 个字符）必须完全一致。
+    # 同样长度却指向不同动作时视为有歧义，不执行。
+    foreach ($cand in $cands) {
+        $best = $null; $bestLen = 0; $tie = $false
+        foreach ($r in $rules) {
+            foreach ($ph in $r.phrases) {
+                $k = ConvertTo-VoiceKey $ph
+                if ($k.Length -lt 3) { continue }
+                if ($cand.Contains($k)) {
+                    if ($k.Length -gt $bestLen) { $best = $r; $bestLen = $k.Length; $tie = $false }
+                    elseif ($k.Length -eq $bestLen -and $null -ne $best -and $best.id -ne $r.id) { $tie = $true }
+                }
+            }
+        }
+        if ($null -ne $best -and -not $tie) { return $best }
+    }
+    return $null
+}
+
+function Get-VoiceCatalog {
+    $commands = @(foreach ($r in (Get-VoiceRules)) {
+        $item = [ordered]@{ id = $r.id; kind = $r.kind; label = $r.label; phrases = @($r.phrases) }
+        if ($r.kind -eq 'shortcut') {
+            $app = Get-ShortcutApp $r.id
+            $item.available = ($null -ne $app)
+            if ($null -ne $app -and (Get-Prop $app 'name')) { $item.label = [string](Get-Prop $app 'name') }
+        }
+        if ($r.kind -eq 'mode') { $item.mode = $r.mode }
+        if ($r.kind -eq 'color') { $item.color = $r.hex }
+        $item
+    })
+    $apps = @(foreach ($ap in (Get-VoiceShortcutApps)) { [ordered]@{ id = [string](Get-Prop $ap 'id'); name = [string](Get-Prop $ap 'name') } })
+    return [ordered]@{
+        ok = $true
+        name = '本地语音与外部助手控制接口'
+        usage = [ordered]@{
+            list = 'GET /api/voice'
+            command = 'POST /api/voice'
+            contentType = 'application/json'
+            body = [ordered]@{ text = '切到剪映' }
+            fallbackField = 'command（没有 text 时使用）'
+            maxLength = $VoiceMaxLength
+        }
+        examples = $VoiceExamples
+        commands = $commands
+        shortcutApps = $apps
+        security = @(
+            "只监听本机 127.0.0.1:$Port，局域网和外部网络无法访问",
+            'Host 必须是本机地址，否则返回 403',
+            '带 Origin 的请求只接受本页面自身来源，否则返回 403',
+            'POST 必须使用 Content-Type: application/json，否则返回 415',
+            "口令必须是 1 到 $VoiceMaxLength 个字符的文字，否则返回 400",
+            '只执行上表列出的灯效口令，不执行任何系统命令，也不能退出程序、保存配置或导入文件'
+        )
+        powershell = "Invoke-RestMethod -Method Post -Uri http://127.0.0.1:$Port/api/voice -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes('{""text"":""切到剪映""}'))"
+        curl = "curl -X POST http://127.0.0.1:$Port/api/voice -H ""Content-Type: application/json"" --data-binary ""{""text"":""切到剪映""}"""
+    }
+}
+
+function Invoke-VoiceCommand($ctx, [string]$bodyText, [int]$failsBefore) {
+    $ct = [string]$ctx.Request.ContentType
+    if ($ct.IndexOf('application/json', [StringComparison]::OrdinalIgnoreCase) -lt 0) {
+        Send-Json $ctx @{ ok = $false; error = 'Content-Type 必须是 application/json' } 415; return
+    }
+    $body = $null
+    try { $body = ConvertFrom-Body $bodyText } catch { Send-Json $ctx @{ ok = $false; error = '请求内容不是有效的 JSON' } 400; return }
+    if ($null -eq $body -or $body -is [string] -or $body -is [System.Array] -or $body -is [ValueType]) {
+        Send-Json $ctx @{ ok = $false; error = '请求内容应为 JSON 对象，例如 {"text":"切到剪映"}' } 400; return
+    }
+    $names = @(Get-PropNames $body)
+    $raw = $null
+    if ($names -contains 'text') { $raw = Get-Prop $body 'text' } elseif ($names -contains 'command') { $raw = Get-Prop $body 'command' }
+    if ($raw -isnot [string]) { Send-Json $ctx @{ ok = $false; error = '缺少文字口令 text' } 400; return }
+    $text = $raw.Trim()
+    if (-not $text) { Send-Json $ctx @{ ok = $false; error = '口令为空' } 400; return }
+    if ($text.Length -gt $VoiceMaxLength) { Send-Json $ctx @{ ok = $false; error = "口令过长，最多 $VoiceMaxLength 个字符" } 400; return }
+
+    if (Test-VoiceNegation $text) {
+        Send-Json $ctx ([ordered]@{ ok = $false; error = "检测到否定词，已忽略该口令：$text"; text = $text; negated = $true; hint = '可先 GET /api/voice 查看支持的口令清单'; examples = $VoiceExamples }) 400
+        return
+    }
+    $rule = Find-VoiceRule $text
+    if ($null -eq $rule -or ($rule.kind -eq 'shortcut' -and $null -eq (Get-ShortcutApp $rule.id))) {
+        $msg = if ($null -eq $rule) { "未识别的口令：$text" } else { "未识别的口令：$text（快捷键文件里没有 $($rule.id)）" }
+        Send-Json $ctx ([ordered]@{ ok = $false; error = $msg; text = $text; hint = '可先 GET /api/voice 查看支持的口令清单'; examples = $VoiceExamples }) 400
+        return
+    }
+    $out = [ordered]@{ ok = $true; matched = $rule.id; label = $rule.label; text = $text }
+    switch ($rule.kind) {
+        'status' {
+            $out.status = Get-Status
+        }
+        'off' {
+            if ($script:DeathRun) { Stop-DeathCurtain }
+            Start-Mode 'idle' $null
+            $r = Send-Frame (New-Frame) -Force
+            if ($r.ExitCode -eq 0) { $script:ActivePreset = $null; Add-EventLog '全部熄灭（语音口令）' }
+            else { Add-EventLog "熄灯失败 exit=$($r.ExitCode)" }
+            $out.ok = ($r.ExitCode -eq 0); $out.mode = 'idle'; $out.exitCode = $r.ExitCode; $out.lights = $r.Count
+        }
+        'shortcut' {
+            $app = Get-ShortcutApp $rule.id
+            $out.label = [string](Get-Prop $app 'name')
+            $res = Invoke-Shortcuts @{ action = 'apply'; id = $rule.id }
+            $out.mode = $script:Mode; $out.currentApp = $res.currentApp
+        }
+        'mode' {
+            Start-Mode $rule.mode $null
+            if ($rule.mode -ne 'idle') { Step-Mode }
+            if ($rule.mode -eq 'idle') { Add-EventLog '停止后台模式（语音口令）' }
+            $out.mode = $script:Mode; $out.modeInfo = $script:ModeInfo
+        }
+        'color' {
+            $res = Invoke-Paint @{ zones = @{ all = $rule.hex } }
+            $out.color = $rule.hex; $out.mode = $script:Mode; $out.exitCode = $res.exitCode; $out.lights = $res.lights
+        }
+    }
+    Add-EventLog "语音口令：$($out.label)"
+    Send-LightResponse $ctx $out $failsBefore
+}
+
 function Handle-Request($ctx, [string]$bodyText) {
     $req = $ctx.Request
     $path = $req.Url.AbsolutePath.TrimEnd('/')
@@ -3615,6 +4224,31 @@ function Handle-Request($ctx, [string]$bodyText) {
         if ($method -eq 'GET' -and $path -eq '/') {
             if (-not (Test-Path $UiFile)) { Send-Response $ctx 404 'studio_ui.html 不存在' 'text/plain; charset=utf-8'; return }
             Send-Response $ctx 200 ([IO.File]::ReadAllText($UiFile, [Text.Encoding]::UTF8)) 'text/html; charset=utf-8'; return
+        }
+        if ($path -eq '/api/voice') {
+            $deny = Test-VoiceLocalRequest $req
+            if ($deny) { Send-Json $ctx @{ ok = $false; error = $deny } 403; return }
+            if ($method -eq 'GET') { Send-Json $ctx (Get-VoiceCatalog); return }
+            if ($method -eq 'POST') { Invoke-VoiceCommand $ctx $bodyText $failsBefore; return }
+            Send-Json $ctx @{ ok = $false; error = '本地指令接口只支持 GET 和 POST' } 405; return
+        }
+        if ($path -eq '/api/probe' -or $path.StartsWith('/api/probe/')) {
+            $deny = Test-VoiceLocalRequest $req
+            if ($deny) { Send-Json $ctx @{ ok = $false; error = $deny } 403; return }
+            if ($path -eq '/api/probe/info') {
+                if ($method -ne 'GET') { Send-Json $ctx @{ ok = $false; error = '适配接口 info 只支持 GET' } 405; return }
+                $rf = [string]$req.QueryString['refresh']
+                [void](Update-DeviceBinding -Force)
+                Send-Json $ctx (Get-ProbeInfo ($rf -eq '1' -or $rf -eq 'true')); return
+            }
+            if ($path -eq '/api/probe/light' -or $path -eq '/api/probe/off') {
+                if ($method -ne 'POST') { Send-Json $ctx @{ ok = $false; error = '适配接口只支持 POST' } 405; return }
+                if ($path -eq '/api/probe/light') { Invoke-ProbeLight $ctx $bodyText; return }
+                $ct = [string]$req.ContentType
+                if ($ct -and $ct.IndexOf('application/json', [StringComparison]::OrdinalIgnoreCase) -lt 0) { Send-Json $ctx @{ ok = $false; error = 'Content-Type 必须是 application/json' } 415; return }
+                Invoke-ProbeOff $ctx; return
+            }
+            Send-Json $ctx @{ ok = $false; error = "没有这个接口：$method $path" } 404; return
         }
         if ($method -eq 'GET' -and $path -eq '/api/status') { Send-Json $ctx (Get-Status); return }
         if ($method -eq 'GET' -and $path -eq '/api/zones') { Send-Json $ctx (Get-ZonesInfo); return }

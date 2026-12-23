@@ -114,16 +114,20 @@ function Invoke-AA16250Lights {
         if ($dev -eq 1) {
             # 内部帧统一用设备号 1 表示键盘；实际下发时换成识别到的键盘设备号
             if ($script:AA16250DropIds -contains $lid) { continue }
+            if ($kbdDev -lt 0) { continue }   # 内置键盘未找到：不写，也不退回写死的编号
             $dev = $kbdDev
             $hasKbd = $true
         } elseif ($dev -eq 0) {
+            if ($chassisDev -lt 0) { continue }   # 机身 AW-ELC 未找到：不写
             $dev = $chassisDev
+        } else {
+            continue   # 内部帧只允许 0（机身）/ 1（键盘），其它设备号一律不透传
         }
         [void]$argsList.Add("setone=$dev,$lid,$([int]$it[2]),$([int]$it[3]),$([int]$it[4])")
         $seen["${dev}:$lid"] = $true
         $lightCount++
     }
-    if ($twin -and $twin.Count -gt 0) {
+    if ($twin -and $twin.Count -gt 0 -and $kbdDev -ge 0) {
         foreach ($it in $Items) {
             if ([int]$it[0] -ne 1) { continue }
             $lid = [int]$it[1]
@@ -137,6 +141,7 @@ function Invoke-AA16250Lights {
     }
     if ($lightCount -eq 0) { return [pscustomobject]@{ ExitCode = 0; Count = 0; Command = ''; Output = ''; DryRun = [bool]$DryRun; Ms = 0 } }
     $needClear = $hasKbd -and ($ForceClearKbdGlobal -or (-not $script:AA16250KbdGlobalCleared))
+    if ($needClear -and [int]$script:AA16250KbdDev -lt 0) { $needClear = $false }
     if ($needClear) {
         $argsList.Insert(0, ('setglobal={0},0,1' -f [int]$script:AA16250KbdDev))
     }
