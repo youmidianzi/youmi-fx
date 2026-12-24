@@ -210,7 +210,7 @@ function Set-AA16250Scene {
     return Invoke-AA16250Lights -Items $items -DryRun:$DryRun -Tag $Tag
 }
 
-# 直接在命令行使用本脚本时，也先读设备表并只认列出的 VID/PID，读取失败或找不到设备就不写灯（作为库被 AlienFX-Studio.ps1 加载时由工坊负责绑定）
+# 直接在命令行使用本脚本时，也先读设备表并只认列出的 VID/PID，读取失败或找不到设备就不写灯（作为库被 AlienFX-Studio.ps1 加载时由主程序负责绑定）
 function Initialize-AA16250StandaloneBinding {
     $fail = {
         param($why)

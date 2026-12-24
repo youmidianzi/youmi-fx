@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Youmi FX · 有米灯效工坊 · 有米电子</title>
+<title>YMCC 有米控制中心 · Youmi Command Center · 有米电子</title>
 <style>
 :root{
   --bg:#06080d;
@@ -924,6 +924,8 @@ body > *:not(.toast){position:relative;z-index:1}
   -webkit-background-clip:text;background-clip:text;color:transparent;
 }
 .brand-sub{color:#8fc6d8;letter-spacing:.06em}
+.brand-product{letter-spacing:.2em}
+.footer .foot-note{display:block;margin-top:4px;font-size:10.5px;opacity:.85}
 .nav-pill{
   padding:5px;background:rgba(120,140,255,.06);
   border:1px solid rgba(150,180,255,.14);
@@ -1332,6 +1334,8 @@ body.kbd-only .stage-views{display:none}
       </svg>
     </div>
     <span class="brand-title">AREA-51</span>
+    <span class="brand-sep"></span>
+    <span class="brand-title brand-product">YMCC</span>
     <span class="brand-sep"></span>
     <span class="brand-sub">有米电子 · youmidianzi.com</span>
   </div>
@@ -1863,7 +1867,8 @@ body.kbd-only .stage-views{display:none}
 </main>
 
 <footer class="footer">
-  有米电子 · 烟台 · youmidianzi.com &nbsp;·&nbsp; Youmi FX · 第三方灯效工坊（适配 Alienware 16 / 18 Area-51 与 Dell G16）
+  有米电子 · 烟台 · youmidianzi.com &nbsp;·&nbsp; YMCC 有米控制中心 · Youmi Command Center（适配 Alienware 16 / 18 Area-51 与 Dell G16）
+  <span class="foot-note">第三方工具，非 Dell / Alienware 官方产品，与 AWCC 无隶属关系。</span>
 </footer>
 
 
@@ -2158,7 +2163,7 @@ function demoApi(path, body){
     }
   }
   if(path==='/api/mode'){ return Promise.resolve({ok:true,mode:body.mode||'idle'}); }
-  if(path==='/api/keys' || path==='/api/skill-slots' || path==='/api/skill-demo' || path==='/api/pick-point') return Promise.resolve({ok:false,error:'离线预览无法控制键盘，请通过桌面「A51灯效工坊」启动'});
+  if(path==='/api/keys' || path==='/api/skill-slots' || path==='/api/skill-demo' || path==='/api/pick-point') return Promise.resolve({ok:false,error:'离线预览无法控制键盘，请通过桌面「Start-YMCC.cmd」启动'});
   if(path==='/api/simulate' || path==='/api/trigger'){
     var c = '#4BE4D6';
     if(path==='/api/simulate' && cfg.game_rules[body.game] && cfg.game_rules[body.game][body.event]) c = cfg.game_rules[body.game][body.event].color;
@@ -4759,14 +4764,14 @@ function adExport(){
   var blob = new Blob([data], {type:'application/json'});
   var a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = 'youmi-fx-adapter-' + adModelSlug() + '.json';
+  a.download = 'ymcc-adapter-' + adModelSlug() + '.json';
   document.body.appendChild(a); a.click();
   setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
   toast('已导出 ' + a.download);
 }
 function adSummaryText(){
   var j = adInfo || {};
-  var lines = ['Youmi FX 机型适配摘要', '电脑型号：' + (j.pcModel || '未读取到') + (j.pcManufacturer ? '（' + j.pcManufacturer + '）' : ''),
+  var lines = ['YMCC 有米控制中心 机型适配摘要', '电脑型号：' + (j.pcModel || '未读取到') + (j.pcManufacturer ? '（' + j.pcManufacturer + '）' : ''),
     '显卡：' + (j.gpuFullName || j.gpuName || '未读取到'), '当前匹配方案：' + (j.profileName || j.profileKey || '—')];
   (j.devices || []).forEach(function(d){ lines.push('设备 #' + d.index + '：' + d.name + '（VID ' + (d.vidHex || d.vid) + ' / PID ' + (d.pidHex || d.pid) + (d.api ? '，' + d.api : '') + '）'); });
   lines.push('已记录 ' + adEntries.length + ' 颗：');

@@ -1,11 +1,14 @@
-# Youmi FX（有米灯效工坊）
+# YMCC（有米控制中心 · Youmi Command Center）
 
-**Youmi FX** 是由 [有米电子 (youmidianzi.com)](https://youmidianzi.com) 发布的第三方 Windows 灯效工坊，面向 Alienware Area-51 与 Dell G16 游戏本，通过本地网页控制键盘与机身灯光。
+原名 Youmi FX（有米灯效工坊）。
 
-**Youmi FX** is a third-party Windows lighting studio by [Youmi Electronics (youmidianzi.com)](https://youmidianzi.com) for Alienware Area-51 and Dell G16 laptops, controlled from a local web page.
+**YMCC（有米控制中心，Youmi Command Center）** 是由 [有米电子 (youmidianzi.com)](https://youmidianzi.com) 发布的第三方 Windows 灯效控制工具，面向 Alienware Area-51 与 Dell G16 游戏本，通过本地网页控制键盘与机身灯光。
 
-> 版本 / Version: **v1.1.0** · 许可证 / License: MIT
-> 本项目为第三方工具，与 Dell / Alienware 官方无隶属关系。This is a third-party project, not affiliated with Dell or Alienware.
+**YMCC (Youmi Command Center)** is a third-party Windows lighting control tool by [Youmi Electronics (youmidianzi.com)](https://youmidianzi.com) for Alienware Area-51 and Dell G16 laptops, controlled from a local web page.
+
+> 版本 / Version: **v1.1.1** · 许可证 / License: MIT
+> **第三方工具，非 Dell / Alienware 官方产品，与 AWCC 无隶属关系。**
+> **Third-party tool, not a Dell / Alienware official product, and not affiliated with AWCC.**
 
 ---
 
@@ -34,10 +37,10 @@
 
 ## 快速启动（3 步）/ Quick Start
 
-1. **解压** `Youmi-FX-v1.1.0-win.zip` 到任意文件夹。
+1. **解压** `YMCC-v1.1.1-win.zip` 到任意文件夹。
    *Extract* the zip to any folder.
-2. **双击** `Start-Youmi-FX.cmd`。
-   *Double-click* `Start-Youmi-FX.cmd`.
+2. **双击** `Start-YMCC.cmd`。
+   *Double-click* `Start-YMCC.cmd`.
 3. 浏览器会自动打开 **http://127.0.0.1:18751/**；若未自动打开，手动在浏览器输入该地址即可。
    Your browser opens **http://127.0.0.1:18751/** automatically; otherwise open it manually.
 
@@ -84,13 +87,18 @@ The studio exposes a local command endpoint so a voice assistant or another assi
 
 ## 更新日志 / Changelog
 
+### v1.1.1（2026-12-24）
+
+- **改名 / Rename**：软件由 Youmi FX（有米灯效工坊）改名为 **YMCC（有米控制中心，Youmi Command Center）**。安装包改为 `YMCC-v1.1.1-win.zip`，启动文件改为 `Start-YMCC.cmd`，适配工具导出的文件名改为 `ymcc-adapter-*.json`。只改名称和显示文字，灯效功能不变。
+  Renamed from Youmi FX to YMCC (Youmi Command Center). Name and displayed text only; lighting features are unchanged.
+
 ### v1.1.0（2026-12-23）
 
 - **舞台界面 / Stage view**：16 寸 Area-51 舞台按实机外观重做，可在「俯视」「后视」之间切换，后视可直接点选 A 面顶盖的外星人头灯区。
   The AA16250 stage was redrawn from the real machine and can switch between top view and rear view.
 - **显卡名称动态读取 / GPU name detection**：顶栏与适配页显示本机实际显卡型号（先读 nvidia-smi，读不到再读系统显卡信息），不再固定显示 5090；此前在 G16 上会误显示为 5090。
   The header shows the GPU actually installed instead of a hardcoded model.
-- **机型适配测试工具 / Model adapter tool**：新增「适配」页和 `机型适配工具.cmd`。可查看本机识别到的电脑型号、显卡和灯控设备列表，逐颗点亮灯珠并标记它的位置，最后导出 `youmi-fx-adapter-*.json` 适配文件，方便尚未适配的机型自行记录灯位。
+- **机型适配测试工具 / Model adapter tool**：新增「适配」页和 `机型适配工具.cmd`。可查看本机识别到的电脑型号、显卡和灯控设备列表，逐颗点亮灯珠并标记它的位置，最后导出适配文件（v1.1.1 起文件名为 `ymcc-adapter-*.json`），方便尚未适配的机型自行记录灯位。
   A new Adapter tab lights one LED at a time and exports a JSON file describing which LED is where.
 - **本地指令接口 / Local command API**：新增本机 `GET/POST /api/voice`，本机上的语音输入或其它程序可以发送文字口令切换灯效；软件本身不做语音识别。只监听 `127.0.0.1`，详见下文。
 - **设备编号重新识别 / Device rebinding**：写灯前按 VID/PID 重新确认内置键盘和机身灯控的当前编号（最多每秒检查一次），修复插拔 USB 外设后编号重排导致灯光写错设备的问题。找不到内置键盘或机身灯控时暂停对该设备写灯，不再退回写死的 0/1 号。外接 Alienware 510K 键盘、610M 鼠标和外星人显示器的 USB 设备（187C:1020）不会被写入。
@@ -107,7 +115,7 @@ The studio exposes a local command endpoint so a voice assistant or another assi
 
 - 外接 USB 设备刚插拔、设备编号刚重排后的最多约 1 秒内，仍可能按旧编号写灯（编号检查最多每秒一次）。
   For up to about 1 second right after devices are renumbered, colors may still go to the old device number.
-- 外接 Alienware 510K 键盘、610M 鼠标和外星人显示器暂不随工坊同步变色。
+- 外接 Alienware 510K 键盘、610M 鼠标和外星人显示器暂不随本软件同步变色。
   External 510K keyboard, 610M mouse and Alienware monitors are not synced.
 - 「彩虹波浪」由软件逐帧计算颜色，尚无键盘硬件自带的彩虹波动效果。
   The rainbow wave is software-driven; there is no hardware-native rainbow wave yet.
@@ -117,8 +125,8 @@ The studio exposes a local command endpoint so a voice assistant or another assi
 
 | 文件 File | 说明 Description |
 | :--- | :--- |
-| `Start-Youmi-FX.cmd` | 启动脚本 / Launcher |
-| `机型适配工具.cmd` | 启动工坊并直接打开「适配」页 / Opens the Adapter tab |
+| `Start-YMCC.cmd` | 启动脚本 / Launcher |
+| `机型适配工具.cmd` | 启动本软件并直接打开「适配」页 / Opens the Adapter tab |
 | `AlienFX-Studio.ps1` | 本地网页服务与灯效引擎 / Local web server and lighting engine |
 | `AlienFX-AA16250.ps1` | 底层点灯封装（三机型）/ Low-level lighting wrapper (three models) |
 | `studio_ui.html` | 网页界面 / Web UI |

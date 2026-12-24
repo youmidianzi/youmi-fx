@@ -59,7 +59,7 @@ function Get-HardwareDeviceList([string]$statusText) {
     return ,@($devs)
 }
 
-# 外接外星人外设：工坊不控制它们，任何自动写灯路径都不发给它们（不是在 Windows 里禁用设备）
+# 外接外星人外设：本软件不控制它们，任何自动写灯路径都不发给它们（不是在 Windows 里禁用设备）
 function Test-ExternalPeripheral($d) {
     if ($null -eq $d) { return $false }
     if ([int]$d.Vid -eq 1266 -and [int]$d.Pid -eq 6192) { return $true }    # Alienware 510K
@@ -1799,7 +1799,7 @@ function Invoke-LolEvent([string]$ev, [string]$detail) {
     if ($detail) { $label += " $detail" }
     $script:Lol.lastEvent = [ordered]@{ name = $ev; label = $label; at = (Get-Date -Format 'HH:mm:ss') }
     if ($ev -eq 'death') {
-        # 阵亡：直接播放工坊现有的死亡白幕（全机冷灰白 -> 逐行熄灭 -> 全黑），期间到达的其它事件照常排队
+        # 阵亡：直接播放本软件现有的死亡白幕（全机冷灰白 -> 逐行熄灭 -> 全黑），期间到达的其它事件照常排队
         Add-EventLog "$label（死亡白幕）"
         Write-StudioLog "[LoL] $label -> 播放死亡白幕"
         $script:Lol.deathCount++
@@ -3943,7 +3943,7 @@ function Invoke-ProbeLight($ctx, [string]$bodyText) {
     if ($probeDevs.Count -gt 0) {
         $hit = @($probeDevs | Where-Object { [int]$_.Index -eq [int]$dev })
         if ($hit.Count -eq 0) { Send-Json $ctx @{ ok = $false; error = "当前设备表里没有设备 #$dev，请刷新设备列表" } 400; return }
-        if (Test-ExternalPeripheral $hit[0]) { Send-Json $ctx @{ ok = $false; error = "设备 #$dev 是外接外设（$($hit[0].Name)），工坊不对外接外设写灯" } 400; return }
+        if (Test-ExternalPeripheral $hit[0]) { Send-Json $ctx @{ ok = $false; error = "设备 #$dev 是外接外设（$($hit[0].Name)），本软件不对外接外设写灯" } 400; return }
         $probeVid = [int]$hit[0].Vid; $probePid = [int]$hit[0].Pid
         $probeKey = "${probeVid}:${probePid}:${light}"
     } elseif (-not $script:DeviceBindLocked) {
@@ -3952,7 +3952,7 @@ function Invoke-ProbeLight($ctx, [string]$bodyText) {
     $rgb = ConvertTo-Rgb $color
     $cliArgs = New-Object System.Collections.ArrayList
     if ($clear) {
-        # 先熄灭工坊已知的全部灯，再熄灭之前探测点亮过的灯珠（含未知机型上工坊不认识的编号）
+        # 先熄灭本软件已知的全部灯，再熄灭之前探测点亮过的灯珠（含未知机型上本软件不认识的编号）
         $script:Frame = New-Frame
         [void](Send-Frame (New-Frame) -Force)
         $pc = Clear-ProbeLitLights $probeKey

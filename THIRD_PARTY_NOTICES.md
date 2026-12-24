@@ -41,5 +41,5 @@ The AA18250 LED mapping references community data from T-Troll/alienfx-tools (is
 
 ## 商标 / Trademarks
 
-Alienware、Dell、AlienFX 等名称与商标归其各自所有者所有。Youmi FX 为第三方项目。
-Alienware, Dell, AlienFX and other names are trademarks of their respective owners. Youmi FX is a third-party project.
+Alienware、Dell、AlienFX 等名称与商标归其各自所有者所有。YMCC（有米控制中心，Youmi Command Center，原名 Youmi FX）为第三方项目，非 Dell / Alienware 官方产品，与 AWCC 无隶属关系。
+Alienware, Dell, AlienFX and other names are trademarks of their respective owners. YMCC (Youmi Command Center, formerly Youmi FX) is a third-party project, not a Dell / Alienware official product, and is not affiliated with AWCC.
