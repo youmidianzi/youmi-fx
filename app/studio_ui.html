@@ -642,6 +642,31 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .mode-name{font-size:13.5px;font-weight:600;color:var(--ink)}
 .mode-desc{font-size:12px;color:var(--ink-2);line-height:1.5;flex:1}
 .mode-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:4px}
+
+/* 彩虹波动（原版） */
+.rb-panel{margin-top:18px}
+.rb-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.rb-label{font-size:12px;color:var(--ink-3);letter-spacing:.04em}
+.rb-status{margin-top:12px;min-height:18px;font-size:12px;color:var(--ink-2);line-height:1.6}
+.rb-status.ok{color:var(--acc)}
+.rb-status.bad{color:#ffb9b7}
+.rb-note{margin-top:6px;font-size:11.5px;color:var(--ink-3);line-height:1.6}
+/* 分区开关 */
+.rb-zones{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:4px 0 16px}
+.rb-zone{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.025);border:1px solid var(--hairline);transition:border-color .18s,background .18s}
+.rb-zone.on{background:rgba(var(--acc-rgb),.07);border-color:rgba(var(--acc-rgb),.38)}
+.rb-zone.busy{opacity:.6}
+.rb-zone-name{font-size:13px;color:var(--ink);font-weight:500;white-space:nowrap}
+.rb-zone-state{margin-left:auto;font-size:11.5px;color:var(--ink-3)}
+.rb-zone.on .rb-zone-state{color:var(--acc)}
+.rb-switch{position:relative;flex:0 0 auto;width:38px;height:22px;border-radius:999px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.14);padding:0;cursor:pointer;transition:background .18s,border-color .18s}
+.rb-switch span{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#c9d1d6;transition:transform .18s,background .18s}
+.rb-switch[aria-checked="true"]{background:rgba(var(--acc-rgb),.55);border-color:rgba(var(--acc-rgb),.7)}
+.rb-switch[aria-checked="true"] span{transform:translateX(16px);background:#f2ffff}
+.rb-switch:focus-visible{outline:2px solid rgba(var(--acc-rgb),.6);outline-offset:2px}
+.rb-switch:disabled{cursor:default}
+@media (max-width:1180px){.rb-zones{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:720px){.rb-zones{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .timer-inp{
   width:64px;
   height:30px;
@@ -905,7 +930,7 @@ body::before{
     radial-gradient(ellipse 46% 16% at 30% 36%, rgba(120,110,255,.10), transparent 70%),
     radial-gradient(ellipse 40% 14% at 66% 62%, rgba(60,220,220,.09), transparent 70%);
 }
-body > *:not(.toast){position:relative;z-index:1}
+body > *:not(.toast):not(.ymcc-veil){position:relative;z-index:1}
 .toast{position:fixed;z-index:90}
 
 /* Top bar: smoked glass with aurora hairline */
@@ -1315,6 +1340,35 @@ body.kbd-only .stage-views{display:none}
 .ad-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px}
 .ad-foot .sp{flex:1}
 @media (max-width:1100px){.ad-probe{grid-template-columns:1fr}.ad-cards{grid-template-columns:1fr}.ad-hero{flex-direction:column;align-items:flex-start}}
+.btn-quit{padding:6px 15px;border-radius:999px;background:rgba(242,95,92,.10);border:1px solid rgba(242,95,92,.38);color:#ffb9b7;font-size:12px;font-weight:600;letter-spacing:.04em;cursor:pointer;transition:all .2s;white-space:nowrap}
+.btn-quit:hover{background:rgba(242,95,92,.2);border-color:rgba(242,95,92,.6);color:#fff}
+.btn-quit:disabled{opacity:.5;cursor:default}
+/* Top bar fit: keep brand, tabs and 一键退出 from colliding at 1280-1680 */
+.brand > *{flex-shrink:0}
+@media (max-width:1680px){
+  .topbar{padding:0 20px}
+  .nav-pill button{padding:7px 12px}
+  .top-right{gap:8px}
+}
+@media (max-width:1400px){
+  .topbar{padding:0 14px}
+  .brand{gap:8px}
+  .brand-title{letter-spacing:.24em}
+  .brand-product{letter-spacing:.14em}
+  .nav-pill{gap:2px}
+  .nav-pill button{padding:7px 6px}
+  .top-right{gap:6px}
+  .hw-badge{padding:5px 8px}
+  .btn-quit{padding:6px 12px}
+}
+.ymcc-veil{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;background:rgba(4,6,10,.78);backdrop-filter:blur(10px)}
+.ymcc-veil.show{display:flex}
+.ymcc-card{width:min(520px,90vw);padding:30px 32px 26px;border-radius:20px;background:linear-gradient(180deg,#101722,#0a0e15);border:1px solid rgba(75,228,214,.22);box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.03) inset;color:var(--ink)}
+.ymcc-card h2{font-size:20px;font-weight:600;margin-bottom:12px;letter-spacing:.02em}
+.ymcc-card h2 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--acc);margin-right:10px;vertical-align:middle;box-shadow:0 0 12px rgba(75,228,214,.8)}
+.ymcc-card p{font-size:13.5px;line-height:1.8;color:var(--ink-2);margin-top:6px}
+.ymcc-card p b{color:var(--ink);font-weight:600}
+.ymcc-card .brandline{margin-top:18px;font-size:11px;letter-spacing:.12em;color:var(--ink-3)}
 </style>
 </head>
 <body>
@@ -1362,6 +1416,7 @@ body.kbd-only .stage-views{display:none}
       <span id="connText" style="display:none">离线演示</span>
     </div>
     <button type="button" class="btn-off" onclick="allOff()">熄灯</button>
+    <button type="button" class="btn-quit" id="quitBtn" onclick="quitYmcc()" title="停止 YMCC 的全部灯效并退出程序">一键退出</button>
   </div>
 </header>
 
@@ -1491,6 +1546,33 @@ body.kbd-only .stage-views{display:none}
           </div>
         </div>
         <div id="modeGrid" class="mode-grid"></div>
+      </div>
+
+      <div class="panel rb-panel" id="rainbowPanel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">彩虹波动（原版）</div>
+            <div class="panel-sub">AWCC 里的原版彩虹波动，由键盘和机身灯自己播放。打开哪个分区，哪个分区就开始流动；各分区可以单独开关。</div>
+          </div>
+        </div>
+        <div class="rb-zones" id="rbZones">
+          <div class="rb-zone" data-zone="keyboard"><span class="rb-zone-name">键盘</span><span class="rb-zone-state">关</span><button type="button" class="rb-switch" role="switch" aria-checked="false" aria-label="键盘彩虹波动" onclick="rbToggle('keyboard')"><span></span></button></div>
+          <div class="rb-zone" data-zone="touchpad"><span class="rb-zone-name">触摸板</span><span class="rb-zone-state">关</span><button type="button" class="rb-switch" role="switch" aria-checked="false" aria-label="触摸板彩虹波动" onclick="rbToggle('touchpad')"><span></span></button></div>
+          <div class="rb-zone" data-zone="rear"><span class="rb-zone-name">后边灯条</span><span class="rb-zone-state">关</span><button type="button" class="rb-switch" role="switch" aria-checked="false" aria-label="后边灯条彩虹波动" onclick="rbToggle('rear')"><span></span></button></div>
+          <div class="rb-zone" data-zone="alienhead"><span class="rb-zone-name">外星人头 logo</span><span class="rb-zone-state">关</span><button type="button" class="rb-switch" role="switch" aria-checked="false" aria-label="外星人头 logo 彩虹波动" onclick="rbToggle('alienhead')"><span></span></button></div>
+          <div class="rb-zone" data-zone="fans"><span class="rb-zone-name">风扇灯</span><span class="rb-zone-state">关</span><button type="button" class="rb-switch" role="switch" aria-checked="false" aria-label="风扇灯彩虹波动" onclick="rbToggle('fans')"><span></span></button></div>
+        </div>
+        <div class="rb-row">
+          <span class="rb-label">速度</span>
+          <div class="seg-mini" id="rbSpeed" role="radiogroup" aria-label="彩虹波动速度">
+            <button type="button" data-speed="fast" onclick="rbPick('fast')">快</button>
+            <button type="button" class="on" data-speed="medium" onclick="rbPick('medium')">中</button>
+            <button type="button" data-speed="slow" onclick="rbPick('slow')">慢</button>
+          </div>
+          <button type="button" class="btn-pill primary" id="rbSync" onclick="rbSync()">同步</button>
+        </div>
+        <div class="rb-status" id="rbStatus" aria-live="polite"></div>
+        <div class="rb-note">速度对所有打开的分区生效，改速度会让打开的分区一起重新开始。「同步」让所有打开的分区同时从头开始。关掉一个分区时，它会回到 YMCC 上次写下的颜色（YMCC 没写过时为黑色），其它分区继续流动。打开分区前会先停止 YMCC 正在运行的灯效（动画、快捷键、技能联动、单键自定义等）。之后在 YMCC 里改某个分区的颜色，只会结束那个分区的彩虹。一键退出后，彩虹会继续播放。</div>
       </div>
 
       <div class="grid-2">
@@ -1873,6 +1955,7 @@ body.kbd-only .stage-views{display:none}
 
 
 <div id="toast" class="toast"></div>
+<div id="ymccVeil" class="ymcc-veil" role="dialog" aria-live="polite"><div class="ymcc-card"><h2 id="ymccVeilTitle"></h2><div id="ymccVeilBody"></div><div class="brandline">有米电子 · youmidianzi.com</div></div></div>
 
 <div id="snapModal" class="snap-modal" hidden>
   <div class="snap-top">
@@ -3014,6 +3097,84 @@ async function allOff(){
 }
 
 // ================= Modes / Apps / Bands =================
+// ================= 彩虹波动（原版） =================
+var rbSpeed = null, rbBusy = false, rbMsg = '', rbMsgKind = '';
+var RB_LABEL = {fast:'快', medium:'中', slow:'慢'};
+var RB_ZONES = ['keyboard','touchpad','rear','alienhead','fans'];
+var RB_NAMES = {keyboard:'键盘', touchpad:'触摸板', rear:'后边灯条', alienhead:'外星人头 logo', fans:'风扇灯'};
+function rbPlaying(rb){
+  return !!(rb && rb.zones && RB_ZONES.some(function(z){ return rb.zones[z]; }));
+}
+function rbPick(sp){
+  if(rbBusy) return;
+  var rb = studioStatus && studioStatus.rainbow;
+  if(rbPlaying(rb)){
+    // 旧接口只传速度会启动键盘。空分区对象表示保留原有开关。
+    if(rb.speed !== sp) return rbSend({zones: {}, speed: sp}, '正在调整速度…');
+    return;
+  }
+  rbSpeed = sp;
+  renderRainbow();
+}
+function renderRainbow(){
+  var p = $('rainbowPanel'); if(!p) return;
+  var rb = studioStatus && studioStatus.rainbow;
+  var av = rb && rb.available;
+  if(rbPlaying(rb) && rb.speed) rbSpeed = rb.speed;
+  if(!rbSpeed) rbSpeed = (rb && rb.speedChoice) || 'medium';
+  document.querySelectorAll('#rbSpeed button').forEach(function(b){
+    var selected = b.dataset.speed === rbSpeed;
+    b.classList.toggle('on', selected);
+    b.setAttribute('aria-pressed', String(selected));
+    b.disabled = rbBusy;
+  });
+  var anyAvail = offline || !rb || !av || RB_ZONES.some(function(z){ return av[z]; });
+  p.style.display = anyAvail ? '' : 'none';
+  document.querySelectorAll('#rbZones .rb-zone').forEach(function(row){
+    var z = row.dataset.zone;
+    var show = offline || !av || av[z] !== false;
+    row.style.display = show ? '' : 'none';
+    var on = !!(rb && rb.zones && rb.zones[z]);
+    row.classList.toggle('on', on);
+    row.classList.toggle('busy', rbBusy);
+    row.querySelector('.rb-zone-state').textContent = on ? '流动中' : '关';
+    var sw = row.querySelector('.rb-switch');
+    sw.setAttribute('aria-checked', on ? 'true' : 'false');
+    sw.disabled = rbBusy;
+  });
+  var sy = $('rbSync'); if(sy) sy.disabled = rbBusy;
+  var el = $('rbStatus');
+  el.textContent = rbMsg;
+  el.className = 'rb-status' + (rbMsgKind ? ' ' + rbMsgKind : '');
+}
+async function rbSend(body, pending){
+  if(rbBusy) return;
+  if(offline){ toast('当前是离线预览，YMCC 没有在运行'); return; }
+  rbBusy = true;
+  rbMsg = pending || '正在发送…'; rbMsgKind = ''; renderRainbow();
+  var r;
+  try{
+    var resp = await fetch('/api/rainbow-wave', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
+    r = await resp.json();
+  }catch(e){ r = {ok:false, error:'无法连接本机灯效服务，没有发送'}; }
+  if(r && r.ok){ rbMsg = r.message || '已发送'; rbMsgKind = r.sent ? 'ok' : ''; }
+  else { rbMsg = '未完成：' + ((r && r.error) || '发送失败'); rbMsgKind = 'bad'; }
+  if(r && r.rainbow && studioStatus) studioStatus.rainbow = r.rainbow;
+  try{ await refresh(); }
+  finally { rbBusy = false; renderRainbow(); }
+}
+function rbToggle(z){
+  var rb = studioStatus && studioStatus.rainbow;
+  var on = !!(rb && rb.zones && rb.zones[z]);
+  var zones = {}; zones[z] = !on;
+  var body = {zones: zones};
+  if(!rbPlaying(rb)) body.speed = rbSpeed || 'medium';
+  return rbSend(body, on ? ('正在关闭' + RB_NAMES[z] + '…') : ('正在打开' + RB_NAMES[z] + '…'));
+}
+function rbSync(){
+  return rbSend({sync: true}, '正在同步…');
+}
+
 var lastRenderedMode = null;
 function renderModes(){
   var cur = studioStatus ? studioStatus.mode : 'idle';
@@ -3353,6 +3514,7 @@ function renderStatus(){
     logBox.appendChild(d);
   });
   renderModes();
+  renderRainbow();
   renderPresets();
   renderRig();
   renderSkillStatus();
@@ -3375,8 +3537,40 @@ function renderAllConfig(){
   renderLolLive();
 }
 
+var ymccStopped = false;
+function showYmccVeil(title, paras){
+  $('ymccVeilTitle').innerHTML = '<span class="dot"></span>' + title;
+  $('ymccVeilBody').innerHTML = paras.map(function(x){ return '<p>' + x + '</p>'; }).join('');
+  $('ymccVeil').classList.add('show');
+}
+var ymccBackNote = '灯光会停在 YMCC 最后写下的颜色，不会自动变回 AWCC 的主题。要用 AWCC 时，请打开 AWCC，重新选择并应用你的主题。';
+async function quitYmcc(){
+  if(offline){ toast('当前是离线预览，YMCC 没有在运行'); return; }
+  var rbOn0 = !!(studioStatus && studioStatus.rainbow && studioStatus.rainbow.active);
+  if(!confirm('退出 YMCC？\n\n会停止 YMCC 的全部灯效并关闭程序，启动窗口会自己关闭。不会关闭或修改 AWCC。' + (rbOn0 ? '\n\n「彩虹波动（原版）」会继续播放；要用 AWCC 时，请在 AWCC 里重新应用你的主题。' : ''))) return;
+  var b = $('quitBtn'); b.disabled = true;
+  try{
+    var r = await fetch('/api/shutdown', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'});
+    var j = await r.json();
+    if(!r.ok || !j.ok){ b.disabled = false; toast(j.error || '退出失败', true); return; }
+  }catch(e){ b.disabled = false; toast('无法连接本机灯效服务', true); return; }
+  ymccStopped = true;
+  var rbOn = !!(studioStatus && studioStatus.rainbow && studioStatus.rainbow.active);
+  var backNote = rbOn ? '「彩虹波动（原版）」由键盘和机身灯自己播放，退出后会继续播放。要用 AWCC 时，请打开 AWCC，重新选择并应用你的主题。' : ymccBackNote;
+  showYmccVeil('YMCC 已退出', ['YMCC 的全部灯效已停止，程序已关闭，启动窗口会自己关闭。这个页面可以关掉。', backNote, '下次使用：再双击一次「<b>双击启动 YMCC</b>」。']);
+}
 async function refresh(){
-  var s = await api('/api/status');
+  if(ymccStopped) return;
+  var s;
+  try{
+    var rr = await fetch('/api/status');
+    s = await rr.json();
+    if($('ymccVeil').dataset.lost === '1'){ $('ymccVeil').classList.remove('show'); $('ymccVeil').dataset.lost = ''; }
+  }catch(e){
+    $('ymccVeil').dataset.lost = '1';
+    showYmccVeil('YMCC 已停止运行', ['这个页面连不上 YMCC，说明软件已经退出或没有启动。', '请回到 YMCC 文件夹，再双击一次「<b>双击启动 YMCC</b>」，页面会重新打开。', ymccBackNote]);
+    return;
+  }
   if(s && s.ok !== false){
     studioStatus = s;
     if(s.frame && !auroraMode) syncZoneColorsFromFrame(s.frame);

@@ -6,14 +6,14 @@
 # 用法：
 #   .\AlienFX-Studio.ps1                 启动服务
 #   .\AlienFX-Studio.ps1 -NoBrowser      启动但不打开浏览器
-#   .\AlienFX-Studio.ps1 -MaxMinutes 60  最多运行 60 分钟后自动退出（防止遗留）
+#   .\AlienFX-Studio.ps1 -MaxMinutes 60  最多运行 60 分钟后自动退出（测试用）；默认 0 = 不限时，不会自动退出
 #   停止：POST /api/shutdown，或在本目录放一个 studio_stop.flag 文件
 
 [CmdletBinding()]
 param(
     [int]$Port = 18751,
     [switch]$NoBrowser,
-    [double]$MaxMinutes = 720,
+    [double]$MaxMinutes = 0,
     [ValidateSet('', 'a51', 'aa18250', 'g16_7630')][string]$ProfileOverride = '',
     [switch]$DetectOnly
 )
@@ -394,6 +394,24 @@ function Send-Frame($f, [switch]$Force, [switch]$AllKeyboard) {
             [void]$items.Add(@($l[0], $l[1], $c[0], $c[1], $c[2]))
         }
     }
+    if ($script:RainbowStarted -and $items.Count -gt 0) {
+        # 正在播放彩虹的分区：颜色没有变的灯不重写，免得只改键盘时盖掉机身彩虹、只改触摸板时结束键盘彩虹
+        $keepItems = New-Object System.Collections.ArrayList
+        foreach ($it in $items) {
+            $drop = $false
+            if ([int]$it[0] -eq 1 -and $script:RainbowOn['keyboard']) {
+                $prevK = $script:Frame["1:$([int]$it[1])"]
+                if ($null -ne $prevK -and [int]$prevK[0] -eq [int]$it[2] -and [int]$prevK[1] -eq [int]$it[3] -and [int]$prevK[2] -eq [int]$it[4]) { $drop = $true }
+            }
+            if ([int]$it[0] -eq 0 -and @($script:RainbowChassisZones | Where-Object { $script:RainbowOn[$_] }).Count -gt 0) {
+                # 有机身分区在播放彩虹时，颜色没变的机身灯一律不重写
+                $prev = $script:Frame["0:$([int]$it[1])"]
+                if ($null -ne $prev -and [int]$prev[0] -eq [int]$it[2] -and [int]$prev[1] -eq [int]$it[3] -and [int]$prev[2] -eq [int]$it[4]) { $drop = $true }
+            }
+            if (-not $drop) { [void]$keepItems.Add($it) }
+        }
+        $items = $keepItems
+    }
     if ($AllKeyboard -and -not $Force) {
         # 键盘只要有任意键变化（或保底重刷），就把全部键盘键成套下发；不额外清全局灯，避免闪烁
         $kbdChanged = $script:ForceKbdRefresh -eq $true
@@ -426,8 +444,33 @@ function Send-Frame($f, [switch]$Force, [switch]$AllKeyboard) {
         if ([int]$it[0] -eq 1 -and [int]$script:KbdDev -lt 0) { $unbound++ }
         elseif ([int]$it[0] -eq 0 -and [int]$script:AA16250ChassisDev -lt 0) { $unbound++ }
     }
+    $cliItems = $items
+    if ($script:RainbowStarted -and $items.Count -gt 0) {
+        # YMCC 启动过分区彩虹：只结束这次写到的分区；键盘被清掉时整套重发键盘，机身分区由彩虹上传写成静态颜色
+        $rbw = Clear-RainbowBeforeWrite $items $f
+        if ($rbw.KeyboardCleared) {
+            $have = @{}
+            foreach ($it in $items) { $have["$($it[0]):$($it[1])"] = $true }
+            foreach ($l in $KbdLights) {
+                $k = "$($l[0]):$($l[1])"
+                if (-not $have.ContainsKey($k)) { $c = $f[$k]; [void]$items.Add(@($l[0], $l[1], $c[0], $c[1], $c[2])) }
+            }
+        }
+        if ($rbw.ChassisHandled) {
+            if (-not $rbw.ChassisOk) {
+                $script:WriteReport.failed = $true
+                Add-WriteReason '机身分区的彩虹波动没有结束，本次机身灯没有写入'
+                return [pscustomobject]@{ ExitCode = 1; Count = 0; Ms = 0; Skipped = $false }
+            }
+            $cliItems = New-Object System.Collections.ArrayList
+            foreach ($it in $items) {
+                if ([int]$it[0] -eq 0 -and ($rbw.SkipChassisLeds -contains [int]$it[1])) { continue }
+                [void]$cliItems.Add($it)
+            }
+        }
+    }
     try {
-        $r = Invoke-AA16250Lights -Items $items -DryRun:$script:DryRun -ForceClearKbdGlobal:(($Force -or $script:ModeDirty) -and -not ($AllKeyboard -and -not $Force)) -Tag 'studio'
+        $r = Invoke-AA16250Lights -Items $cliItems -DryRun:$script:DryRun -ForceClearKbdGlobal:(($Force -or $script:ModeDirty) -and -not ($AllKeyboard -and -not $Force)) -Tag 'studio'
     } catch {
         $r = @{ ExitCode = -1; Count = $items.Count; Ms = 0; Output = "$_" }
     }
@@ -2746,6 +2789,9 @@ $script:DeathRun = $null
 $script:DeathLastPlay = $null
 
 function Invoke-DeathCli([string[]]$cliArgs, [int]$lightCount) {
+    $rbSkip = @()
+    if ($script:RainbowStarted) { $rbSkip = @(Clear-RainbowBeforeCli $cliArgs) }
+    if ($rbSkip.Count -gt 0) { $cliArgs = @($cliArgs | Where-Object { $rbSkip -notcontains [string]$_ }); if ($cliArgs.Count -eq 0) { return 0 } }
     $sw = [Diagnostics.Stopwatch]::StartNew()
     $code = 0
     $output = ''
@@ -3814,6 +3860,9 @@ function ConvertTo-ProbeInt($v, [int]$min, [int]$max) {
 }
 
 function Invoke-ProbeCli([string[]]$cliArgs) {
+    $rbSkip = @()
+    if ($script:RainbowStarted) { $rbSkip = @(Clear-RainbowBeforeCli $cliArgs) }
+    if ($rbSkip.Count -gt 0) { $cliArgs = @($cliArgs | Where-Object { $rbSkip -notcontains [string]$_ }); if ($cliArgs.Count -eq 0) { $script:Sent = @{}; return [pscustomobject]@{ ExitCode = 0; Output = '' } } }
     $sw = [Diagnostics.Stopwatch]::StartNew()
     $code = -1; $output = ''
     try {
@@ -4006,6 +4055,7 @@ function Get-StatusCore {
     return [ordered]@{
         ok = $true
         version = '1.1'
+        app = 'YMCC'
         uptimeSeconds = [int]((Get-Date) - $script:StartedAt).TotalSeconds
         mode = $script:Mode
         modeTicks = $script:ModeTicks
@@ -4048,6 +4098,7 @@ function Get-StatusCore {
         has_touchpad = $script:HasTouchpad
         key_count = @($KbdLights).Count
         hardware = (Get-HardwareInfo)
+        rainbow = (Get-RainbowState)
         requests = $script:Requests
         pid = $PID
     }
@@ -4389,6 +4440,12 @@ function Invoke-VoiceCommand($ctx, [string]$bodyText, [int]$failsBefore) {
         'off' {
             if ($script:DeathRun) { Stop-DeathCurtain }
             Start-Mode 'idle' $null
+            if ($script:RainbowStarted) {
+                # 全部熄灭：结束所有正在播放的分区彩虹，再整机写成黑色
+                $rbOff = [ordered]@{}
+                foreach ($n in $script:RainbowZoneOrder) { $rbOff[$n] = $false }
+                $null = Stop-RainbowZonesForOff $rbOff
+            }
             $r = Send-Frame (New-Frame) -Force
             $pc = Clear-ProbeLitLights $null
             $okOff = ($r.ExitCode -eq 0) -and $pc.Ok
@@ -4416,6 +4473,833 @@ function Invoke-VoiceCommand($ctx, [string]$bodyText, [int]$failsBefore) {
     }
     Add-EventLog "语音口令：$($out.label)"
     Send-LightResponse $ctx $out $failsBefore
+}
+
+# ---------------- 彩虹波动（原版）：按分区播放，一次性发送 ----------------
+# 按 AWCC 自己的写法，让 A51 内置键盘（0D62:2BBC）和机身灯控制器（AW-ELC 187C:0551）运行原版「彩虹波动」。
+# 五个分区各自开关：键盘、触摸板（31-40）、后边灯条（0-26）、外星人头 logo（28）、风扇灯（29/30）。速度三档共用。
+# 机身报文的编码与 2026-12-25 在 A51 上实测过的 YMCC-RainbowWave-Zones.ps1 完全一致：
+#   触摸板是唯一打开的机身分区时用动画 22「Rainbow Wave Touchpad」；其它情况用动画 16「Rainbow Wave」，只保留打开分区的灯。
+#   2026-12-25 12:14 只发触摸板：触摸板正常流动，后边灯条、logo、风扇灯保持原来的蓝色（没列出的分区保持原样）。
+#   2026-12-25 12:55 触摸板 + 后边灯条 + logo + 风扇灯：用户确认「可以了以假乱真」。
+# 因此机身每次只上传：要改的分区 + 仍在播放彩虹的机身分区（按原样重新写入，会从头开始）。没列出的分区不动。
+# 电源键灯 27 永远不包含。不发保存类命令（键盘 cc 84、cc 73；机身 03 21 子命令 02）。
+$script:RainbowZoneOrder = @('keyboard', 'touchpad', 'rear', 'alienhead', 'fans')
+$script:RainbowChassisZones = @('touchpad', 'rear', 'alienhead', 'fans')
+$script:RainbowZoneLabels = @{ keyboard = '键盘'; touchpad = '触摸板'; rear = '后边灯条'; alienhead = '外星人头 logo'; fans = '风扇灯' }
+$script:RainbowZoneLights = @{
+    touchpad = @(31,32,33,34,35,36,37,38,39,40); rear = @(0..26); alienhead = @(28); fans = @(29,30)
+}
+$script:RainbowOn = [ordered]@{ keyboard = $false; touchpad = $false; rear = $false; alienhead = $false; fans = $false }
+$script:RainbowStarted = $false      # 任一分区正在播放 YMCC 发出的彩虹波动时为 $true
+$script:RainbowSpeed = $null         # 正在播放的分区所用的速度
+$script:RainbowSpeedChoice = 'medium' # 页面最近选择的速度
+$script:RainbowSentAt = $null
+$script:RainbowSpeedBytes = [ordered]@{
+    fast   = @{ Byte3 = 0x02; Byte16 = 0x02; Label = '快'; Cycle = 1000 }
+    medium = @{ Byte3 = 0x05; Byte16 = 0x05; Label = '中'; Cycle = 3000 }
+    slow   = @{ Byte3 = 0x09; Byte16 = 0x06; Label = '慢'; Cycle = 5000 }
+}
+$script:RainbowDefaultSpeed = 'medium'
+$script:RainbowModeNames = @{ shortcuts = '快捷键'; hardware_bar = '硬件灯条'; ambilight = '屏幕氛围灯'; anim_scanner = '后部流光扫描'; anim_wave = '极光波浪'; timer = '自定义倒计时'; app_auto = '程序自动切灯'; lol_live = '英雄联盟对局'; skill_watcher = '技能冷却联动'; wow_beacon = '技能冷却联动'; custom_keys = '单键自定义' }
+
+function ConvertTo-RainbowHex([byte[]]$b) { return (($b | ForEach-Object { $_.ToString('x2') }) -join ' ') }
+
+function New-RainbowReport([byte[]]$head) {
+    $b = New-Object byte[] 64
+    [Array]::Copy($head, $b, $head.Length)
+    return ,$b
+}
+
+function Get-RainbowReports([string]$speed) {
+    $s = $script:RainbowSpeedBytes[$speed]
+    $eff = New-Object byte[] 17
+    $eff[0] = 0xCC; $eff[1] = 0x80; $eff[2] = 0x03
+    $eff[3] = [byte]$s.Byte3
+    $eff[4] = 0x00; $eff[5] = 0x00
+    $eff[6] = 0x01   # 方向：AWCC 原版，从右往左
+    $eff[7] = 0x01; $eff[8] = 0x01
+    $eff[9] = 0x01   # 彩虹波动
+    $eff[10] = 0xFF; $eff[11] = 0x00; $eff[12] = 0x00
+    $eff[13] = 0xFF; $eff[14] = 0x00; $eff[15] = 0x00
+    $eff[16] = [byte]$s.Byte16
+    return ,@(
+        (New-RainbowReport ([byte[]](0xCC, 0x94))),
+        (New-RainbowReport ([byte[]](0xCC, 0x93))),
+        (New-RainbowReport $eff),
+        (New-RainbowReport ([byte[]](0xCC, 0x8B, 0x01, 0xFF)))
+    )
+}
+
+# ---------- 机身动画数据（元数据 0x1303_Upsell，与 YMCC-RainbowWave-Zones.ps1 相同） ----------
+$script:RainbowAnim16 = @(
+    @{ Leds = @(0,1,2,31,30);    Colors = @('F01000','D03000','B05000','90A000','30D000','00F010','00D050','009090','3030F0','5000D0','900050','A01008') },
+    @{ Leds = @(3,4,32);         Colors = @('D03000','B05000','90A000','30D000','00F010','00D050','009090','3030F0','5000D0','900050','A01008','F01000') },
+    @{ Leds = @(5,6,33);         Colors = @('B05000','90A000','30D000','00F010','00D050','009090','3030F0','5000D0','900050','A01008','F01000','D03000') },
+    @{ Leds = @(7,8);            Colors = @('90A000','30D000','00F010','00D050','009090','3030F0','5000D0','900050','A01008','F01000','D03000','B05000') },
+    @{ Leds = @(9,10,34);        Colors = @('30D000','00F010','00D050','009090','3030F0','5000D0','900050','A01008','F01000','D03000','B05000','90A000') },
+    @{ Leds = @(11,12,35);       Colors = @('00F010','00D050','009090','3030F0','5000D0','900050','A01008','F01000','D03000','B05000','90A000','30D000') },
+    @{ Leds = @(13,14,15,36,28); Colors = @('00D050','009090','3030F0','5000D0','900050','A01008','F01000','D03000','B05000','90A000','30D000','00F010') },
+    @{ Leds = @(16,17,37);       Colors = @('009090','3030F0','5000D0','900050','A01008','F01000','D03000','B05000','90A000','30D000','00F010','00D050') },
+    @{ Leds = @(18,19);          Colors = @('3030F0','5000D0','900050','A01008','F01000','D03000','B05000','90A000','30D000','00F010','00D050','009090') },
+    @{ Leds = @(20,21,38);       Colors = @('5000D0','900050','A01008','F01000','D03000','B05000','90A000','30D000','00F010','00D050','009090','3030F0') },
+    @{ Leds = @(22,23,39);       Colors = @('900050','A01008','F01000','D03000','B05000','90A000','30D000','00F010','00D050','009090','3030F0','5000D0') },
+    @{ Leds = @(24,25,26,40,29); Colors = @('A01008','F01000','D03000','B05000','90A000','30D000','00F010','00D050','009090','3030F0','5000D0','900050') }
+)
+$script:RainbowAnim22 = @(
+    @{ Leds = @(31); Colors = @('F01000','D03000','B05000','30D000','00F010','00D050','009090','5000D0','900050','A01008') },
+    @{ Leds = @(32); Colors = @('D03000','B05000','30D000','00F010','00D050','009090','5000D0','900050','A01008','F01000') },
+    @{ Leds = @(33); Colors = @('B05000','30D000','00F010','00D050','009090','5000D0','900050','A01008','F01000','D03000') },
+    @{ Leds = @(34); Colors = @('30D000','00F010','00D050','009090','5000D0','900050','A01008','F01000','D03000','B05000') },
+    @{ Leds = @(35); Colors = @('00F010','00D050','009090','5000D0','900050','A01008','F01000','D03000','B05000','30D000') },
+    @{ Leds = @(36); Colors = @('00D050','009090','5000D0','900050','A01008','F01000','D03000','B05000','30D000','00F010') },
+    @{ Leds = @(37); Colors = @('009090','5000D0','900050','A01008','F01000','D03000','B05000','30D000','00F010','00D050') },
+    @{ Leds = @(38); Colors = @('5000D0','900050','A01008','F01000','D03000','B05000','30D000','00F010','00D050','009090') },
+    @{ Leds = @(39); Colors = @('900050','A01008','F01000','D03000','B05000','30D000','00F010','00D050','009090','5000D0') },
+    @{ Leds = @(40); Colors = @('A01008','F01000','D03000','B05000','30D000','00F010','00D050','009090','5000D0','900050') }
+)
+
+function New-RainbowElcReport { $b = New-Object byte[] 34; $b[1] = 0x03; return ,$b }
+
+# 生成机身一次上传的报文。
+#   $RainbowZones：要播放彩虹的机身分区（决定动画 22 还是 16，以及保留哪些灯）
+#   $Speed：彩虹速度
+#   $Static：静态分组列表，每项 @{ Leds = @(灯号); Rgb = @(r,g,b) }，用于把关掉或被改色的分区写成静态颜色
+# 返回 @{ Upload = 报文列表（不含结束并播放）; Play = 结束并播放; Anim; FrameMs }
+function Get-RainbowChassisReports([string[]]$RainbowZones, [string]$Speed, $Static) {
+    $rz = @($script:RainbowChassisZones | Where-Object { $RainbowZones -contains $_ })
+    $upload = New-Object System.Collections.Generic.List[byte[]]
+    $animUsed = ''
+    $frameMs = 0
+    $groupsUsed = @()
+    if ($rz.Count -gt 0) {
+        $allowed = New-Object System.Collections.Generic.List[int]
+        foreach ($z in $rz) { foreach ($l in $script:RainbowZoneLights[$z]) { $allowed.Add([int]$l) } }
+        if ($rz.Count -eq 1 -and $rz[0] -eq 'touchpad') {
+            $animUsed = '22 Rainbow Wave Touchpad'
+            $src = $script:RainbowAnim22
+        } else {
+            $animUsed = '16 Rainbow Wave'
+            $src = $script:RainbowAnim16
+        }
+        $cycle = [int]$script:RainbowSpeedBytes[$Speed].Cycle
+        $baseMs = 285 * @($src[0].Colors).Count
+        $frameMs = [int][Math]::Truncate(285.0 * $cycle / $baseMs)
+        foreach ($s in $src) {
+            $keep = @(@($s.Leds) | Where-Object { $allowed.Contains([int]$_) })
+            if ($keep.Count -eq 0) { continue }
+            $groupsUsed += ,@{ Leds = $keep; Colors = @($s.Colors) }
+        }
+    }
+    $b = New-RainbowElcReport; $b[2] = 0x21; $b[3] = 0x00; $b[4] = 0x01; $b[5] = 0xFF; $b[6] = 0xFF; $upload.Add($b)
+    foreach ($g in $groupsUsed) {
+        $leds = @($g.Leds)
+        if ($leds.Count -gt 28) { throw '一组灯超过 28 个，需要分包，本程序不处理' }
+        $b = New-RainbowElcReport; $b[2] = 0x23; $b[3] = 0x01; $b[4] = 0x00; $b[5] = [byte]$leds.Count
+        for ($k = 0; $k -lt $leds.Count; $k++) { $b[6 + $k] = [byte]$leds[$k] }
+        $upload.Add($b)
+        $cols = @($g.Colors)
+        for ($k = 0; $k -lt $cols.Count; $k += 3) {
+            $b = New-RainbowElcReport; $b[2] = 0x24
+            for ($j = 0; $j -lt 3 -and ($k + $j) -lt $cols.Count; $j++) {
+                $p = 3 + 8 * $j
+                $c = $cols[$k + $j]
+                $b[$p] = 0x02
+                $b[$p + 1] = [byte](($frameMs -shr 8) -band 0xFF)
+                $b[$p + 2] = [byte]($frameMs -band 0xFF)
+                $b[$p + 3] = 0x00; $b[$p + 4] = 0x0A
+                $b[$p + 5] = [Convert]::ToByte($c.Substring(0, 2), 16)
+                $b[$p + 6] = [Convert]::ToByte($c.Substring(2, 2), 16)
+                $b[$p + 7] = [Convert]::ToByte($c.Substring(4, 2), 16)
+            }
+            $upload.Add($b)
+        }
+    }
+    foreach ($g in @($Static)) {
+        if ($null -eq $g) { continue }
+        $leds = @(@($g.Leds) | Where-Object { [int]$_ -ne 27 })
+        if ($leds.Count -eq 0) { continue }
+        if ($leds.Count -gt 28) { throw '一组灯超过 28 个，需要分包，本程序不处理' }
+        $b = New-RainbowElcReport; $b[2] = 0x23; $b[3] = 0x01; $b[4] = 0x00; $b[5] = [byte]$leds.Count
+        for ($k = 0; $k -lt $leds.Count; $k++) { $b[6 + $k] = [byte]$leds[$k] }
+        $upload.Add($b)
+        # 静态颜色记录：模式 00，时长 07 d0（2000 ms），速度 fa，然后 R G B
+        $b = New-RainbowElcReport; $b[2] = 0x24
+        $b[3] = 0x00; $b[4] = 0x07; $b[5] = 0xD0; $b[6] = 0x00; $b[7] = 0xFA
+        $b[8] = [byte][int]$g.Rgb[0]; $b[9] = [byte][int]$g.Rgb[1]; $b[10] = [byte][int]$g.Rgb[2]
+        $upload.Add($b)
+    }
+    $play = New-RainbowElcReport; $play[2] = 0x21; $play[3] = 0x00; $play[4] = 0x03; $play[5] = 0xFF; $play[6] = 0xFF
+    return @{ Upload = $upload; Play = $play; Anim = $animUsed; FrameMs = $frameMs }
+}
+
+# 发送前自检：长度、保存命令、电源键动画命令、电源键 27、不该写入的灯
+function Test-RainbowChassisReports($reports, [int[]]$allowedLeds) {
+    foreach ($r in @($reports)) {
+        if ($r.Length -ne 34) { throw '机身报文长度不是 34' }
+        if ($r[2] -eq 0x21 -and $r[4] -eq 0x02) { throw '拒绝保存类命令' }
+        if ($r[2] -eq 0x22) { throw '拒绝电源键动画命令' }
+        if ($r[2] -eq 0x23) {
+            if ($r[4] -ne 0x00) { throw '选灯报文页号不是 0' }
+            $n = [int]$r[5]
+            for ($k = 0; $k -lt $n; $k++) {
+                $led = [int]$r[6 + $k]
+                if ($led -eq 27) { throw '报文里出现电源键灯 27，停止' }
+                if ($allowedLeds -notcontains $led) { throw "报文里出现不该写入的灯 $led，停止" }
+            }
+        }
+    }
+}
+function Test-RainbowKeyboardReports($reports) {
+    foreach ($r in @($reports)) {
+        if ($r.Length -ne 64) { throw '键盘报文长度不是 64' }
+        if ($r[0] -ne 0xCC -or $r[1] -in 0x84, 0x73) { throw '拒绝发送保存类命令' }
+    }
+}
+
+# 测试用：同目录放 rainbow_test_hid.json 时，不打开任何真实 HID 设备，只把报文记到 rainbow_test_hid.log。正常使用时没有这个文件。
+function Get-RainbowTestHid {
+    $p = Join-Path $here 'rainbow_test_hid.json'
+    if (-not (Test-Path -LiteralPath $p)) { return $null }
+    try { return (Get-Content -LiteralPath $p -Raw -Encoding UTF8 | ConvertFrom-Json) } catch { return [pscustomobject]@{ devices = @(); error = "$_" } }
+}
+
+function Initialize-RainbowHid {
+    if ('YmccRainbowHid' -as [type]) { return }
+    $src = @'
+using System;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+public static class YmccRainbowHid {
+  [StructLayout(LayoutKind.Sequential)] public struct SP_DEVICE_INTERFACE_DATA { public int cbSize; public Guid InterfaceClassGuid; public int Flags; public IntPtr Reserved; }
+  [StructLayout(LayoutKind.Sequential)] public struct HIDD_ATTRIBUTES { public int Size; public ushort VendorID; public ushort ProductID; public ushort VersionNumber; }
+  [StructLayout(LayoutKind.Sequential)] public struct HIDP_CAPS { public ushort Usage; public ushort UsagePage; public ushort InputReportByteLength; public ushort OutputReportByteLength; public ushort FeatureReportByteLength;
+    [MarshalAs(UnmanagedType.ByValArray, SizeConst=17)] public ushort[] Reserved;
+    public ushort NumberLinkCollectionNodes; public ushort NumberInputButtonCaps; public ushort NumberInputValueCaps; public ushort NumberInputDataIndices;
+    public ushort NumberOutputButtonCaps; public ushort NumberOutputValueCaps; public ushort NumberOutputDataIndices;
+    public ushort NumberFeatureButtonCaps; public ushort NumberFeatureValueCaps; public ushort NumberFeatureDataIndices; }
+  [DllImport("hid.dll")] static extern void HidD_GetHidGuid(out Guid g);
+  [DllImport("setupapi.dll", CharSet=CharSet.Unicode)] static extern IntPtr SetupDiGetClassDevs(ref Guid g, IntPtr e, IntPtr w, int f);
+  [DllImport("setupapi.dll")] static extern bool SetupDiEnumDeviceInterfaces(IntPtr s, IntPtr d, ref Guid g, int i, ref SP_DEVICE_INTERFACE_DATA a);
+  [DllImport("setupapi.dll", CharSet=CharSet.Unicode)] static extern bool SetupDiGetDeviceInterfaceDetail(IntPtr s, ref SP_DEVICE_INTERFACE_DATA a, IntPtr detail, int size, out int req, IntPtr d);
+  [DllImport("setupapi.dll")] static extern bool SetupDiDestroyDeviceInfoList(IntPtr s);
+  [DllImport("kernel32.dll", CharSet=CharSet.Unicode, SetLastError=true)] static extern IntPtr CreateFile(string n, uint acc, uint share, IntPtr sec, uint disp, uint flags, IntPtr t);
+  [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
+  [DllImport("hid.dll")] static extern bool HidD_GetAttributes(IntPtr h, ref HIDD_ATTRIBUTES a);
+  [DllImport("hid.dll")] static extern bool HidD_GetPreparsedData(IntPtr h, out IntPtr p);
+  [DllImport("hid.dll")] static extern bool HidD_FreePreparsedData(IntPtr p);
+  [DllImport("hid.dll")] static extern int HidP_GetCaps(IntPtr p, ref HIDP_CAPS c);
+  [DllImport("hid.dll")] static extern bool HidD_SetFeature(IntPtr h, byte[] b, int len);
+  [DllImport("hid.dll")] static extern bool HidD_SetOutputReport(IntPtr h, byte[] b, int len);
+
+  public class Dev { public string Path; public ushort Vid, Pid, Usage, FeatureLen, OutputLen; }
+
+  public static List<Dev> Enumerate() {
+    var list = new List<Dev>();
+    Guid g; HidD_GetHidGuid(out g);
+    IntPtr set = SetupDiGetClassDevs(ref g, IntPtr.Zero, IntPtr.Zero, 0x12);
+    var ifd = new SP_DEVICE_INTERFACE_DATA(); ifd.cbSize = Marshal.SizeOf(ifd);
+    for (int i = 0; SetupDiEnumDeviceInterfaces(set, IntPtr.Zero, ref g, i, ref ifd); i++) {
+      int req; SetupDiGetDeviceInterfaceDetail(set, ref ifd, IntPtr.Zero, 0, out req, IntPtr.Zero);
+      IntPtr det = Marshal.AllocHGlobal(req); Marshal.WriteInt32(det, IntPtr.Size == 8 ? 8 : 6);
+      if (SetupDiGetDeviceInterfaceDetail(set, ref ifd, det, req, out req, IntPtr.Zero)) {
+        string path = Marshal.PtrToStringUni(new IntPtr(det.ToInt64() + 4));
+        IntPtr h = CreateFile(path, 0xC0000000, 3, IntPtr.Zero, 3, 0, IntPtr.Zero);
+        if (h.ToInt64() != -1) {
+          var at = new HIDD_ATTRIBUTES(); at.Size = Marshal.SizeOf(at);
+          IntPtr pp;
+          if (HidD_GetAttributes(h, ref at) && HidD_GetPreparsedData(h, out pp)) {
+            var caps = new HIDP_CAPS(); HidP_GetCaps(pp, ref caps); HidD_FreePreparsedData(pp);
+            list.Add(new Dev { Path = path, Vid = at.VendorID, Pid = at.ProductID, Usage = caps.Usage, FeatureLen = caps.FeatureReportByteLength, OutputLen = caps.OutputReportByteLength });
+          }
+          CloseHandle(h);
+        }
+      }
+      Marshal.FreeHGlobal(det);
+    }
+    SetupDiDestroyDeviceInfoList(set);
+    return list;
+  }
+
+  public static bool SendFeature(string path, byte[] b) {
+    IntPtr h = CreateFile(path, 0xC0000000, 3, IntPtr.Zero, 3, 0, IntPtr.Zero);
+    if (h.ToInt64() == -1) return false;
+    bool ok = HidD_SetFeature(h, b, b.Length); CloseHandle(h); return ok;
+  }
+  public static bool SendOutput(string path, byte[] b) {
+    IntPtr h = CreateFile(path, 0xC0000000, 3, IntPtr.Zero, 3, 0, IntPtr.Zero);
+    if (h.ToInt64() == -1) return false;
+    bool ok = HidD_SetOutputReport(h, b, b.Length); CloseHandle(h); return ok;
+  }
+}
+'@
+    Add-Type -TypeDefinition $src -Language CSharp
+}
+
+function Get-RainbowHidList {
+    $fake = Get-RainbowTestHid
+    if ($null -ne $fake) {
+        $hid = @()
+        foreach ($d in @($fake.devices)) {
+            if ($null -eq $d) { continue }
+            $hid += [pscustomobject]@{ Path = 'test'; Vid = [int]$d.vid; Pid = [int]$d.pid; Usage = [int]$d.usage; FeatureLen = [int]$d.featureLen; OutputLen = [int]$d.outputLen }
+        }
+        return ,$hid
+    }
+    Initialize-RainbowHid
+    return ,@([YmccRainbowHid]::Enumerate() | ForEach-Object { $_ })
+}
+
+# 每次发送前一刻重新确认设备：alienrgb-cli status 里按 VID/PID 找到唯一的 A51 内置键盘 0D62:2BBC，
+# 并且 HID 接口里有唯一一个 VID 0D62、PID 2BBC、Usage 0xCC、Feature 64 字节、没有 output report 的接口。
+# 返回 @{ Supported; Index; Path; Reason }。不使用缓存或写死的编号。
+function Resolve-RainbowKeyboard {
+    $res = @{ Supported = $false; Index = -1; Path = ''; Reason = '' }
+    $rd = Read-HardwareStatus
+    if (-not $rd.Ok) { $res.Reason = $(if ($rd.Error) { [string]$rd.Error } else { '读取设备列表失败' }) + '，没有发送'; return $res }
+    $devs = @(Get-HardwareDeviceList ([string]$rd.Text) | ForEach-Object { $_ })
+    $kb = @($devs | Where-Object { [int]$_.Vid -eq 3426 -and [int]$_.Pid -eq 11196 })
+    if ($kb.Count -eq 0) { $res.Reason = '没有找到 A51 内置键盘（0D62:2BBC），键盘的彩虹波动（原版）目前只支持这款键盘，没有发送'; return $res }
+    if ($kb.Count -gt 1) { $res.Reason = "找到 $($kb.Count) 个 A51 内置键盘，无法确定目标，没有发送"; return $res }
+    $hid = @()
+    try { $hid = @(Get-RainbowHidList | ForEach-Object { $_ }) } catch { $res.Reason = "读取键盘接口失败（$($_.Exception.Message)），没有发送"; return $res }
+    $if = @($hid | Where-Object { [int]$_.Vid -eq 0x0D62 -and [int]$_.Pid -eq 0x2BBC -and [int]$_.Usage -eq 0xCC -and [int]$_.FeatureLen -eq 64 -and [int]$_.OutputLen -eq 0 })
+    if ($if.Count -ne 1) { $res.Reason = "找到 $($if.Count) 个符合条件的键盘接口，没有发送"; return $res }
+    $res.Supported = $true
+    $res.Index = [int]$kb[0].Index
+    $res.Path = [string]$if[0].Path
+    return $res
+}
+
+# 机身：设备表里按 VID/PID 找到唯一的 AW-ELC 187C:0551，且当前机型是 A51（18 寸 AA18250 的机身灯号不同，不支持）；
+# HID 接口里有唯一一个 VID 187C、PID 0551、output report 34 字节的接口。
+function Resolve-RainbowChassis {
+    $res = @{ Supported = $false; Index = -1; Path = ''; Reason = '' }
+    if ($script:DeviceProfileId -ne 'a51') { $res.Reason = '机身分区的彩虹波动目前只支持 Alienware 16 Area-51，没有发送'; return $res }
+    $rd = Read-HardwareStatus
+    if (-not $rd.Ok) { $res.Reason = $(if ($rd.Error) { [string]$rd.Error } else { '读取设备列表失败' }) + '，没有发送'; return $res }
+    $devs = @(Get-HardwareDeviceList ([string]$rd.Text) | ForEach-Object { $_ })
+    if (@($devs | Where-Object { [int]$_.Vid -eq 3426 -and [int]$_.Pid -eq 27324 }).Count -gt 0) { $res.Reason = '机身分区的彩虹波动目前只支持 Alienware 16 Area-51，没有发送'; return $res }
+    $ch = @($devs | Where-Object { [int]$_.Vid -eq 6268 -and [int]$_.Pid -eq 1361 })
+    if ($ch.Count -eq 0) { $res.Reason = '没有找到机身灯控制器（187C:0551），没有发送'; return $res }
+    if ($ch.Count -gt 1) { $res.Reason = "找到 $($ch.Count) 个机身灯控制器，无法确定目标，没有发送"; return $res }
+    $hid = @()
+    try { $hid = @(Get-RainbowHidList | ForEach-Object { $_ }) } catch { $res.Reason = "读取机身接口失败（$($_.Exception.Message)），没有发送"; return $res }
+    $if = @($hid | Where-Object { [int]$_.Vid -eq 0x187C -and [int]$_.Pid -eq 0x0551 -and [int]$_.OutputLen -eq 34 })
+    if ($if.Count -ne 1) { $res.Reason = "找到 $($if.Count) 个符合条件的机身接口，没有发送"; return $res }
+    $res.Supported = $true
+    $res.Index = [int]$ch[0].Index
+    $res.Path = [string]$if[0].Path
+    return $res
+}
+
+# 界面是否显示各个分区：按启动时读到的设备表判断（只读）。真正发送前仍会重新确认。
+$script:RainbowLastStatusText = if ($script:StartupRead -and $script:StartupRead.Ok) { [string]$script:StartupRead.Text } else { '' }
+function Test-RainbowKeyboardListed {
+    $t = [string]$script:RainbowLastStatusText
+    if (-not $t) { return $false }
+    $kb = @(Get-HardwareDeviceList $t | ForEach-Object { $_ } | Where-Object { [int]$_.Vid -eq 3426 -and [int]$_.Pid -eq 11196 })
+    return ($kb.Count -eq 1)
+}
+function Test-RainbowChassisListed {
+    $t = [string]$script:RainbowLastStatusText
+    if (-not $t) { return $false }
+    if ($script:DeviceProfileId -ne 'a51') { return $false }
+    $devs = @(Get-HardwareDeviceList $t | ForEach-Object { $_ })
+    if (@($devs | Where-Object { [int]$_.Vid -eq 3426 -and [int]$_.Pid -eq 27324 }).Count -gt 0) { return $false }
+    $ch = @($devs | Where-Object { [int]$_.Vid -eq 6268 -and [int]$_.Pid -eq 1361 })
+    return ($ch.Count -eq 1)
+}
+function Get-RainbowAvailable {
+    $k = Test-RainbowKeyboardListed
+    $c = Test-RainbowChassisListed
+    return [ordered]@{ keyboard = $k; touchpad = $c; rear = $c; alienhead = $c; fans = $c }
+}
+
+$script:RainbowTestSeq = 0
+function Send-RainbowReport([string]$path, [byte[]]$report) {
+    $fake = Get-RainbowTestHid
+    if ($null -ne $fake) {
+        $ok = -not [bool]$fake.fail
+        if ($null -ne $fake.failAt -and [int]$fake.failAt -eq $script:RainbowTestSeq) { $ok = $false }
+        $script:RainbowTestSeq++
+        Add-Content -LiteralPath (Join-Path $here 'rainbow_test_hid.log') -Encoding ASCII -Value ("feature " + (ConvertTo-RainbowHex $report) + " -> " + $ok)
+        return $ok
+    }
+    return [YmccRainbowHid]::SendFeature($path, $report)
+}
+function Send-RainbowOutput([string]$path, [byte[]]$report) {
+    $fake = Get-RainbowTestHid
+    if ($null -ne $fake) {
+        $ok = -not [bool]$fake.fail
+        if ($null -ne $fake.failChassis) { $ok = -not [bool]$fake.failChassis }
+        if ($null -ne $fake.failAt -and [int]$fake.failAt -eq $script:RainbowTestSeq) { $ok = $false }
+        $script:RainbowTestSeq++
+        Add-Content -LiteralPath (Join-Path $here 'rainbow_test_hid.log') -Encoding ASCII -Value ("output " + (ConvertTo-RainbowHex $report) + " -> " + $ok)
+        return $ok
+    }
+    return [YmccRainbowHid]::SendOutput($path, $report)
+}
+
+# 停掉 YMCC 里所有会持续写灯的循环：后台模式（动画、快捷键、技能联动、单键自定义等）、一次性效果、阵亡动画。不写灯。
+function Stop-RainbowConflicts {
+    $stopped = New-Object System.Collections.ArrayList
+    if ($script:DeathRun) { Stop-DeathCurtain; [void]$stopped.Add('阵亡动画') }
+    $m = [string]$script:Mode
+    if ($m -ne 'idle') {
+        $n = [string]$script:RainbowModeNames[$m]; if (-not $n) { $n = $m }
+        [void]$stopped.Add($n)
+    }
+    if ($script:FxQueue.Count -gt 0) { [void]$stopped.Add('一次性效果') }
+    if ($m -ne 'idle') { Start-Mode 'idle' $null } else { $script:FxQueue.Clear() }
+    return ,@($stopped.ToArray())
+}
+
+function Get-RainbowOnList { return @($script:RainbowZoneOrder | Where-Object { $script:RainbowOn[$_] }) }
+function Update-RainbowStarted { $script:RainbowStarted = (@(Get-RainbowOnList).Count -gt 0) }
+
+function Get-RainbowState {
+    $z = [ordered]@{}
+    foreach ($n in $script:RainbowZoneOrder) { $z[$n] = [bool]$script:RainbowOn[$n] }
+    $av = Get-RainbowAvailable
+    return [ordered]@{
+        supported = ([bool]$av.keyboard -or [bool]$av.touchpad)
+        active = [bool]$script:RainbowStarted
+        speed = $script:RainbowSpeed
+        speedChoice = $script:RainbowSpeedChoice
+        defaultSpeed = $script:RainbowDefaultSpeed
+        sentAt = $script:RainbowSentAt
+        zones = $z
+        available = $av
+    }
+}
+
+# 某个分区关掉时恢复的静态颜色：YMCC 最近一次成功写下的颜色；YMCC 没写过时用 YMCC 启动时的默认颜色（黑色 0,0,0）。
+function Get-RainbowRestoreColor([int]$dev, [int]$lid) {
+    $k = "${dev}:$lid"
+    $s = $script:Sent[$k]
+    if ($null -ne $s) { return ,@([int]$s[0], [int]$s[1], [int]$s[2]) }
+    return ,@(0, 0, 0)
+}
+
+# 把若干机身分区的灯按颜色分组：相同颜色的灯放一组。$colorOf 接收灯号，返回 @(r,g,b)
+function Get-RainbowStaticGroups([string[]]$zones, [scriptblock]$colorOf) {
+    $groups = New-Object System.Collections.ArrayList
+    foreach ($z in $zones) {
+        $byColor = [ordered]@{}
+        foreach ($lid in $script:RainbowZoneLights[$z]) {
+            $c = & $colorOf ([int]$lid)
+            $key = '{0},{1},{2}' -f [int]$c[0], [int]$c[1], [int]$c[2]
+            if (-not $byColor.Contains($key)) { $byColor[$key] = New-Object System.Collections.ArrayList }
+            [void]$byColor[$key].Add([int]$lid)
+        }
+        foreach ($key in $byColor.Keys) {
+            $rgb = @($key -split ',' | ForEach-Object { [int]$_ })
+            [void]$groups.Add(@{ Leds = @($byColor[$key].ToArray()); Rgb = $rgb; Zone = $z })
+        }
+    }
+    return ,@($groups.ToArray())
+}
+
+# 发送一次彩虹操作。$plan：
+#   ChassisUpload  是否上传机身
+#   ChassisRainbow 上传里播放彩虹的机身分区
+#   ChassisStatic  上传里写成静态颜色的分组
+#   ChassisSpeed   机身彩虹速度
+#   Keyboard       'start'（发键盘彩虹）/ 'restore'（清掉键盘彩虹并写回静态颜色）/ ''
+#   KeyboardSpeed
+#   SyncOrder      $true 时按「机身上传 -> 键盘 -> 机身结束并播放」；否则先键盘后机身
+# 遇到第一个失败就停止。返回 @{ Ok; Sent; Error; KeyboardSent; ChassisSent }
+function Invoke-RainbowPlan($plan) {
+    $out = @{ Ok = $false; Sent = $false; Error = ''; KeyboardSent = 0; ChassisSent = 0 }
+    $script:RainbowTestSeq = 0
+    $needK = [bool]$plan.Keyboard
+    $needC = [bool]$plan.ChassisUpload
+    $kPath = ''; $cPath = ''; $kIndex = -1
+    if ($needK) {
+        $dk = Resolve-RainbowKeyboard
+        if (-not $dk.Supported) { $out.Error = $dk.Reason; return $out }
+        $kPath = [string]$dk.Path; $kIndex = [int]$dk.Index
+    }
+    if ($needC) {
+        $dc = Resolve-RainbowChassis
+        if (-not $dc.Supported) { $out.Error = $dc.Reason; return $out }
+        $cPath = [string]$dc.Path
+    }
+    $kbdSeq = @()
+    $restoreItems = New-Object System.Collections.ArrayList
+    if ($plan.Keyboard -eq 'start') { $kbdSeq = Get-RainbowReports ([string]$plan.KeyboardSpeed) }
+    if ($plan.Keyboard -eq 'restore') {
+        foreach ($l in $KbdLights) {
+            $c = Get-RainbowRestoreColor 1 ([int]$l[1])
+            [void]$restoreItems.Add(@(1, [int]$l[1], [int]$c[0], [int]$c[1], [int]$c[2]))
+        }
+    }
+    $cUpload = @(); $cPlay = $null
+    try {
+        if ($needC) {
+            $cr = Get-RainbowChassisReports ([string[]]@($plan.ChassisRainbow)) ([string]$plan.ChassisSpeed) $plan.ChassisStatic
+            $cUpload = @($cr.Upload.ToArray()); $cPlay = $cr.Play
+            $allowed = New-Object System.Collections.ArrayList
+            foreach ($z in @($plan.ChassisRainbow)) { if ($z) { foreach ($l in $script:RainbowZoneLights[$z]) { [void]$allowed.Add([int]$l) } } }
+            foreach ($g in @($plan.ChassisStatic)) { if ($null -ne $g) { foreach ($l in $g.Leds) { [void]$allowed.Add([int]$l) } } }
+            Test-RainbowChassisReports (@($cUpload) + @(,$cPlay)) ([int[]]@($allowed.ToArray()))
+        }
+        if ($kbdSeq.Count) { Test-RainbowKeyboardReports $kbdSeq }
+    } catch { $out.Error = "报文自检未通过（$($_.Exception.Message)），没有发送"; return $out }
+
+    $failed = $false
+    $playDone = $false
+    $syncOrder = [bool]$plan.SyncOrder
+    $phase = 0
+    # 阶段：同步顺序为 机身上传 -> 键盘 -> 机身结束并播放；否则 键盘 -> 机身上传 -> 机身结束并播放
+    while ($phase -lt 3 -and -not $failed) {
+        if ($syncOrder) { $step = @('cup', 'k', 'cplay')[$phase] } else { $step = @('k', 'cup', 'cplay')[$phase] }
+        $phase++
+        if ($step -eq 'k' -and $needK) {
+            if ($plan.Keyboard -eq 'start') {
+                foreach ($r in $kbdSeq) {
+                    $ok = $false
+                    try { $ok = [bool](Send-RainbowReport $kPath $r) } catch { $ok = $false }
+                    if (-not $ok) { $out.Error = '键盘没有确认收到彩虹波动，已停止'; $failed = $true; break }
+                    $out.KeyboardSent++
+                    if ($r[1] -eq 0x93) { Start-Sleep -Milliseconds 20 }
+                }
+            } elseif ($plan.Keyboard -eq 'restore') {
+                $code = -1
+                try {
+                    $null = (& $script:AA16250Cli @("setglobal=$kIndex,0,1") 2>&1 | Out-String)
+                    $code = $LASTEXITCODE
+                } catch { $code = -1 }
+                $script:Cli.calls++
+                if ($code -ne 0) { $script:Cli.fails++; $out.Error = '键盘没有确认结束彩虹波动，已停止'; $failed = $true }
+                else {
+                    $script:AA16250KbdGlobalCleared = $true
+                    if ($restoreItems.Count -gt 0) {
+                        $rr = Invoke-AA16250Lights -Items $restoreItems -DryRun:$script:DryRun -Tag 'rainbow-restore'
+                        if ([int]$rr.ExitCode -ne 0) { $out.Error = '键盘静态颜色没有写回，已停止'; $failed = $true }
+                    }
+                    if (-not $failed) { $out.KeyboardSent++ }
+                }
+            }
+        }
+        if ($step -eq 'cup' -and $needC) {
+            foreach ($r in $cUpload) {
+                $ok = $false
+                try { $ok = [bool](Send-RainbowOutput $cPath $r) } catch { $ok = $false }
+                if (-not $ok) { $out.Error = '机身没有确认收到彩虹波动，已停止'; $failed = $true; break }
+                $out.ChassisSent++
+                Start-Sleep -Milliseconds 10
+            }
+        }
+        if ($step -eq 'cplay' -and $needC) {
+            $ok = $false
+            try { $ok = [bool](Send-RainbowOutput $cPath $cPlay) } catch { $ok = $false }
+            if (-not $ok) { $out.Error = '机身没有确认开始播放，已停止'; $failed = $true }
+            else { $out.ChassisSent++; $playDone = $true }
+        }
+    }
+    if ($failed) {
+        if ($needC -and $out.ChassisSent -gt 0 -and -not $playDone) { $out.Error += '。机身可能停在上传中的状态，可在 AWCC 里重新应用主题恢复' }
+        $out.Sent = ($out.KeyboardSent + $out.ChassisSent) -gt 0
+        return $out
+    }
+    $out.Ok = $true
+    $out.Sent = ($needK -or $needC)
+    if ($needC) {
+        foreach ($g in @($plan.ChassisStatic)) {
+            if ($null -eq $g) { continue }
+            foreach ($l in $g.Leds) { $script:Sent["0:$([int]$l)"] = @([int]$g.Rgb[0], [int]$g.Rgb[1], [int]$g.Rgb[2]) }
+        }
+    }
+    if ($plan.Keyboard -eq 'restore') {
+        foreach ($it in $restoreItems) { $script:Sent["1:$($it[1])"] = @($it[2], $it[3], $it[4]) }
+    }
+    if ($plan.Keyboard -eq 'start') { $script:AA16250KbdGlobalCleared = $false; foreach ($key in @($script:Sent.Keys)) { if ($key -like '1:*') { $script:Sent.Remove($key) } } }
+    return $out
+}
+
+function Read-RainbowSpeed($body) {
+    $res = @{ Ok = $true; Speed = [string]$script:RainbowSpeedChoice; Given = $false }
+    $sv = Get-Prop $body 'speed'
+    if ($null -eq $sv -or "$sv" -eq '') { return $res }
+    if ($sv -isnot [string]) { $res.Ok = $false; return $res }
+    $s = ([string]$sv).Trim().ToLowerInvariant()
+    $cn = @{ '快' = 'fast'; '中' = 'medium'; '慢' = 'slow' }
+    if ($cn.ContainsKey($s)) { $s = $cn[$s] }
+    if (-not $script:RainbowSpeedBytes.Contains($s)) { $res.Ok = $false; return $res }
+    $res.Speed = $s
+    $res.Given = $true
+    return $res
+}
+
+function Invoke-RainbowWave($ctx, [string]$bodyText) {
+    $ct = [string]$ctx.Request.ContentType
+    if ($ct -and $ct.IndexOf('application/json', [StringComparison]::OrdinalIgnoreCase) -lt 0) { Send-Json $ctx @{ ok = $false; error = 'Content-Type 必须是 application/json' } 415; return }
+    $body = $null
+    if ($bodyText -and $bodyText.Trim()) {
+        try { $body = ConvertFrom-Body $bodyText } catch { Send-Json $ctx @{ ok = $false; error = '请求内容不是有效的 JSON' } 400; return }
+    }
+    $sp = Read-RainbowSpeed $body
+    if (-not $sp.Ok) { Send-Json $ctx @{ ok = $false; error = 'speed 只能是 fast、medium 或 slow'; sent = $false } 400; return }
+    $speed = [string]$sp.Speed
+    $speedGiven = [bool]$sp.Given
+
+    $zonesObj = Get-Prop $body 'zones'
+    $syncV = Get-Prop $body 'sync'
+    if ($null -ne $syncV -and $syncV -isnot [bool]) { Send-Json $ctx @{ ok = $false; error = 'sync 只能是 true 或 false'; sent = $false } 400; return }
+    $isSync = ($syncV -is [bool] -and $syncV)
+
+    $desired = [ordered]@{}
+    foreach ($n in $script:RainbowZoneOrder) { $desired[$n] = [bool]$script:RainbowOn[$n] }
+    $zoneRequest = $false
+    $legacy = $false
+    if ($null -ne $zonesObj) {
+        if ($zonesObj -is [System.Array] -or $zonesObj -is [string] -or $zonesObj -is [bool] -or $zonesObj -is [ValueType]) { Send-Json $ctx @{ ok = $false; error = 'zones 必须是对象，例如 {"touchpad": true}'; sent = $false } 400; return }
+        foreach ($name in @(Get-PropNames $zonesObj)) {
+            if ($script:RainbowZoneOrder -notcontains $name) { Send-Json $ctx @{ ok = $false; error = "未知分区：$name"; sent = $false } 400; return }
+            $v = Get-Prop $zonesObj $name
+            if ($v -isnot [bool]) { Send-Json $ctx @{ ok = $false; error = "分区 $name 只能是 true 或 false"; sent = $false } 400; return }
+            $desired[$name] = [bool]$v
+        }
+        $zoneRequest = $true
+    } elseif (-not $isSync) {
+        # 旧写法：只给速度，等同于（重新）开始键盘
+        $desired['keyboard'] = $true
+        $legacy = $true
+    }
+
+    $av = Get-RainbowAvailable
+    if ($legacy -and -not $av.keyboard) {
+        $dk = Resolve-RainbowKeyboard
+        $why = if ($dk.Reason) { [string]$dk.Reason } else { '没有找到 A51 内置键盘（0D62:2BBC），没有发送' }
+        Send-Json $ctx ([ordered]@{ ok = $false; sent = $false; supported = $false; error = $why; rainbow = (Get-RainbowState) }) 409
+        return
+    }
+    foreach ($n in $script:RainbowZoneOrder) {
+        if ($zoneRequest -and $desired[$n] -ne [bool]$script:RainbowOn[$n] -and -not $av[$n]) {
+            Send-Json $ctx ([ordered]@{ ok = $false; sent = $false; supported = $false; error = "这台电脑没有可用的$($script:RainbowZoneLabels[$n])，没有发送"; rainbow = (Get-RainbowState) }) 409
+            return
+        }
+    }
+
+    $turnedOn = @($script:RainbowZoneOrder | Where-Object { $desired[$_] -and -not $script:RainbowOn[$_] })
+    $turnedOff = @($script:RainbowZoneOrder | Where-Object { -not $desired[$_] -and $script:RainbowOn[$_] })
+    $onAfter = @($script:RainbowZoneOrder | Where-Object { $desired[$_] })
+    $speedChanged = $speedGiven -and $script:RainbowSpeed -and ($speed -ne [string]$script:RainbowSpeed) -and ($onAfter.Count -gt 0)
+
+    if ($isSync -and $onAfter.Count -eq 0) {
+        Send-Json $ctx ([ordered]@{ ok = $false; sent = $false; error = '没有打开任何分区，无法同步'; rainbow = (Get-RainbowState) }) 409
+        return
+    }
+    if ($legacy -and $turnedOn.Count -eq 0) { $turnedOn = @('keyboard') }   # 旧写法重复应用键盘：重新发送键盘
+    if ($turnedOn.Count -eq 0 -and $turnedOff.Count -eq 0 -and -not $isSync -and -not $speedChanged) {
+        if ($speedGiven) { $script:RainbowSpeedChoice = $speed }
+        Send-Json $ctx ([ordered]@{ ok = $true; sent = $false; message = '分区没有变化，没有发送'; rainbow = (Get-RainbowState) }) 200
+        return
+    }
+
+    $restartAll = [bool]($isSync -or $speedChanged)
+    $kbdStart = $false
+    if ($desired['keyboard'] -and ($restartAll -or ($turnedOn -contains 'keyboard'))) { $kbdStart = $true }
+    $kbdRestore = ($turnedOff -contains 'keyboard')
+    $chassisOnAfter = @($script:RainbowChassisZones | Where-Object { $desired[$_] })
+    $chassisOff = @($turnedOff | Where-Object { $_ -ne 'keyboard' })
+    $chassisTurnedOn = @($turnedOn | Where-Object { $_ -ne 'keyboard' })
+    $chassisChanged = ($chassisOff.Count + $chassisTurnedOn.Count) -gt 0
+    $chassisUpload = $false
+    $chassisRainbow = @()
+    if ($chassisOnAfter.Count -gt 0 -and ($chassisChanged -or $restartAll)) { $chassisUpload = $true; $chassisRainbow = $chassisOnAfter }
+    elseif ($chassisOff.Count -gt 0) { $chassisUpload = $true; $chassisRainbow = @() }
+
+    # 先确认设备；不支持时什么都不发，也不停当前模式
+    $pre = $null
+    if ($kbdStart -or $kbdRestore) { $pre = Resolve-RainbowKeyboard }
+    if (($null -eq $pre -or $pre.Supported) -and $chassisUpload) { $pre = Resolve-RainbowChassis }
+    if ($null -ne $pre -and -not $pre.Supported) {
+        Send-Json $ctx ([ordered]@{ ok = $false; sent = $false; supported = $false; error = $pre.Reason; rainbow = (Get-RainbowState) }) 409
+        return
+    }
+    $stopped = @()
+    if ($turnedOn.Count -gt 0 -or $restartAll) { $stopped = Stop-RainbowConflicts }
+
+    $static = @()
+    if ($chassisOff.Count -gt 0) {
+        $static = Get-RainbowStaticGroups ([string[]]$chassisOff) { param($lid) Get-RainbowRestoreColor 0 $lid }
+    }
+    $plan = @{
+        ChassisUpload = $chassisUpload
+        ChassisRainbow = [string[]]$chassisRainbow
+        ChassisStatic = $static
+        ChassisSpeed = $speed
+        Keyboard = $(if ($kbdStart) { 'start' } elseif ($kbdRestore) { 'restore' } else { '' })
+        KeyboardSpeed = $speed
+        SyncOrder = $restartAll
+    }
+    $res = Invoke-RainbowPlan $plan
+    $label = [string]$script:RainbowSpeedBytes[$speed].Label
+    if ($res.Ok) {
+        foreach ($n in $script:RainbowZoneOrder) { $script:RainbowOn[$n] = [bool]$desired[$n] }
+        Update-RainbowStarted
+        $script:RainbowSpeedChoice = $speed
+        if ($script:RainbowStarted) {
+            if ($restartAll -or $turnedOn.Count -gt 0 -or -not $script:RainbowSpeed) { $script:RainbowSpeed = $speed }
+        } else { $script:RainbowSpeed = $null }
+        $script:RainbowSentAt = Get-Date -Format 'HH:mm:ss'
+        $parts = New-Object System.Collections.ArrayList
+        if ($isSync) { [void]$parts.Add('已同步重新开始：' + ((@($onAfter | ForEach-Object { $script:RainbowZoneLabels[$_] })) -join '、')) }
+        else {
+            $started = @($onAfter | Where-Object { $restartAll -or ($turnedOn -contains $_) })
+            if ($started.Count -gt 0) { [void]$parts.Add('已开始：' + ((@($started | ForEach-Object { $script:RainbowZoneLabels[$_] })) -join '、')) }
+            if ($turnedOff.Count -gt 0) { [void]$parts.Add('已关闭并恢复颜色：' + ((@($turnedOff | ForEach-Object { $script:RainbowZoneLabels[$_] })) -join '、')) }
+        }
+        $msg = ($parts -join '；') + "（$label）"
+    } else {
+        $msg = '发送失败：' + $res.Error
+    }
+    if (@($stopped).Count -gt 0) { $msg += '；已先停止 YMCC 的' + (@($stopped) -join '、') }
+    Write-StudioLog ("[彩虹波动] 速度=$speed 打开=" + (@(Get-RainbowOnList) -join ',') + " 键盘发送=$($res.KeyboardSent) 机身发送=$($res.ChassisSent) 结果=$($res.Ok) 停止=" + (@($stopped) -join ','))
+    Add-EventLog $msg
+    $code = if ($res.Ok) { 200 } else { 500 }
+    Send-Json $ctx ([ordered]@{ ok = [bool]$res.Ok; sent = [bool]$res.Sent; supported = $true; speed = $speed; speedLabel = $label; message = $msg; stopped = @($stopped); keyboardSent = $res.KeyboardSent; chassisSent = $res.ChassisSent; error = $(if ($res.Ok) { $null } else { $msg }); rainbow = (Get-RainbowState) }) $code
+}
+
+# 之后的写灯：只结束被写到的分区的彩虹。
+#   键盘：写到键盘时，先对键盘发一次 setglobal=<键盘>,0,1，再整套重发键盘。机身不发报文。
+#   机身：写到某个正在播放彩虹的机身分区时，上传「被写到的机身分区（静态，用这次要写的颜色）+ 其它仍在播放的机身分区（彩虹原样重写）」，
+#         这次写灯里这些机身分区的条目不再经 alienrgb-cli 发送。键盘不发报文。
+# $items：内部帧条目 @(设备 0 机身 / 1 键盘, 灯号, r, g, b)。$frame：这次要显示的整帧。
+# 返回 @{ KeyboardCleared; ChassisHandled; ChassisOk; SkipChassisLeds }
+function Clear-RainbowBeforeWrite($items, $frame) {
+    $out = @{ KeyboardCleared = $false; ChassisHandled = $false; ChassisOk = $true; SkipChassisLeds = @() }
+    if (-not $script:RainbowStarted) { return $out }
+    $kbdTouched = $false
+    $touched = @{}
+    foreach ($it in @($items)) {
+        if ($null -eq $it) { continue }
+        if ([int]$it[0] -eq 1) { $kbdTouched = $true; continue }
+        if ([int]$it[0] -ne 0) { continue }
+        $lid = [int]$it[1]
+        $prevC = $script:Frame["0:$lid"]
+        $changed = ($null -eq $prevC) -or [int]$prevC[0] -ne [int]$it[2] -or [int]$prevC[1] -ne [int]$it[3] -or [int]$prevC[2] -ne [int]$it[4]
+        if (-not $changed) { continue }
+        foreach ($z in $script:RainbowChassisZones) { if ($script:RainbowZoneLights[$z] -contains $lid) { $touched[$z] = $true } }
+    }
+    if ($script:RainbowOn['keyboard'] -and $kbdTouched) {
+        $rd = Read-HardwareStatus
+        if ($rd.Ok) {
+            $kb = @(Get-HardwareDeviceList ([string]$rd.Text) | ForEach-Object { $_ } | Where-Object { [int]$_.Vid -eq 3426 -and [int]$_.Pid -eq 11196 })
+            if ($kb.Count -eq 1) {
+                $k = [int]$kb[0].Index
+                $code = -1
+                try {
+                    $null = (& $script:AA16250Cli @("setglobal=$k,0,1") 2>&1 | Out-String)
+                    $code = $LASTEXITCODE
+                } catch { $code = -1 }
+                $script:Cli.calls++
+                if ($code -eq 0) {
+                    $script:RainbowOn['keyboard'] = $false
+                    Update-RainbowStarted
+                    $script:AA16250KbdGlobalCleared = $true
+                    foreach ($key in @($script:Sent.Keys)) { if ($key -like '1:*') { $script:Sent.Remove($key) } }
+                    $out.KeyboardCleared = $true
+                    Write-StudioLog "[彩虹波动] 已清除键盘硬件灯效 setglobal=$k,0,1"
+                } else {
+                    $script:Cli.fails++
+                    Write-StudioLog "[彩虹波动] 清除键盘硬件灯效失败 exit=$code"
+                }
+            }
+        }
+    }
+    $hit = @($script:RainbowChassisZones | Where-Object { $touched[$_] -and $script:RainbowOn[$_] })
+    if ($hit.Count -gt 0) {
+        $keep = @($script:RainbowChassisZones | Where-Object { $script:RainbowOn[$_] -and -not $touched[$_] })
+        $staticZones = @($script:RainbowChassisZones | Where-Object { $touched[$_] })
+        $fr = $frame
+        $static = Get-RainbowStaticGroups ([string[]]$staticZones) { param($lid) $c = $fr["0:$lid"]; if ($null -eq $c) { return ,@(0,0,0) }; return ,@([int]$c[0], [int]$c[1], [int]$c[2]) }.GetNewClosure()
+        $sp = [string]$script:RainbowSpeed
+        if (-not $sp) { $sp = [string]$script:RainbowSpeedChoice }
+        $plan = @{ ChassisUpload = $true; ChassisRainbow = [string[]]$keep; ChassisStatic = $static; ChassisSpeed = $sp; Keyboard = ''; KeyboardSpeed = $sp; SyncOrder = $false }
+        $res = Invoke-RainbowPlan $plan
+        $out.ChassisHandled = $true
+        $out.ChassisOk = [bool]$res.Ok
+        if ($res.Ok) {
+            $skip = New-Object System.Collections.ArrayList
+            foreach ($z in $staticZones) { foreach ($l in $script:RainbowZoneLights[$z]) { [void]$skip.Add([int]$l) } }
+            $out.SkipChassisLeds = @($skip.ToArray())
+            foreach ($z in $hit) { $script:RainbowOn[$z] = $false }
+            Update-RainbowStarted
+            Write-StudioLog ("[彩虹波动] 机身写灯结束分区：" + ($hit -join ',') + "；继续播放：" + ($keep -join ','))
+        } else {
+            Write-StudioLog ("[彩虹波动] 机身分区结束失败：" + $res.Error)
+        }
+    }
+    return $out
+}
+
+# 阵亡动画、适配探测等直接调用 alienrgb-cli 的写灯：按命令判断写到了哪些分区，只结束这些分区的彩虹。
+# 返回机身条目中已由彩虹上传写成静态颜色、调用方不必再发的命令（原样字符串）。
+function Clear-RainbowBeforeCli([string[]]$cliArgs) {
+    if (-not $script:RainbowStarted) { return ,@() }
+    $items = New-Object System.Collections.ArrayList
+    $kIdx = [int]$script:AA16250KbdDev
+    $cIdx = [int]$script:AA16250ChassisDev
+    $frame = Copy-Frame $script:Frame
+    foreach ($a in @($cliArgs)) {
+        $s = [string]$a
+        if ($s -match '^setone=(\d+),(\d+),(\d+),(\d+),(\d+)') {
+            $d = [int]$Matches[1]; $l = [int]$Matches[2]
+            $rgb = @([int]$Matches[3], [int]$Matches[4], [int]$Matches[5])
+            if ($kIdx -ge 0 -and $d -eq $kIdx) { [void]$items.Add(@(1, $l, $rgb[0], $rgb[1], $rgb[2])); $frame["1:$l"] = $rgb }
+            elseif ($cIdx -ge 0 -and $d -eq $cIdx) { [void]$items.Add(@(0, $l, $rgb[0], $rgb[1], $rgb[2])); $frame["0:$l"] = $rgb }
+        } elseif ($s -match '^setglobal=(\d+)') {
+            $d = [int]$Matches[1]
+            if ($kIdx -ge 0 -and $d -eq $kIdx) { [void]$items.Add(@(1, 0, 0, 0, 0)) }
+            elseif ($cIdx -ge 0 -and $d -eq $cIdx) { foreach ($z in $script:RainbowChassisZones) { foreach ($l in $script:RainbowZoneLights[$z]) { [void]$items.Add(@(0, [int]$l, 0, 0, 0)); $frame["0:$l"] = @(0, 0, 0) } } }
+        } elseif ($s -match '^setzone=(\d+)') {
+            $zn = [int]$Matches[1]
+            [void]$items.Add(@(1, 0, 0, 0, 0))
+            if (-not ($zn -ge 61441 -and $zn -le 61446)) { foreach ($z in $script:RainbowChassisZones) { foreach ($l in $script:RainbowZoneLights[$z]) { [void]$items.Add(@(0, [int]$l, 0, 0, 0)) } } }
+        } elseif ($s -match '^setall') {
+            [void]$items.Add(@(1, 0, 0, 0, 0)); foreach ($z in $script:RainbowChassisZones) { foreach ($l in $script:RainbowZoneLights[$z]) { [void]$items.Add(@(0, [int]$l, 0, 0, 0)) } }
+        }
+    }
+    if ($items.Count -eq 0) { return ,@() }
+    $r = Clear-RainbowBeforeWrite $items $frame
+    if ($r.ChassisHandled -and $r.ChassisOk) {
+        $skip = @()
+        foreach ($a in @($cliArgs)) {
+            $s = [string]$a
+            if ($s -match '^setone=(\d+),(\d+),' -and $cIdx -ge 0 -and [int]$Matches[1] -eq $cIdx -and ($r.SkipChassisLeds -contains [int]$Matches[2])) { $skip += $s }
+        }
+        return ,@($skip)
+    }
+    return ,@()
+}
+
+# 全部熄灭前：结束所有正在播放的分区彩虹（键盘清掉硬件灯效并写回静态颜色；机身把正在播放的分区写成静态颜色）。之后由调用方整机写成黑色。
+function Stop-RainbowZonesForOff($unused) {
+    if (-not $script:RainbowStarted) { return }
+    $chassisOff = @($script:RainbowChassisZones | Where-Object { $script:RainbowOn[$_] })
+    $static = @()
+    if ($chassisOff.Count -gt 0) { $static = Get-RainbowStaticGroups ([string[]]$chassisOff) { param($lid) Get-RainbowRestoreColor 0 $lid } }
+    $sp = [string]$script:RainbowSpeedChoice
+    $plan = @{
+        ChassisUpload = ($chassisOff.Count -gt 0)
+        ChassisRainbow = [string[]]@()
+        ChassisStatic = $static
+        ChassisSpeed = $sp
+        Keyboard = $(if ($script:RainbowOn['keyboard']) { 'restore' } else { '' })
+        KeyboardSpeed = $sp
+        SyncOrder = $false
+    }
+    $res = Invoke-RainbowPlan $plan
+    if ($res.Ok) {
+        foreach ($n in $script:RainbowZoneOrder) { $script:RainbowOn[$n] = $false }
+        Update-RainbowStarted
+        $script:RainbowSpeed = $null
+    }
+    Write-StudioLog ("[彩虹波动] 全部熄灭前结束分区彩虹 结果=" + $res.Ok)
 }
 
 function Handle-Request($ctx, [string]$bodyText) {
@@ -4489,6 +5373,12 @@ function Handle-Request($ctx, [string]$bodyText) {
         if ($method -eq 'POST' -and $path -eq '/api/off') {
             if ($script:DeathRun) { Stop-DeathCurtain }
             Start-Mode 'idle' $null
+            if ($script:RainbowStarted) {
+                # 全部熄灭：结束所有正在播放的分区彩虹，再整机写成黑色
+                $rbOff = [ordered]@{}
+                foreach ($n in $script:RainbowZoneOrder) { $rbOff[$n] = $false }
+                $null = Stop-RainbowZonesForOff $rbOff
+            }
             $r = Send-Frame (New-Frame) -Force
             $pc = Clear-ProbeLitLights $null
             $okOff = ($r.ExitCode -eq 0) -and $pc.Ok
@@ -4516,7 +5406,15 @@ function Handle-Request($ctx, [string]$bodyText) {
         if ($method -eq 'POST' -and $path -eq '/api/skill-demo') { Send-LightResponse $ctx (Invoke-SkillDemo (ConvertFrom-Body $bodyText)) $failsBefore; return }
         if ($method -eq 'GET' -and $path -eq '/api/keys') { Send-Json $ctx ([ordered]@{ ok = $true; key_colors = (Get-KeyboardKeyMap); keyboard_presets = (Get-Prop $script:Config 'keyboard_presets'); keyboard_keys = @(foreach ($l in $KbdLights) { [ordered]@{ id = [int]$l[1]; name = $KbdNames[[int]$l[1]] } }) }); return }
         if ($method -eq 'POST' -and $path -eq '/api/keys') { Send-LightResponse $ctx (Invoke-Keys (ConvertFrom-Body $bodyText)) $failsBefore; return }
+        if ($path -eq '/api/rainbow-wave') {
+            $deny = Test-VoiceLocalRequest $req
+            if ($deny) { Send-Json $ctx @{ ok = $false; error = $deny } 403; return }
+            if ($method -ne 'POST') { Send-Json $ctx @{ ok = $false; error = '彩虹波动接口只支持 POST' } 405; return }
+            Invoke-RainbowWave $ctx $bodyText; return
+        }
         if ($method -eq 'POST' -and $path -eq '/api/shutdown') {
+            $deny = Test-VoiceLocalRequest $req
+            if ($deny) { Send-Json $ctx @{ ok = $false; error = $deny } 403; return }
             Send-Json $ctx @{ ok = $true; message = '正在退出' }
             $script:ShutdownRequested = $true; return
         }
@@ -4545,7 +5443,9 @@ Write-StudioLog ("机型识别：{0}（{1}），键盘设备 #{2}，机身灯 {3
 Write-StudioLog "控制台已启动 http://127.0.0.1:$Port/  PID=$PID"
 if (-not $NoBrowser) { Start-Process "http://127.0.0.1:$Port/" }
 
-$deadline = (Get-Date).AddMinutes($MaxMinutes)
+# MaxMinutes <= 0（默认）表示不限时，不再有 12 小时自动退出；测试仍可传 -MaxMinutes 2/3/4
+$deadline = $null
+if ($MaxMinutes -gt 0) { $deadline = (Get-Date).AddMinutes($MaxMinutes) }
 $pending = $listener.BeginGetContext($null, $null)
 try {
     while (-not $script:ShutdownRequested) {
@@ -4561,16 +5461,18 @@ try {
         if (-not $script:DeathRun -and $script:FxQueue.Count -gt 0) {
             [void](Invoke-Fx $script:FxQueue.Dequeue())
         } else { Step-Mode }
-        if ((Get-Date) -gt $deadline) { Write-StudioLog '到达 MaxMinutes，自动退出'; break }
+        if ($null -ne $deadline -and (Get-Date) -gt $deadline) { Write-StudioLog '到达 MaxMinutes，自动退出'; break }
         if (Test-Path $StopFlag) { Write-StudioLog '发现 studio_stop.flag，退出'; break }
     }
 } finally {
     if ($script:DeathRun) { Stop-DeathCurtain }
     try { $listener.Stop(); $listener.Close() } catch {}
+    # 退出时不再把整机写成黑色：停在 YMCC 最后写下的颜色，交还给 AWCC / Windows 灯光；
+    # 只熄灭适配工具点亮过的测试灯珠。YMCC 没有已验证的办法让 AWCC 重新绘制主题。
+    try { $script:Mode = 'idle'; $script:FxQueue.Clear() } catch {}
     try {
-        $r = Send-Frame (New-Frame) -Force
         $pc = Clear-ProbeLitLights $null
-        Write-StudioLog "退出时熄灭测试灯 exit=$($r.ExitCode)$(if (-not $pc.Ok) { '；' + $pc.Error })"
+        Write-StudioLog "退出：停止写灯，交还灯光控制$(if (-not $pc.Ok) { '；测试灯珠未熄灭：' + $pc.Error })"
     } catch {}
     if (Test-Path $PidFile) { Remove-Item $PidFile -Force -ErrorAction SilentlyContinue }
     if (Test-Path $StopFlag) { Remove-Item $StopFlag -Force -ErrorAction SilentlyContinue }

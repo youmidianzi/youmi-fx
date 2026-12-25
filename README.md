@@ -6,7 +6,7 @@
 
 **YMCC (Youmi Command Center)** is a third-party Windows lighting control tool by [Youmi Electronics (youmidianzi.com)](https://youmidianzi.com) for Alienware Area-51 and Dell G16 laptops, controlled from a local web page.
 
-> 版本 / Version: **v1.1.1** · 许可证 / License: MIT
+> 版本 / Version: **v1.1.2** · 许可证 / License: MIT
 > **第三方工具，非 Dell / Alienware 官方产品，与 AWCC 无隶属关系。**
 > **Third-party tool, not a Dell / Alienware official product, and not affiliated with AWCC.**
 
@@ -35,18 +35,25 @@
 - **屏幕动作条取点冷却与氛围光 / On-screen skill cooldown sampling & ambilight**：在屏幕上标记技能图标位置，按图标亮暗提示冷却/就绪；也可让机身灯跟随屏幕主色变化。只读取屏幕像素，不读取游戏内存。
   Samples screen pixels only; never reads game memory.
 
-## 快速启动（3 步）/ Quick Start
+## 快速启动 / Quick Start
 
-1. **解压** `YMCC-v1.1.1-win.zip` 到任意文件夹。
-   *Extract* the zip to any folder.
-2. **双击** `Start-YMCC.cmd`。
-   *Double-click* `Start-YMCC.cmd`.
+图示说明见 `使用说明.html`（双击即可用浏览器打开）。
+
+1. **解压** `YMCC-v1.1.2-win.zip` 到任意文件夹。请不要在压缩包里直接双击。
+   *Extract* the zip to any folder first.
+2. 打开解压后的 `YMCC-v1.1.2` 文件夹，**双击** `双击启动 YMCC.cmd`。
+   *Double-click* `双击启动 YMCC.cmd`.
 3. 浏览器会自动打开 **http://127.0.0.1:18751/**；若未自动打开，手动在浏览器输入该地址即可。
    Your browser opens **http://127.0.0.1:18751/** automatically; otherwise open it manually.
 
-停止：关闭启动窗口，或在网页中使用停止功能。首次运行会在本目录生成 `custom_config.json` 保存你的设置，该文件属于个人配置，请勿随包分享。
+- 已经在运行时，再双击 `双击启动 YMCC.cmd` 只会打开页面，不会重复启动。
+- 第二天或软件停止后，再双击同一个 `双击启动 YMCC.cmd` 即可。软件不会定时自动退出。
+- 退出：在页面右上角点「**一键退出**」。YMCC 的全部灯效停止，程序退出，启动窗口会自己关闭。
+- 退出后灯光停在 YMCC 最后写下的颜色，不会自动变回 AWCC 的主题；要用 AWCC 时，请在 AWCC 里重新应用主题。
 
-To stop: close the launcher window or use the stop control in the web page. On first run `custom_config.json` is created locally for your settings; do not share it.
+To exit, click **一键退出** at the top right of the page. Lights keep the last colors YMCC wrote; re-apply your theme in AWCC if needed.
+
+首次运行会在 `app` 目录生成 `custom_config.json` 保存你的设置，该文件属于个人配置，请勿随包分享。
 
 ## 安全说明 / Safety
 
@@ -87,6 +94,16 @@ The studio exposes a local command endpoint so a voice assistant or another assi
 
 ## 更新日志 / Changelog
 
+### v1.1.2（2026-12-25）
+
+- **小白启动入口**：解压后的文件夹顶层只需要双击 `双击启动 YMCC.cmd`，并附 `使用说明.html` 图示。程序文件移到 `app` 文件夹。在压缩包里直接双击时，会提示先解压。
+- **不再定时自动退出**：默认不限时运行；测试仍可使用 `-MaxMinutes`。
+- **重复双击**：已经在运行时只打开页面；先确认 127.0.0.1:18751 上回应的是 YMCC，端口被其它程序占用时给出中文提示。
+- **一键退出**：页面右上角新增「一键退出」，停止 YMCC 的灯效并退出程序，启动窗口随之关闭。
+- **退出时交还灯光**：退出时不再把整机灯光写成黑色，只熄灭适配工具点亮过的测试灯珠。
+- 页面开着而软件已停止时，页面会提示再双击「双击启动 YMCC」。
+- **彩虹波动（原版）**：「模式」页的 AWCC 原版彩虹波动可以按分区开关：键盘、触摸板、后边灯条、外星人头 logo、风扇灯，各分区单独打开或关闭。速度三档（快 / 中 / 慢，默认中）对所有打开的分区共用；「同步」让所有打开的分区同时从头开始。关掉一个分区时，它回到 YMCC 上次写下的颜色（YMCC 没写过时为黑色），其它分区继续流动。只在 Alienware 16 Area-51（键盘 0D62:2BBC、机身灯控制器 187C:0551）上显示对应分区。打开分区前先停止 YMCC 正在运行的灯效；之后 YMCC 改某个分区的颜色时，只结束那个分区的彩虹。一键退出不会改动灯光，彩虹会继续播放。
+
 ### v1.1.1（2026-12-24）
 
 - **改名 / Rename**：软件由 Youmi FX（有米灯效工坊）改名为 **YMCC（有米控制中心，Youmi Command Center）**。安装包改为 `YMCC-v1.1.1-win.zip`，启动文件改为 `Start-YMCC.cmd`，适配工具导出的文件名改为 `ymcc-adapter-*.json`。只改名称和显示文字，灯效功能不变。
@@ -125,18 +142,20 @@ The studio exposes a local command endpoint so a voice assistant or another assi
 
 | 文件 File | 说明 Description |
 | :--- | :--- |
-| `Start-YMCC.cmd` | 启动脚本 / Launcher |
-| `机型适配工具.cmd` | 启动本软件并直接打开「适配」页 / Opens the Adapter tab |
-| `AlienFX-Studio.ps1` | 本地网页服务与灯效引擎 / Local web server and lighting engine |
-| `AlienFX-AA16250.ps1` | 底层点灯封装（三机型）/ Low-level lighting wrapper (three models) |
-| `studio_ui.html` | 网页界面 / Web UI |
-| `shortcut_profiles.json` | 8 套快捷键分色灯预设 / Shortcut presets |
-| `aa16250_zones.json` | 16 寸灯区映射 / AA16250 zone map |
-| `alienrgb-cli.exe` | 来自 T-Troll/alienfx-tools 的底层控制程序 / CLI from T-Troll/alienfx-tools |
-| `mappings/` | AA16250 开源映射包（CSV / JSON）/ AA16250 mapping pack |
-| `tests/studio-regression.mjs` | 回归测试（Windows + Node 18+）/ Regression tests |
-| `tests/device-binding.mjs` | 设备编号重排与适配接口测试（Windows + Node 18+）/ Device rebinding tests |
-| `tests/device-safety.mjs` | 设备识别、读取失败、写灯结果与适配灯珠清理测试（Windows + Node 18+）/ Device safety tests |
+| `双击启动 YMCC.cmd` | 启动入口，双击即可 / Main launcher |
+| `使用说明.html` | 图示说明 / Picture guide |
+| `app/Start-YMCC.cmd` | 旧启动脚本，功能相同 / Legacy launcher |
+| `app/机型适配工具.cmd` | 启动本软件并直接打开「适配」页 / Opens the Adapter tab |
+| `app/AlienFX-Studio.ps1` | 本地网页服务与灯效引擎 / Local web server and lighting engine |
+| `app/AlienFX-AA16250.ps1` | 底层点灯封装（三机型）/ Low-level lighting wrapper (three models) |
+| `app/studio_ui.html` | 网页界面 / Web UI |
+| `app/shortcut_profiles.json` | 8 套快捷键分色灯预设 / Shortcut presets |
+| `app/aa16250_zones.json` | 16 寸灯区映射 / AA16250 zone map |
+| `app/alienrgb-cli.exe` | 来自 T-Troll/alienfx-tools 的底层控制程序 / CLI from T-Troll/alienfx-tools |
+| `app/mappings/` | AA16250 开源映射包（CSV / JSON）/ AA16250 mapping pack |
+| `app/tests/studio-regression.mjs` | 回归测试（Windows + Node 18+）/ Regression tests |
+| `app/tests/device-binding.mjs` | 设备编号重排与适配接口测试（Windows + Node 18+）/ Device rebinding tests |
+| `app/tests/device-safety.mjs` | 设备识别、读取失败、写灯结果与适配灯珠清理测试（Windows + Node 18+）/ Device safety tests |
 | `LICENSE` / `THIRD_PARTY_NOTICES.md` | 许可证与第三方声明 / License and third-party notices |
 
 ## 致谢 / Credits

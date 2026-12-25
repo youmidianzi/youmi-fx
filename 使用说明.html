@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YMCC 使用说明 · 有米电子</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#06080d;color:#f1f5fb;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;min-height:100vh;display:flex;justify-content:center;padding:40px 24px}
+.wrap{width:100%;max-width:1180px}
+.head{display:flex;align-items:center;gap:16px;margin-bottom:8px}
+.head h1{font-size:28px;font-weight:600;letter-spacing:.02em}
+.head .sub{color:#95a3b8;font-size:14px;margin-top:4px}
+.brand{margin-left:auto;color:#5c687c;font-size:12px;letter-spacing:.14em}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:30px}
+.step{position:relative;border-radius:20px;padding:22px 20px 22px;background:linear-gradient(180deg,#101722,#0a0e15);border:1px solid rgba(255,255,255,.07);box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.step.next{border-color:rgba(75,228,214,.28)}
+.num{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;font-size:13px;font-weight:600;color:#06110f;background:linear-gradient(135deg,#d8f8ff,#4be4d6)}
+.art{height:150px;margin:14px 0 16px;border-radius:14px;background:radial-gradient(120% 100% at 50% 0%,rgba(75,228,214,.08),rgba(255,255,255,.015));border:1px solid rgba(255,255,255,.05);display:flex;align-items:center;justify-content:center}
+.step h2{font-size:17px;font-weight:600;margin-bottom:6px}
+.step p{font-size:13px;line-height:1.7;color:#95a3b8}
+.step p b{color:#f1f5fb;font-weight:600}
+.foot{margin-top:22px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.note{border-radius:16px;padding:16px 20px;background:rgba(15,20,30,.72);border:1px solid rgba(255,255,255,.06);font-size:13px;line-height:1.8;color:#95a3b8}
+.note b{color:#f1f5fb}
+.note .k{color:#4be4d6;font-weight:600}
+@media (max-width:900px){.steps{grid-template-columns:repeat(2,1fr)}.foot{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <svg viewBox="0 0 100 144.1" width="26" height="37">
+        <defs>
+          <linearGradient id="gGrad" x1="15%" y1="0%" x2="85%" y2="100%">
+            <stop offset="0%" stop-color="#d8f8ff"/>
+            <stop offset="48%" stop-color="#4be4d6"/>
+            <stop offset="100%" stop-color="#7c6bff"/>
+          </linearGradient>
+        </defs>
+        <path fill-rule="evenodd" d="M50.0 0.0 C56.2 0.0 63.5 1.9 68.6 3.7 C73.7 5.5 77.3 8.5 80.4 10.8 C83.5 13.2 85.4 15.6 87.3 18.0 C89.2 20.4 90.6 22.8 91.9 25.2 C93.2 27.6 94.2 29.9 95.2 32.3 C96.1 34.8 96.9 37.3 97.5 39.7 C98.0 42.1 98.3 44.5 98.6 46.9 C98.9 49.3 98.9 51.7 99.1 54.0 C99.3 56.4 99.6 58.8 99.8 61.2 C99.9 63.6 100.0 65.9 100.0 68.4 C100.0 70.8 99.8 73.3 99.5 75.8 C99.3 78.2 99.2 80.5 98.6 82.9 C98.1 85.3 97.1 87.7 96.3 90.1 C95.5 92.5 94.6 94.8 93.5 97.2 C92.5 99.6 91.2 102.0 89.8 104.4 C88.5 106.8 86.8 109.4 85.2 111.8 C83.7 114.2 82.2 116.6 80.6 118.9 C79.0 121.3 77.3 123.7 75.5 126.1 C73.7 128.5 72.1 130.9 69.8 133.3 C67.4 135.6 64.7 138.6 61.4 140.4 C58.1 142.2 53.8 144.1 50.0 144.1 C46.2 144.1 41.9 142.2 38.6 140.4 C35.3 138.6 32.6 135.6 30.2 133.3 C27.9 130.9 26.3 128.5 24.5 126.1 C22.7 123.7 21.0 121.3 19.4 118.9 C17.8 116.6 16.3 114.2 14.8 111.8 C13.2 109.4 11.5 106.8 10.2 104.4 C8.8 102.0 7.5 99.6 6.5 97.2 C5.4 94.8 4.5 92.5 3.7 90.1 C2.9 87.7 1.9 85.3 1.4 82.9 C0.8 80.5 0.7 78.2 0.5 75.8 C0.2 73.3 0.0 70.8 0.0 68.4 C-0.0 65.9 0.1 63.6 0.2 61.2 C0.4 58.8 0.7 56.4 0.9 54.0 C1.1 51.7 1.1 49.3 1.4 46.9 C1.7 44.5 2.0 42.1 2.5 39.7 C3.1 37.3 3.9 34.8 4.8 32.3 C5.8 29.9 6.8 27.6 8.1 25.2 C9.4 22.8 10.8 20.4 12.7 18.0 C14.6 15.6 16.5 13.2 19.6 10.8 C22.7 8.5 26.3 5.5 31.4 3.7 C36.5 1.9 43.8 0.0 50.0 0.0 Z M10.2 74.1 C9.7 74.5 8.3 75.5 7.8 76.2 C7.4 76.9 7.7 77.6 7.6 78.3 C7.6 79.0 7.5 79.7 7.6 80.4 C7.7 81.1 7.9 81.8 8.1 82.5 C8.2 83.1 8.4 83.8 8.6 84.5 C8.7 85.2 8.9 85.9 9.2 86.6 C9.5 87.3 10.0 88.0 10.4 88.7 C10.7 89.4 11.0 90.1 11.3 90.8 C11.7 91.5 12.0 92.1 12.5 92.8 C12.9 93.5 13.5 94.2 14.1 94.9 C14.7 95.6 15.2 96.3 15.9 97.0 C16.7 97.7 17.8 98.4 18.7 99.1 C19.6 99.8 20.1 100.5 21.2 101.2 C22.4 101.8 23.9 102.5 25.6 103.2 C27.4 103.9 29.1 105.0 31.6 105.3 C34.1 105.7 39.1 105.7 40.6 105.3 C42.2 105.0 40.9 103.9 40.6 103.2 C40.4 102.5 39.7 101.8 39.3 101.2 C38.8 100.5 38.5 99.8 38.1 99.1 C37.7 98.4 37.4 97.7 37.0 97.0 C36.5 96.3 35.8 95.6 35.3 94.9 C34.8 94.2 34.5 93.5 34.0 92.8 C33.4 92.1 32.7 91.5 32.1 90.8 C31.5 90.1 31.1 89.4 30.5 88.7 C29.9 88.0 29.1 87.3 28.4 86.6 C27.7 85.9 27.1 85.2 26.3 84.5 C25.6 83.8 24.7 83.1 23.8 82.5 C22.9 81.8 21.9 81.1 21.0 80.4 C20.1 79.7 19.6 79.0 18.5 78.3 C17.4 77.6 15.6 76.9 14.3 76.2 C13.0 75.5 11.5 74.5 10.8 74.1 C10.2 73.8 10.7 73.8 10.2 74.1 Z M89.8 74.1 C90.3 74.5 91.7 75.5 92.2 76.2 C92.6 76.9 92.3 77.6 92.4 78.3 C92.4 79.0 92.5 79.7 92.4 80.4 C92.3 81.1 92.1 81.8 91.9 82.5 C91.8 83.1 91.6 83.8 91.5 84.5 C91.3 85.2 91.1 85.9 90.8 86.6 C90.5 87.3 90.0 88.0 89.6 88.7 C89.3 89.4 89.0 90.1 88.7 90.8 C88.3 91.5 88.0 92.1 87.5 92.8 C87.1 93.5 86.5 94.2 85.9 94.9 C85.3 95.6 84.8 96.3 84.1 97.0 C83.3 97.7 82.2 98.4 81.3 99.1 C80.4 99.8 79.9 100.5 78.8 101.2 C77.6 101.8 76.1 102.5 74.4 103.2 C72.6 103.9 70.9 105.0 68.4 105.3 C65.9 105.7 60.9 105.7 59.4 105.3 C57.8 105.0 59.1 103.9 59.4 103.2 C59.6 102.5 60.3 101.8 60.7 101.2 C61.2 100.5 61.5 99.8 61.9 99.1 C62.3 98.4 62.6 97.7 63.0 97.0 C63.5 96.3 64.2 95.6 64.7 94.9 C65.2 94.2 65.5 93.5 66.0 92.8 C66.6 92.1 67.3 91.5 67.9 90.8 C68.5 90.1 68.9 89.4 69.5 88.7 C70.1 88.0 70.9 87.3 71.6 86.6 C72.3 85.9 72.9 85.2 73.7 84.5 C74.4 83.8 75.3 83.1 76.2 82.5 C77.1 81.8 78.1 81.1 79.0 80.4 C79.9 79.7 80.4 79.0 81.5 78.3 C82.6 77.6 84.4 76.9 85.7 76.2 C87.0 75.5 88.5 74.5 89.2 74.1 C89.8 73.8 89.3 73.8 89.8 74.1 Z" fill="url(#gGrad)"/>
+      </svg>
+    <div><h1>YMCC 使用说明</h1><div class="sub">有米控制中心 · 只要记住一个文件：<b style="color:#f1f5fb">双击启动 YMCC</b></div></div>
+    <div class="brand">有米电子 · youmidianzi.com</div>
+  </div>
+
+  <div class="steps">
+    <div class="step">
+      <span class="num">1</span>
+      <div class="art">
+        <svg width="190" height="120" viewBox="0 0 190 120" aria-hidden="true">
+          <rect x="18" y="22" width="70" height="80" rx="8" fill="#0f1622" stroke="rgba(255,255,255,.18)"/>
+          <path d="M46 22v80M60 22v80" stroke="rgba(255,255,255,.10)"/>
+          <rect x="42" y="50" width="22" height="22" rx="3" fill="#141d2b" stroke="#4be4d6" stroke-opacity=".7"/>
+          <path d="M53 55v12M49 63l4 4 4-4" stroke="#4be4d6" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+          <text x="53" y="94" fill="#95a3b8" font-size="9" text-anchor="middle">.zip</text>
+          <path d="M96 62h22m-6-6 6 6-6 6" stroke="#4be4d6" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M128 36h20l6 7h22a4 4 0 0 1 4 4v50a4 4 0 0 1-4 4h-48a4 4 0 0 1-4-4V40a4 4 0 0 1 4-4z" fill="#0f1622" stroke="rgba(255,255,255,.18)"/>
+          <rect x="128" y="57" width="52" height="28" rx="4" fill="rgba(75,228,214,.12)" stroke="#4be4d6" stroke-opacity=".6"/>
+          <text x="154" y="68.5" fill="#d8f8ff" font-size="7.5" text-anchor="middle">双击启动</text>
+          <text x="154" y="79.5" fill="#d8f8ff" font-size="7.5" text-anchor="middle">YMCC</text>
+        </svg>
+      </div>
+      <h2>先解压</h2>
+      <p>右键压缩包，选「<b>全部解压</b>」。不要在压缩包里直接双击。</p>
+    </div>
+
+    <div class="step">
+      <span class="num">2</span>
+      <div class="art">
+        <svg width="190" height="120" viewBox="0 0 190 120" aria-hidden="true">
+          <rect x="22" y="16" width="146" height="90" rx="8" fill="#0f1622" stroke="rgba(255,255,255,.18)"/>
+          <path d="M22 30h146" stroke="rgba(255,255,255,.10)"/>
+          <circle cx="31" cy="23" r="2" fill="rgba(255,255,255,.25)"/><circle cx="38" cy="23" r="2" fill="rgba(255,255,255,.25)"/>
+          <rect x="36" y="44" width="118" height="26" rx="6" fill="rgba(75,228,214,.10)" stroke="#4be4d6" stroke-opacity=".75"/>
+          <rect x="44" y="51" width="9" height="12" rx="1.5" fill="none" stroke="#d8f8ff" stroke-opacity=".8"/>
+          <text x="60" y="61" fill="#eafcff" font-size="10">双击启动 YMCC.cmd</text>
+          <rect x="36" y="78" width="52" height="6" rx="3" fill="rgba(255,255,255,.07)"/>
+          <rect x="36" y="90" width="40" height="6" rx="3" fill="rgba(255,255,255,.05)"/>
+          <path d="M138 71l0 20 5-5 4 8 4-2-4-8 7 0z" fill="#f1f5fb" stroke="#06080d" stroke-width="1"/>
+          <path d="M130 80a9 9 0 0 0 4 8" stroke="#4be4d6" stroke-width="1.4" fill="none" stroke-linecap="round" opacity=".8"/>
+        </svg>
+      </div>
+      <h2>双击启动</h2>
+      <p>打开解压后的文件夹，双击「<b>双击启动 YMCC</b>」。</p>
+    </div>
+
+    <div class="step">
+      <span class="num">3</span>
+      <div class="art">
+        <svg width="190" height="120" viewBox="0 0 190 120" aria-hidden="true">
+          <rect x="22" y="16" width="146" height="90" rx="8" fill="#0f1622" stroke="rgba(255,255,255,.18)"/>
+          <path d="M22 32h146" stroke="rgba(255,255,255,.10)"/>
+          <rect x="40" y="20" width="80" height="8" rx="4" fill="rgba(255,255,255,.06)"/>
+          <text x="46" y="26.5" fill="#95a3b8" font-size="6.5">127.0.0.1:18751</text>
+          <g transform="translate(36,42) scale(0.11)">
+        <defs>
+          <linearGradient id="gGrad" x1="15%" y1="0%" x2="85%" y2="100%">
+            <stop offset="0%" stop-color="#d8f8ff"/>
+            <stop offset="48%" stop-color="#4be4d6"/>
+            <stop offset="100%" stop-color="#7c6bff"/>
+          </linearGradient>
+        </defs>
+        <path fill-rule="evenodd" d="M50.0 0.0 C56.2 0.0 63.5 1.9 68.6 3.7 C73.7 5.5 77.3 8.5 80.4 10.8 C83.5 13.2 85.4 15.6 87.3 18.0 C89.2 20.4 90.6 22.8 91.9 25.2 C93.2 27.6 94.2 29.9 95.2 32.3 C96.1 34.8 96.9 37.3 97.5 39.7 C98.0 42.1 98.3 44.5 98.6 46.9 C98.9 49.3 98.9 51.7 99.1 54.0 C99.3 56.4 99.6 58.8 99.8 61.2 C99.9 63.6 100.0 65.9 100.0 68.4 C100.0 70.8 99.8 73.3 99.5 75.8 C99.3 78.2 99.2 80.5 98.6 82.9 C98.1 85.3 97.1 87.7 96.3 90.1 C95.5 92.5 94.6 94.8 93.5 97.2 C92.5 99.6 91.2 102.0 89.8 104.4 C88.5 106.8 86.8 109.4 85.2 111.8 C83.7 114.2 82.2 116.6 80.6 118.9 C79.0 121.3 77.3 123.7 75.5 126.1 C73.7 128.5 72.1 130.9 69.8 133.3 C67.4 135.6 64.7 138.6 61.4 140.4 C58.1 142.2 53.8 144.1 50.0 144.1 C46.2 144.1 41.9 142.2 38.6 140.4 C35.3 138.6 32.6 135.6 30.2 133.3 C27.9 130.9 26.3 128.5 24.5 126.1 C22.7 123.7 21.0 121.3 19.4 118.9 C17.8 116.6 16.3 114.2 14.8 111.8 C13.2 109.4 11.5 106.8 10.2 104.4 C8.8 102.0 7.5 99.6 6.5 97.2 C5.4 94.8 4.5 92.5 3.7 90.1 C2.9 87.7 1.9 85.3 1.4 82.9 C0.8 80.5 0.7 78.2 0.5 75.8 C0.2 73.3 0.0 70.8 0.0 68.4 C-0.0 65.9 0.1 63.6 0.2 61.2 C0.4 58.8 0.7 56.4 0.9 54.0 C1.1 51.7 1.1 49.3 1.4 46.9 C1.7 44.5 2.0 42.1 2.5 39.7 C3.1 37.3 3.9 34.8 4.8 32.3 C5.8 29.9 6.8 27.6 8.1 25.2 C9.4 22.8 10.8 20.4 12.7 18.0 C14.6 15.6 16.5 13.2 19.6 10.8 C22.7 8.5 26.3 5.5 31.4 3.7 C36.5 1.9 43.8 0.0 50.0 0.0 Z M10.2 74.1 C9.7 74.5 8.3 75.5 7.8 76.2 C7.4 76.9 7.7 77.6 7.6 78.3 C7.6 79.0 7.5 79.7 7.6 80.4 C7.7 81.1 7.9 81.8 8.1 82.5 C8.2 83.1 8.4 83.8 8.6 84.5 C8.7 85.2 8.9 85.9 9.2 86.6 C9.5 87.3 10.0 88.0 10.4 88.7 C10.7 89.4 11.0 90.1 11.3 90.8 C11.7 91.5 12.0 92.1 12.5 92.8 C12.9 93.5 13.5 94.2 14.1 94.9 C14.7 95.6 15.2 96.3 15.9 97.0 C16.7 97.7 17.8 98.4 18.7 99.1 C19.6 99.8 20.1 100.5 21.2 101.2 C22.4 101.8 23.9 102.5 25.6 103.2 C27.4 103.9 29.1 105.0 31.6 105.3 C34.1 105.7 39.1 105.7 40.6 105.3 C42.2 105.0 40.9 103.9 40.6 103.2 C40.4 102.5 39.7 101.8 39.3 101.2 C38.8 100.5 38.5 99.8 38.1 99.1 C37.7 98.4 37.4 97.7 37.0 97.0 C36.5 96.3 35.8 95.6 35.3 94.9 C34.8 94.2 34.5 93.5 34.0 92.8 C33.4 92.1 32.7 91.5 32.1 90.8 C31.5 90.1 31.1 89.4 30.5 88.7 C29.9 88.0 29.1 87.3 28.4 86.6 C27.7 85.9 27.1 85.2 26.3 84.5 C25.6 83.8 24.7 83.1 23.8 82.5 C22.9 81.8 21.9 81.1 21.0 80.4 C20.1 79.7 19.6 79.0 18.5 78.3 C17.4 77.6 15.6 76.9 14.3 76.2 C13.0 75.5 11.5 74.5 10.8 74.1 C10.2 73.8 10.7 73.8 10.2 74.1 Z M89.8 74.1 C90.3 74.5 91.7 75.5 92.2 76.2 C92.6 76.9 92.3 77.6 92.4 78.3 C92.4 79.0 92.5 79.7 92.4 80.4 C92.3 81.1 92.1 81.8 91.9 82.5 C91.8 83.1 91.6 83.8 91.5 84.5 C91.3 85.2 91.1 85.9 90.8 86.6 C90.5 87.3 90.0 88.0 89.6 88.7 C89.3 89.4 89.0 90.1 88.7 90.8 C88.3 91.5 88.0 92.1 87.5 92.8 C87.1 93.5 86.5 94.2 85.9 94.9 C85.3 95.6 84.8 96.3 84.1 97.0 C83.3 97.7 82.2 98.4 81.3 99.1 C80.4 99.8 79.9 100.5 78.8 101.2 C77.6 101.8 76.1 102.5 74.4 103.2 C72.6 103.9 70.9 105.0 68.4 105.3 C65.9 105.7 60.9 105.7 59.4 105.3 C57.8 105.0 59.1 103.9 59.4 103.2 C59.6 102.5 60.3 101.8 60.7 101.2 C61.2 100.5 61.5 99.8 61.9 99.1 C62.3 98.4 62.6 97.7 63.0 97.0 C63.5 96.3 64.2 95.6 64.7 94.9 C65.2 94.2 65.5 93.5 66.0 92.8 C66.6 92.1 67.3 91.5 67.9 90.8 C68.5 90.1 68.9 89.4 69.5 88.7 C70.1 88.0 70.9 87.3 71.6 86.6 C72.3 85.9 72.9 85.2 73.7 84.5 C74.4 83.8 75.3 83.1 76.2 82.5 C77.1 81.8 78.1 81.1 79.0 80.4 C79.9 79.7 80.4 79.0 81.5 78.3 C82.6 77.6 84.4 76.9 85.7 76.2 C87.0 75.5 88.5 74.5 89.2 74.1 C89.8 73.8 89.3 73.8 89.8 74.1 Z" fill="url(#gGrad)"/>
+      </g>
+          <text x="52" y="53" fill="#f1f5fb" font-size="9" font-weight="600">YMCC</text>
+          <rect x="128" y="44" width="28" height="10" rx="5" fill="rgba(242,95,92,.14)" stroke="rgba(242,95,92,.5)"/>
+          <text x="142" y="51.5" fill="#ffb9b7" font-size="6" text-anchor="middle">一键退出</text>
+          <rect x="36" y="64" width="118" height="32" rx="6" fill="#0b111a" stroke="rgba(255,255,255,.08)"/>
+          <g fill="#4be4d6">
+            <rect x="44" y="70" width="10" height="8" rx="2" opacity=".9"/><rect x="57" y="70" width="10" height="8" rx="2" opacity=".6"/><rect x="70" y="70" width="10" height="8" rx="2" opacity=".4"/>
+            <rect x="44" y="82" width="10" height="8" rx="2" opacity=".5"/><rect x="57" y="82" width="10" height="8" rx="2" opacity=".85"/><rect x="70" y="82" width="10" height="8" rx="2" opacity=".55"/>
+          </g>
+          <g fill="#7c6bff">
+            <rect x="96" y="70" width="10" height="8" rx="2" opacity=".7"/><rect x="109" y="70" width="10" height="8" rx="2" opacity=".45"/><rect x="122" y="70" width="10" height="8" rx="2" opacity=".8"/>
+            <rect x="96" y="82" width="36" height="8" rx="2" opacity=".35"/>
+          </g>
+        </svg>
+      </div>
+      <h2>页面打开</h2>
+      <p>浏览器会自动打开 YMCC 页面，就可以开始调灯了。用完点右上角「<b>一键退出</b>」。</p>
+    </div>
+
+    <div class="step next">
+      <span class="num">4</span>
+      <div class="art">
+        <svg width="190" height="120" viewBox="0 0 190 120" aria-hidden="true">
+          <path d="M124 34c-4-12-18-18-30-14-9 3-15 9-17 16" stroke="#4be4d6" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+          <path d="M72 30l5 7 6-6" stroke="#4be4d6" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="52" y="40" width="86" height="26" rx="6" fill="#0f1622" stroke="#4be4d6" stroke-opacity=".75"/>
+          <text x="95" y="56.5" fill="#eafcff" font-size="9" text-anchor="middle">双击启动 YMCC</text>
+          <path d="M124 62l0 18 4.5-4.5 3.6 7.2 3.6-1.8-3.6-7.2 6.3 0z" fill="#f1f5fb" stroke="#06080d" stroke-width="1"/>
+          <text x="95" y="100" fill="#95a3b8" font-size="9" text-anchor="middle">第二天 · 同一个文件</text>
+        </svg>
+      </div>
+      <h2>第二天再用</h2>
+      <p>回到这个文件夹，<b>再双击一次</b>「双击启动 YMCC」，页面会重新打开。</p>
+    </div>
+  </div>
+
+  <div class="foot" style="margin-top:14px">
+    <div class="note"><span class="k">彩虹波动（原版）</span> 在「模式」页下方。键盘、触摸板、后边灯条、外星人头 logo、风扇灯各有一个开关，打开哪个分区，哪个分区就开始播放 AWCC 里的原版彩虹波动。速度（快 / 中 / 慢，默认中）对所有打开的分区共用，改速度会让打开的分区一起重新开始。点「同步」让所有打开的分区同时从头开始。关掉一个分区时，它回到 YMCC 上次写下的颜色（YMCC 没写过时为黑色），其它分区继续流动。下方会显示是否已发送。目前只支持 Alienware 16 Area-51，这台电脑没有的分区不会显示。打开分区前会先停止 YMCC 正在运行的灯效；之后在 YMCC 里改某个分区的颜色，只会结束那个分区的彩虹。点「一键退出」后，彩虹会继续播放；要用 AWCC 时，请在 AWCC 里重新应用你的主题。</div>
+  </div>
+
+  <div class="foot">
+    <div class="note"><span class="k">已经开着？</span> 再双击「双击启动 YMCC」只会打开页面，不会重复启动。</div>
+    <div class="note"><span class="k">想用回 AWCC？</span> 先在页面点「一键退出」。灯光会停在 YMCC 最后写下的颜色，请在 AWCC 里重新应用你的主题。</div>
+  </div>
+</div>
+</body>
+</html>
