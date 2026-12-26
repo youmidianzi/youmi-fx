@@ -363,7 +363,7 @@ function Add-WriteReason([string]$why) { if ($why -and -not $script:WriteReport.
 function Test-TargetsAvailable {
     [void](Update-DeviceBinding)
     $kMissing = [int]$script:KbdDev -lt 0
-    $cMissing = $script:HasChassis -and [int]$script:AA16250ChassisDev -lt 0
+    $cMissing = $script:Mode -ne 'shortcuts' -and $script:HasChassis -and [int]$script:AA16250ChassisDev -lt 0
     if (-not $script:DeviceReadOk -or ($kMissing -and (-not $script:HasChassis -or $cMissing))) { Register-WriteOutcome 0 0 1 }
     elseif ($kMissing -or $cMissing) { Register-WriteOutcome 0 0 1 }
 }
@@ -383,14 +383,97 @@ function Register-WriteOutcome([int]$requested, [int]$written, [int]$unbound) {
     if ($unbound -gt 0) { $script:WriteReport.failed = $true; Add-WriteReason (Get-UnboundReason) }
 }
 
-function Send-Frame($f, [switch]$Force, [switch]$AllKeyboard) {
+# 只给已识别的 16 寸内置键盘发送临时颜色。按 AlienRGB_SDK 的 V5 SetMultiColor 格式，
+# 把 15 个灯位放入一个 64 字节报文，整帧只有一个结束和一个提交。
+function New-GameKeyReports($items) {
+    $reports = New-Object System.Collections.ArrayList
+    [void]$reports.Add((New-RainbowReport @(0xCC,0x94)))
+    [void]$reports.Add((New-RainbowReport @(0xCC,0x93)))
+    $seen = @{}
+    $offset = 64
+    foreach ($it in $items) {
+        $id = [int]$it[1]
+        if ($it.Count -ne 5 -or $it[0] -ne 1 -or $id -notin $KbdIds -or $seen.ContainsKey($id)) { throw '键盘灯位无效' }
+        $seen[$id] = $true
+        if ($offset -eq 64) {
+            $packet = New-RainbowReport @(0xCC,0x8C,0x02)
+            [void]$reports.Add($packet)
+            $offset = 4
+        }
+        $packet[$offset] = [byte]($id + 1)
+        for ($i=1; $i -le 3; $i++) { $packet[$offset+$i] = [byte]$it[$i+1] }
+        $offset += 4
+    }
+    if (!$seen.Count) { throw '没有键盘灯位' }
+    [void]$reports.Add((New-RainbowReport @(0xCC,0x8C,0x13)))
+    [void]$reports.Add((New-RainbowReport @(0xCC,0x8B,1,255)))
+    Test-RainbowKeyboardReports $reports
+    return ,$reports
+}
+
+function Invoke-GameLights($items, $play, [bool]$clear) {
+    $keys = New-Object System.Collections.ArrayList
+    $other = New-Object System.Collections.ArrayList
+    foreach ($it in $items) {
+        if ($it[0] -eq 1) { [void]$keys.Add($it) } else { [void]$other.Add($it) }
+    }
+    $watch = [Diagnostics.Stopwatch]::StartNew()
+    if ($keys.Count -and !$play.fallback -and $script:DeviceProfileId -eq 'a51' -and
+        !$script:DryRun -and !$script:DeviceBindLocked -and $script:KbdDev -ge 0 -and
+        $script:AA16250Cli -like '*.exe' -and !$script:RainbowOn['keyboard']) {
+        try {
+            # 只在本次短动画内复用已经核实的接口。编号变化后必须重新匹配。
+            if (!$play.device -or $play.device.Index -ne $script:KbdDev) {
+                $play.device = Resolve-RainbowKeyboard
+            }
+            $dev = $play.device
+            if (!$dev.Supported -or !$dev.Path -or $dev.Index -ne $script:KbdDev) { throw '键盘接口未匹配' }
+            $packets = New-GameKeyReports $keys
+            if (!$script:AA16250KbdGlobalCleared -or ($clear -and !$play.started)) {
+                if (!(Get-RainbowTestHid)) {
+                    $null = & $script:AA16250Cli ("setglobal={0},0,1" -f $dev.Index) 2>&1
+                    if ($LASTEXITCODE -ne 0) { throw '未能切换到静态灯色' }
+                }
+                $script:AA16250KbdGlobalCleared = $true
+            }
+            foreach ($packet in $packets) {
+                if (!(Send-RainbowReport $dev.Path $packet)) { throw '整帧发送失败' }
+            }
+            if (!$play.started) { Write-StudioLog ("[游戏] 键盘整帧提交：{0} 灯，{1} 个颜色包，1 次提交" -f $keys.Count, ($packets.Count-4)) }
+            $play.started = $true
+        } catch {
+            $play.fallback = $true
+            Write-StudioLog "[游戏] 键盘回退至兼容写入：$_"
+            if (Update-DeviceBinding -Force) { throw '设备变更，本次灯效中止' }
+        }
+        if (!$play.fallback) {
+            if ($other.Count) {
+                $r = Invoke-AA16250Lights -Items $other -Tag 'game-body'
+                $r.Count += $keys.Count
+                $r.Ms = $watch.ElapsedMilliseconds
+                return $r
+            }
+            return [pscustomobject]@{ ExitCode=0; Count=$keys.Count; Ms=$watch.ElapsedMilliseconds; Output='' }
+        }
+    }
+    if ($keys.Count -and $play.first) { Write-StudioLog "[游戏] 键盘兼容写入：$($script:DeviceProfileId)" }
+    # 兼容路径让各行交错到达，不再先写完整第一行再写第二行。
+    $ordered = New-Object System.Collections.ArrayList
+    foreach ($it in ($keys | Sort-Object { ([int]$_[1] * 37) % 137 })) { [void]$ordered.Add($it) }
+    foreach ($it in $other) { [void]$ordered.Add($it) }
+    return Invoke-AA16250Lights -Items $ordered -DryRun:$script:DryRun -ForceClearKbdGlobal:$clear -Tag 'game'
+}
+
+function Send-Frame($f, [switch]$Force, [switch]$AllKeyboard, [switch]$KeyboardOnly, $GamePlay = $null) {
     if (Update-DeviceBinding) { $Force = $true }   # 编号变了：整帧重发到新编号
     $items = New-Object System.Collections.ArrayList
     foreach ($l in $AllLights) {
+        if ($KeyboardOnly -and [int]$l[0] -ne 1) { continue }
         $k = "$($l[0]):$($l[1])"
+        if ($GamePlay -and !$GamePlay.targets.ContainsKey($k)) { continue }
         $c = $f[$k]
         $s = $script:Sent[$k]
-        if ($Force -or $null -eq $s -or $s[0] -ne $c[0] -or $s[1] -ne $c[1] -or $s[2] -ne $c[2]) {
+        if ($Force -or ($GamePlay -and $GamePlay.first) -or $null -eq $s -or $s[0] -ne $c[0] -or $s[1] -ne $c[1] -or $s[2] -ne $c[2]) {
             [void]$items.Add(@($l[0], $l[1], $c[0], $c[1], $c[2]))
         }
     }
@@ -399,7 +482,7 @@ function Send-Frame($f, [switch]$Force, [switch]$AllKeyboard) {
         $keepItems = New-Object System.Collections.ArrayList
         foreach ($it in $items) {
             $drop = $false
-            if ([int]$it[0] -eq 1 -and $script:RainbowOn['keyboard']) {
+            if ([int]$it[0] -eq 1 -and $script:RainbowOn['keyboard'] -and -not $KeyboardOnly) {
                 $prevK = $script:Frame["1:$([int]$it[1])"]
                 if ($null -ne $prevK -and [int]$prevK[0] -eq [int]$it[2] -and [int]$prevK[1] -eq [int]$it[3] -and [int]$prevK[2] -eq [int]$it[4]) { $drop = $true }
             }
@@ -445,6 +528,7 @@ function Send-Frame($f, [switch]$Force, [switch]$AllKeyboard) {
         elseif ([int]$it[0] -eq 0 -and [int]$script:AA16250ChassisDev -lt 0) { $unbound++ }
     }
     $cliItems = $items
+    $rbw = $null
     if ($script:RainbowStarted -and $items.Count -gt 0) {
         # YMCC 启动过分区彩虹：只结束这次写到的分区；键盘被清掉时整套重发键盘，机身分区由彩虹上传写成静态颜色
         $rbw = Clear-RainbowBeforeWrite $items $f
@@ -470,7 +554,13 @@ function Send-Frame($f, [switch]$Force, [switch]$AllKeyboard) {
         }
     }
     try {
-        $r = Invoke-AA16250Lights -Items $cliItems -DryRun:$script:DryRun -ForceClearKbdGlobal:(($Force -or $script:ModeDirty) -and -not ($AllKeyboard -and -not $Force)) -Tag 'studio'
+        $clearGlobal = ($Force -or $script:ModeDirty) -and -not ($AllKeyboard -and -not $Force)
+        if ($KeyboardOnly -and $rbw.KeyboardCleared) { $clearGlobal = $false }
+        if ($GamePlay) {
+            $r = Invoke-GameLights $cliItems $GamePlay $clearGlobal
+        } else {
+            $r = Invoke-AA16250Lights -Items $cliItems -DryRun:$script:DryRun -ForceClearKbdGlobal:$clearGlobal -Tag 'studio'
+        }
     } catch {
         $r = @{ ExitCode = -1; Count = $items.Count; Ms = 0; Output = "$_" }
     }
@@ -496,10 +586,91 @@ function Add-EventLog([string]$text) {
     $script:LastEvent = $e
 }
 
-function New-RuleFx([string]$label, $rule, [string]$source) {
+# 游戏页和真实对局共用事件节奏。分区、主色和时长取自用户规则。
+$GameRhythms = @{}
+foreach ($group in @(
+    @{name='强光衰减'; events='flashbang bomb_exploded'},
+    @{name='心跳警报'; events='low_hp low_mana'},
+    @{name='急促警报'; events='bomb_planted respawn_soon hit'},
+    @{name='连击递强'; events='killstreak multikill first_blood ace ult_unlock'},
+    @{name='点亮回落'; events='kill assist turret dragon herald horde baron roshan inhib'},
+    @{name='渐亮确认'; events='bomb_defused respawn round_win victory day level_up'},
+    @{name='渐暗退场'; events='round_loss defeat night dead'}
+)) { foreach ($eventKey in $group.events.Split(' ')) { $GameRhythms[$eventKey]=$group.name } }
+
+function Get-GameSteps([string]$style, [int]$n, [int]$hold) {
+    if (!$n) { return @{ level=1; ms=0 } }
+    if ($style -eq '强光衰减') {
+        # 一次冲击，随后只降低亮度。旧版三闪改为三段余辉，避免黑白反复跳变。
+        for ($i=0; $i -lt $n; $i++) {
+            @{ level=[math]::Pow(0.36,$i); ms=$hold }
+        }
+        return
+    }
+    for ($i=0; $i -lt $n; $i++) {
+        $gap = 0.42
+        switch ($style) {
+            '心跳警报' {
+                if ($i % 2 -eq 0) { @{level=1; ms=$hold*0.44}; $gap=0.32 }
+                else { @{level=0.72; ms=$hold*0.86}; $gap=1.2 }
+            }
+            '急促警报' { @{level=1; ms=$hold*0.48}; $gap=0.62 }
+            '连击递强' { @{level=(0.32+0.68*($i+1)/$n); ms=$hold}; $gap=0.5 }
+            '点亮回落' { @{level=1; ms=$hold*0.48}; @{level=0.28; ms=$hold*0.52} }
+            '渐亮确认' { @{level=0.26; ms=$hold*0.3}; @{level=1; ms=$hold*0.7} }
+            '渐暗退场' { @{level=1; ms=$hold*0.32}; @{level=0.42; ms=$hold*0.35}; @{level=0.1; ms=$hold*0.33} }
+            default { @{level=1; ms=$hold} }
+        }
+        if ($i+1 -lt $n) { @{level=0; ms=$hold*$gap} }
+    }
+}
+
+function Invoke-GameEffect($fx, $before, $codes, $n, $hold) {
+    $play = @{ targets=@{}; fallback=$false; started=$false }
+    foreach ($z in $fx.zones) {
+        foreach ($l in $ZoneLights[$z]) {
+            if ($script:AA16250KeyboardOnly -and $l[0] -ne 1) { continue }
+            $play.targets["$($l[0]):$($l[1])"]=$true
+        }
+    }
+    foreach ($l in $ZoneLights['power']) { $play.targets.Remove("$($l[0]):$($l[1])") }
+    if (!$play.targets.Count) {
+        $script:WriteReport.failed = $true
+        Add-WriteReason '当前机型没有可用的游戏灯区，请选择键盘灯区'
+        [void]$codes.Add(1)
+        return
+    }
+    $style = $GameRhythms[$fx.eventId]
+    $first = $true
+    try {
+        foreach ($step in (Get-GameSteps $style $n $hold)) {
+            $frameNow = Copy-Frame $before
+            $rgb = Scale-Rgb $fx.rgb $step.level
+            foreach ($k in $play.targets.Keys) { $frameNow[$k]=$rgb }
+            $clock = [Diagnostics.Stopwatch]::StartNew()
+            $play.first = $first
+            $r = Send-Frame $frameNow -GamePlay $play
+            $first = $false
+            [void]$codes.Add($r.ExitCode)
+            if ($r.ExitCode -ne 0) { break }
+            # 发送耗时计入持续时长，避免每一拍再叠加进程启动时间。
+            $rest = [int]$step.ms - $clock.ElapsedMilliseconds
+            if ($step.ms -gt 0) { $rest = [math]::Max([long]$rest, [long]([math]::Min(45.0, [double]$step.ms))) }
+            if ($rest -gt 0) { Start-Sleep -Milliseconds $rest }
+        }
+    } finally {
+        if ($n -gt 0) {
+            $play.first = $false
+            $r = Send-Frame $before -GamePlay $play
+            [void]$codes.Add($r.ExitCode)
+        }
+    }
+}
+
+function New-RuleFx([string]$label, $rule, [string]$source, [string]$eventId = '') {
     $zones = @($rule.zones | ForEach-Object { [string]$_ })
     if ($zones.Count -eq 0) { $zones = @('all') }
-    return @{ label = $label; zones = $zones; rgb = (ConvertTo-Rgb ([string]$rule.color)); flashes = [int]$rule.flashes; holdMs = [int]$rule.holdMs; source = $source }
+    return @{ eventId = $eventId; label = $label; zones = $zones; rgb = (ConvertTo-Rgb ([string]$rule.color)); flashes = [int]$rule.flashes; holdMs = [int]$rule.holdMs; source = $source }
 }
 
 function Invoke-Fx($fx) {
@@ -507,13 +678,17 @@ function Invoke-Fx($fx) {
     if ($script:DeathRun) { throw '阵亡动画播放中，请稍后再试' }
     $before = Copy-Frame $script:Frame
     $codes = New-Object System.Collections.ArrayList
-    $lit = Copy-Frame $before
-    foreach ($z in $fx.zones) { Set-FrameZone $lit $z $fx.rgb }
-    $dark = Copy-Frame $before
-    foreach ($z in $fx.zones) { Set-FrameZone $dark $z @(0,0,0) }
+    if (!$fx.eventId) {
+        $lit = Copy-Frame $before
+        foreach ($z in $fx.zones) { Set-FrameZone $lit $z $fx.rgb }
+        $dark = Copy-Frame $before
+        foreach ($z in $fx.zones) { Set-FrameZone $dark $z @(0,0,0) }
+    }
     $hold = [math]::Max(0, [math]::Min(5000, [int]$fx.holdMs))
     $n = [math]::Max(0, [math]::Min(10, [int]$fx.flashes))
-    if ($n -le 0) {
+    if ($fx.eventId) {
+        Invoke-GameEffect $fx $before $codes $n $hold
+    } elseif ($n -le 0) {
         $r = Send-Frame $lit; [void]$codes.Add($r.ExitCode)
     } else {
         for ($i = 0; $i -lt $n; $i++) {
@@ -1850,7 +2025,7 @@ function Invoke-LolEvent([string]$ev, [string]$detail) {
         $script:Lol.lastBaseKey = ''
         return
     }
-    $script:FxQueue.Enqueue((New-RuleFx $label $rule 'lol_live'))
+    $script:FxQueue.Enqueue((New-RuleFx $label $rule 'lol_live' $ev))
 }
 
 # 本人的全部可用名字（事件里的 KillerName / Assisters / Recipient 可能是 summonerName、riotId 或 riotIdGameName）
@@ -2210,7 +2385,7 @@ function Receive-Gsi([string]$game, $d) {
         $rule = Get-GameRule $game $ev
         if ($null -eq $rule) { continue }
         $label = "$(if ($game -eq 'cs2') { 'CS2' } else { 'Dota 2' }) · $(if ($rule.label) { $rule.label } else { $ev })"
-        $fx = New-RuleFx $label $rule "gsi/$game"
+        $fx = New-RuleFx $label $rule "gsi/$game" $ev
         if ($script:DeathRun) { $script:FxQueue.Enqueue($fx) }
         else { $played += ,(Invoke-Fx $fx) }
     }
@@ -3350,7 +3525,6 @@ $ShortcutFile = Join-Path $here 'shortcut_profiles.json'
 $script:ShortcutDoc = $null
 $script:ShortcutError = $null
 $script:ShortcutApp = $null
-$script:ShortcutBaseFrame = $null
 
 try {
     Add-Type -Namespace YoumiStudio -Name ModKeyReader -MemberDefinition @'
@@ -3451,6 +3625,10 @@ function Read-ShortcutDoc {
         $errs = Test-ShortcutDoc $doc
         if ($errs.Count -gt 0) { $script:ShortcutDoc = $null; $script:ShortcutError = ($errs -join '；'); return }
         $script:ShortcutDoc = $doc
+        $script:ShortcutIndex = @{}
+        $script:ShortcutColors = @{}
+        foreach ($ap in $doc.apps) { $script:ShortcutIndex[[string]$ap.id]=$ap }
+        foreach ($g in $doc.groups) { if ($g.id) { $script:ShortcutColors[[string]$g.id]=[string]$g.color } }
     } catch { $script:ShortcutDoc = $null; $script:ShortcutError = "shortcut_profiles.json 读取失败：$_" }
 }
 function Test-ShortcutDoc($doc) {
@@ -3479,10 +3657,12 @@ function Test-ShortcutDoc($doc) {
 }
 function Get-ShortcutApp([string]$id) {
     if ($null -eq $script:ShortcutDoc) { return $null }
+    if ($script:ShortcutIndex) { return $script:ShortcutIndex[$id] }
     foreach ($ap in @(Get-Prop $script:ShortcutDoc 'apps')) { if ([string](Get-Prop $ap 'id') -eq $id) { return $ap } }
     return $null
 }
 function Get-ShortcutGroupColor([string]$gid) {
+    if ($script:ShortcutColors -and $script:ShortcutColors.ContainsKey($gid)) { return $script:ShortcutColors[$gid] }
     foreach ($g in @(Get-Prop $script:ShortcutDoc 'groups')) { if ([string](Get-Prop $g 'id') -eq $gid) { return [string](Get-Prop $g 'color') } }
     return '#FFFFFF'
 }
@@ -3500,8 +3680,17 @@ function Build-ShortcutLayout($app, [int]$mask, [string]$profile = '') {
     $keys = [ordered]@{}
     $legend = New-Object System.Collections.ArrayList
     $missing = New-Object System.Collections.ArrayList
-    if ($mask -eq 0) {
+    # 游戏中按住冲刺或蹲伏时保留基础层，真实组合键优先。
+    $keep = $mask -ne 0 -and (Get-Prop $app 'keepSingle') -eq $true
+    if ($mask -eq 0 -or $keep) {
+        $overrides = @{}
+        if ($keep) {
+            foreach ($it in $app.combos) {
+                if ((ConvertTo-ModifierMask $it.mods) -eq $mask) { $overrides[[string]$it.key]=$true }
+            }
+        }
         foreach ($it in @(Get-Prop $app 'single')) {
+            if ($keep -and $overrides.ContainsKey([string]$it.key)) { continue }
             if ($null -eq $it) { continue }
             $key = [string](Get-Prop $it 'key')
             $col = Get-ShortcutGroupColor ([string](Get-Prop $it 'group'))
@@ -3512,7 +3701,8 @@ function Build-ShortcutLayout($app, [int]$mask, [string]$profile = '') {
             if ($ids.Count -eq 0) { [void]$missing.Add($disp) }
         }
         $layer = 'single'
-    } else {
+    }
+    if ($mask -ne 0) {
         foreach ($it in @(Get-Prop $app 'combos')) {
             if ($null -eq $it) { continue }
             if ((ConvertTo-ModifierMask (Get-Prop $it 'mods')) -ne $mask) { continue }
@@ -3529,6 +3719,14 @@ function Build-ShortcutLayout($app, [int]$mask, [string]$profile = '') {
         $mids = Get-ShortcutModifierIds $mask $profile
         foreach ($i in $mids) { $keys["$i"] = $mcol }
         $mtxt = ((Get-ModifierName $mask) -split '\+' | ForEach-Object { $_.Substring(0,1).ToUpper() + $_.Substring(1) }) -join ' + '
+        if ($keep) {
+            for ($ix=$legend.Count-1; $ix -ge 0; $ix--) {
+                if ($legend[$ix].key -in @('Ctrl','Shift','Alt') -and ((ConvertTo-ModifierMask $legend[$ix].key) -band $mask)) {
+                    $mtxt += ' · ' + $legend[$ix].label
+                    $legend.RemoveAt($ix)
+                }
+            }
+        }
         $legend.Insert(0, [ordered]@{ key = $mtxt; display = $mtxt; label = '当前按住的修饰键'; color = $mcol; group = 'modifier'; ids = @($mids); lit = ($mids.Count -gt 0) })
         $layer = Get-ModifierName $mask
     }
@@ -3540,21 +3738,21 @@ function Step-Shortcuts {
     if ($null -eq $app) { return }
     $mask = Get-ModifierMask
     $st = $script:ModeState
-    if (-not $script:ModeDirty -and $st.ContainsKey('mask') -and [int]$st.mask -eq $mask) { return }
+    # 仅在用户切换、修饰键变化或检测到键盘重新绑定时下发。空闲时不循环抢写。
+    $rebound = $st.ContainsKey('kbd') -and $st.kbd -ne $script:KbdDev
+    if (-not $script:ModeDirty -and -not $rebound -and $st.ContainsKey('mask') -and [int]$st.mask -eq $mask) { return }
     $lay = Build-ShortcutLayout $app $mask
     $baseHex = [string](Get-Prop $script:ShortcutDoc 'base_color'); if (-not $baseHex) { $baseHex = '#0B1420' }
-    if ($script:ModeDirty -or $null -eq $script:ShortcutBaseFrame) {
-        # 进入快捷键模式：保留机身灯，键盘铺成暗底色
-        $f = Copy-Frame $script:Frame
-        Set-FrameZone $f 'keyboard_all' (ConvertTo-Rgb $baseHex)
-        $script:ShortcutBaseFrame = Copy-Frame $f
-    } else {
-        # 修饰键变化：从底图重铺，避免上一层的高亮残留
-        $f = Copy-Frame $script:ShortcutBaseFrame
-    }
+    # 从当前帧保留机身。切换图层时一次补齐键盘，避免其它软件改过的颜色残留。
+    $f = Copy-Frame $script:Frame
+    Set-FrameZone $f 'keyboard_all' (ConvertTo-Rgb $baseHex)
     foreach ($k in $lay.keys.Keys) { $f["1:$([int]$k)"] = ConvertTo-Rgb ([string]$lay.keys[$k]) }
-    $r = Send-Frame $f -Force:([bool]$script:ModeDirty)
-    if ($r.ExitCode -eq 0) { $st.mask = $mask } else { $st.Remove('mask') }
+    $forceKeyboard = $script:ModeDirty -or $rebound
+    if ($forceKeyboard) { [void](Update-DeviceBinding -Force) }
+    $r = Send-Frame $f -KeyboardOnly -AllKeyboard -Force:$forceKeyboard
+    # 即使设备拒绝写入也不每 60 毫秒重试，用户可重新选择当前预设。
+    $st.mask = $mask
+    $st.kbd = $script:KbdDev
     $script:ModeInfo = [ordered]@{ app = [string]$script:ShortcutApp; appName = [string](Get-Prop $app 'name'); layer = $lay.layer; modifiers = (Get-ModifierName $mask); modifierReader = [bool]$script:ModKeyReaderOk; litKeys = $lay.keys.Count; lastExit = $r.ExitCode }
 }
 
@@ -3565,6 +3763,7 @@ function Get-ShortcutsResponse {
         foreach ($ap in @(Get-Prop $script:ShortcutDoc 'apps')) {
             $apps += [ordered]@{
                 id = [string](Get-Prop $ap 'id'); name = [string](Get-Prop $ap 'name'); variant = [string](Get-Prop $ap 'variant')
+                category = [string](Get-Prop $ap 'category'); keepSingle = [bool](Get-Prop $ap 'keepSingle')
                 source = [string](Get-Prop $ap 'source'); note = [string](Get-Prop $ap 'note')
                 singleCount = @(Get-Prop $ap 'single' | Where-Object { $_ }).Count; comboCount = @(Get-Prop $ap 'combos' | Where-Object { $_ }).Count
             }
@@ -3599,6 +3798,7 @@ function Invoke-Shortcuts($body) {
         $script:ShortcutApp = $id
         Start-Mode 'shortcuts' $null
         Step-Shortcuts
+        $script:ModeDirty = $false
         $script:ActivePreset = $null
         Add-EventLog "快捷键灯效：$([string](Get-Prop $app 'name'))"
     } elseif ($action -eq 'import') {
@@ -4056,6 +4256,8 @@ function Get-StatusCore {
         ok = $true
         version = '1.1'
         app = 'YMCC'
+        shortcutsKeyboardOnly = $true
+        gameRhythms = $GameRhythms
         uptimeSeconds = [int]((Get-Date) - $script:StartedAt).TotalSeconds
         mode = $script:Mode
         modeTicks = $script:ModeTicks
@@ -4125,8 +4327,15 @@ function Invoke-Simulate($body) {
     if (@('cs2','dota2','lol') -notcontains $game) { throw "game 应为 cs2 / dota2 / lol / webhook" }
     $rule = Get-GameRule $game $ev
     if ($null -eq $rule) { throw "没有这条规则：$game.$ev" }
+    $preview = Get-Prop $body 'preview'
+    if ($null -ne $preview) {
+        $errors = New-Object System.Collections.ArrayList
+        Test-Rule $preview '模拟' $errors
+        if ($errors.Count) { throw ($errors -join '；') }
+        $rule = @{label=$rule.label; color=$preview.color; zones=@($preview.zones); flashes=$preview.flashes; holdMs=$preview.holdMs}
+    }
     $gn = @{ cs2 = 'CS2'; dota2 = 'Dota 2'; lol = '英雄联盟' }[$game]
-    return (Invoke-Fx (New-RuleFx "$gn · $(if ($rule.label) { $rule.label } else { $ev })（模拟）" $rule 'simulate'))
+    return (Invoke-Fx (New-RuleFx "$gn · $(if ($rule.label) { $rule.label } else { $ev })（模拟）" $rule 'simulate' $ev))
 }
 
 function Invoke-Trigger($body) {
@@ -4842,16 +5051,17 @@ function Send-RainbowOutput([string]$path, [byte[]]$report) {
 }
 
 # 停掉 YMCC 里所有会持续写灯的循环：后台模式（动画、快捷键、技能联动、单键自定义等）、一次性效果、阵亡动画。不写灯。
-function Stop-RainbowConflicts {
+function Stop-RainbowConflicts([switch]$ChassisOnly) {
     $stopped = New-Object System.Collections.ArrayList
     if ($script:DeathRun) { Stop-DeathCurtain; [void]$stopped.Add('阵亡动画') }
     $m = [string]$script:Mode
-    if ($m -ne 'idle') {
+    $stopMode = $m -ne 'idle' -and -not ($ChassisOnly -and $m -eq 'shortcuts')
+    if ($stopMode) {
         $n = [string]$script:RainbowModeNames[$m]; if (-not $n) { $n = $m }
         [void]$stopped.Add($n)
     }
     if ($script:FxQueue.Count -gt 0) { [void]$stopped.Add('一次性效果') }
-    if ($m -ne 'idle') { Start-Mode 'idle' $null } else { $script:FxQueue.Clear() }
+    if ($stopMode) { Start-Mode 'idle' $null } else { $script:FxQueue.Clear() }
     return ,@($stopped.ToArray())
 }
 
@@ -5121,7 +5331,9 @@ function Invoke-RainbowWave($ctx, [string]$bodyText) {
         return
     }
     $stopped = @()
-    if ($turnedOn.Count -gt 0 -or $restartAll) { $stopped = Stop-RainbowConflicts }
+    if ($turnedOn.Count -gt 0 -or $restartAll) {
+        $stopped = Stop-RainbowConflicts -ChassisOnly:(-not $desired['keyboard'] -and -not $kbdRestore)
+    }
 
     $static = @()
     if ($chassisOff.Count -gt 0) {
@@ -5459,7 +5671,8 @@ try {
         if ($script:ShutdownRequested) { break }
         if ($script:DeathRun) { Step-DeathCurtain }
         if (-not $script:DeathRun -and $script:FxQueue.Count -gt 0) {
-            [void](Invoke-Fx $script:FxQueue.Dequeue())
+            try { [void](Invoke-Fx $script:FxQueue.Dequeue()) }
+            catch { Write-StudioLog "[游戏] 已跳过失败的事件：$_" }
         } else { Step-Mode }
         if ($null -ne $deadline -and (Get-Date) -gt $deadline) { Write-StudioLog '到达 MaxMinutes，自动退出'; break }
         if (Test-Path $StopFlag) { Write-StudioLog '发现 studio_stop.flag，退出'; break }

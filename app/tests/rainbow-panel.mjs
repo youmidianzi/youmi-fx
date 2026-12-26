@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { Script } from 'node:vm';
 
 const html = readFileSync(new URL('../studio_ui.html', import.meta.url), 'utf8');
-const code = html.slice(html.indexOf('var rbSpeed ='), html.indexOf('var lastRenderedMode ='));
+const code = html.slice(html.indexOf('function homeWaveZone'), html.indexOf('var lastRenderedMode ='));
 const buttons = ['fast','medium','slow'].map(speed => ({
   dataset: { speed }, setAttribute() {}, classList: { toggle(_, on) { this.on = on; } }
 }));
@@ -62,3 +62,23 @@ assert.equal(calls.length, n);
 await ui.rbToggle('fans');
 assert.deepEqual(calls.at(-1), { zones: { fans: true }, speed: 'medium' });
 console.log('PASS 分区调速、忙时连点、失败回退、刷新、同步、单区关闭、空闲预选');
+
+nodes.homeWave={options:[{}]};
+ui.toast=()=>{};
+ui.perKeyMode=false;
+ui.selected='touchpad';
+rb.available={touchpad:true,rear:true,keyboard:false};
+ui.renderRainbow();
+assert.equal(nodes.homeWave.value,'off');
+await ui.chooseHomeWave('fast');
+assert.deepEqual(calls.at(-1),{zones:{touchpad:true},speed:'fast'});
+assert.equal(nodes.homeWave.value,'fast');
+await ui.chooseHomeWave('off');
+assert.deepEqual(calls.at(-1),{zones:{touchpad:false}});
+assert.equal(rb.zones.fans,true);
+for(const zone of ['power','wasd','keyboard_all']){
+  ui.selected=zone; ui.renderRainbow(); assert.equal(nodes.homeWave.hidden,true);
+}
+ui.selected='touchpad'; ui.perKeyMode=true; ui.renderRainbow();
+assert.equal(nodes.homeWave.hidden,true);
+console.log('PASS 首页彩虹选区、共享速度、隐藏不可用分区');

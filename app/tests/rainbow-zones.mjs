@@ -5,11 +5,12 @@ import { once } from 'node:events';
 import { copyFileSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { createServer, request } from 'node:http';
 
 const source = n => new URL('../' + n, import.meta.url);
-const REF = '/workspace/ymcc-v112-zones/refdry';
+const REF = fileURLToPath(new URL('./rainbow-zones-ref/', import.meta.url));
 const host = '127.0.0.1';
 let passed = 0; const pass = m => { passed++; console.log('PASS ' + m); };
 const failures = [];

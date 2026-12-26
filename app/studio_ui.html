@@ -1249,6 +1249,7 @@ select option{background:#0a1230;color:#e6f8ff}
 .head-badge .hb-shape{fill:#1c2330;transition:fill .2s}
 .head-badge .hb-glow{fill:#62e8ff;opacity:0;transition:opacity .2s}
 body.kbd-only .stage-views{display:none}
+body.kbd-only #stageHint{grid-column:1/-1}
 #aa18Note{top:50px}
 #viewTop,#viewRear{transition:opacity .22s ease}
 /* ================= 机型适配测试工具 ================= */
@@ -1369,6 +1370,59 @@ body.kbd-only .stage-views{display:none}
 .ymcc-card p{font-size:13.5px;line-height:1.8;color:var(--ink-2);margin-top:6px}
 .ymcc-card p b{color:var(--ink);font-weight:600}
 .ymcc-card .brandline{margin-top:18px;font-size:11px;letter-spacing:.12em;color:var(--ink-3)}
+.shortcut-dock{display:flex;align-items:center;flex-wrap:wrap;gap:9px;padding:10px 14px;border:1px solid rgba(110,220,240,.2);border-radius:16px;background:linear-gradient(115deg,#10263c,#111831 75%);font-size:13px}
+.shortcut-dock label{font-weight:600;color:#d7f8ff}
+.sc-select{color-scheme:dark;max-width:100%;min-width:0;width:clamp(165px,23vw,280px);height:34px;padding:0 10px;border-radius:9px;font:inherit;cursor:pointer;text-overflow:ellipsis}
+.sc-select optgroup{background:#152941;color:#73e1db;font-weight:600}
+#scSource{overflow-wrap:anywhere}
+.sc-select option{background:#101c32;color:#edfaff}
+.sc-select:focus-visible{outline:2px solid var(--acc)}
+#homeLayer{color:var(--acc);font-size:12px;margin-right:auto}
+.shortcut-dock [hidden]{display:none}
+.key-action{pointer-events:none;fill:#eef8ff;font-family:var(--font);font-weight:500}
+#stageHint{max-width:55%;white-space:normal;z-index:2}
+#scApps{font-size:13px;color:var(--ink-2)}
+#scLegend>div{border-radius:12px!important;background:rgba(13,31,55,.65)!important;min-height:44px}
+#scLegend b{font-family:var(--mono);color:#eefaff}
+
+/* 首页以机身图为主，工具栏和说明独立换行 */
+#t1 .stage-card{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;flex:none;min-height:0;padding:14px;align-items:center}
+#stageViews,#stageHint{position:static;min-width:0}
+#stageHint{justify-self:end;overflow-wrap:anywhere;border-radius:12px}
+#rigWrap{grid-column:1/-1;margin:auto;min-width:0}
+#rigSvg{overflow:hidden}
+#t1 .inspector{min-width:0;gap:14px;padding:20px}
+#t1 [hidden]{display:none!important}
+#t1 .shortcut-dock{gap:7px;padding:9px 12px}
+#homeShortcut{flex:1;min-width:min(170px,100%);max-width:310px}
+#paintTarget,#homeWave{width:auto;max-width:100%;font-size:12px}
+#homeWave{width:100%;height:38px}
+#keyBar{padding:0;background:none;border:0;box-shadow:none}
+#keyTools{font-size:12px;color:var(--ink-2);padding:0 6px}
+#keyTools summary{cursor:pointer;width:fit-content}
+#keyTools[open] summary{margin-bottom:10px}
+#kbPresetStrip{margin-top:10px}
+#rigSvg .zone-hit.focus-zone{filter:drop-shadow(0 0 4px #7efafa)}
+#rigSvg .keycap.focus-zone .k-body{stroke-width:1.6;filter:brightness(1.3)}
+#rigSvg .keycap.focus-zone:not(.unlit) .k-body{outline:1px solid #7ce9e066;outline-offset:1px;border-radius:4px}
+#rigSvg .unlit{opacity:.42;pointer-events:none}
+#t1 .hex-input,#t1 .save-row input{min-width:0}
+.hw-name{max-width:180px;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:1490px){.topbar{grid-template-columns:auto 1fr auto}.nav-pill{justify-self:center}.brand-sub{display:none}.brand-product+.brand-sep{display:none}}
+@media(max-width:1180px){
+ .topbar{height:auto;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;padding:8px 14px;position:relative}
+ .nav-pill{order:3;flex:1 0 100%;justify-content:center;flex-wrap:wrap}
+ .top-right{flex-wrap:wrap;min-width:0}
+ .workspace{padding:14px}
+}
+@media(min-width:990px) and (max-width:1250px){#t1 .studio-grid{grid-template-columns:minmax(0,1fr) 330px;gap:14px}}
+@media(max-width:650px){
+ #t1 .stage-card{grid-template-columns:minmax(0,1fr);padding:8px}
+ #stageHint{justify-self:start}
+ #stageViews{flex-wrap:wrap}
+ #t1 .preset-strip{grid-template-columns:minmax(0,1fr)}
+ #t1 .inspector{padding:14px}
+}
 </style>
 </head>
 <body>
@@ -1444,26 +1498,19 @@ body.kbd-only .stage-views{display:none}
   <section id="t1" class="tab-view on">
     <div class="studio-grid">
       <div class="stage-col">
-        <div class="keybar" id="keyBar">
-          <span class="kb-label">键区快捷涂色</span>
-          <button type="button" class="kb-chip toggle" id="kbPerKey" onclick="togglePerKey()">单键点选</button>
-          <span class="kb-sep"></span>
-          <button type="button" class="kb-chip" data-grp="wasd" onclick="selectKeyGroup('wasd')">WASD</button>
-          <button type="button" class="kb-chip" data-grp="skill" onclick="selectKeyGroup('skill')">1-6 技能排</button>
-          <button type="button" class="kb-chip" data-grp="qwer" onclick="selectKeyGroup('qwer')">QWER</button>
-          <button type="button" class="kb-chip" data-grp="frow" onclick="selectKeyGroup('frow')">F1-F12</button>
-          <button type="button" class="kb-chip" data-grp="arrows" onclick="selectKeyGroup('arrows')" title="上 / 下方向键没有独立灯号，此组为左、右方向键">方向键</button>
-          <button type="button" class="kb-chip" data-grp="all" onclick="selectKeyGroup('all')">全键盘</button>
-          <span class="kb-sep"></span>
-          <input type="color" id="kbColor" value="#00E5FF" title="选中键的颜色" onchange="paintSelectedKeys(this.value)">
-          <button type="button" class="btn-pill" onclick="paintSelectedKeys($('kbColor').value)">涂到选中键</button>
-          <button type="button" class="btn-pill" onclick="clearKeySelection()">清除选择</button>
-          <span class="kb-sep"></span>
-          <input type="text" id="kbPresetName" maxlength="24" placeholder="自定义键盘预设名称">
-          <button type="button" class="btn-pill primary" onclick="saveKeyboardPreset()">保存为自定义键盘预设</button>
-          <span class="kb-status" id="kbStatus">点「单键点选」后可逐个点击键帽</span>
+        <div class="shortcut-dock">
+          <label for="homeShortcut">快捷键</label>
+          <select class="sc-select" id="homeShortcut" disabled onchange="scChoose(this.value)"><option value="">选择软件或游戏</option></select>
+          <span id="homeLayer" aria-live="polite"></span>
+          <button type="button" class="kb-chip" id="homeNames" aria-pressed="true" onclick="toggleShortcutNames()" hidden>隐藏功能名</button>
+          <button type="button" class="kb-chip" id="homeReapply" onclick="scChoose($('homeShortcut').value)" hidden>重新应用</button>
+          <button type="button" class="kb-chip" id="homeStop" onclick="scChoose('')" hidden>退出快捷键</button>
+          <select id="paintTarget" class="sc-select" aria-label="选取方式" onchange="choosePaintTarget(this.value)">
+            <option value="">分区调色</option><option value="pick">单键多选</option>
+            <option value="wasd">WASD</option><option value="qwer">QWER</option><option value="frow">F1–F12</option>
+            <option value="skill">1–6 技能排</option><option value="arrows">方向键</option>
+          </select>
         </div>
-        <div class="kbpreset-strip" id="kbPresetStrip"></div>
         <div class="stage-card">
           <div class="stage-views" id="stageViews">
             <div class="sv-pill" role="tablist" aria-label="机身视角">
@@ -1480,18 +1527,32 @@ body.kbd-only .stage-views{display:none}
             <svg id="rigSvg" viewBox="0 0 920 676" xmlns="http://www.w3.org/2000/svg" aria-label="Alienware 16 Area-51 交互灯效示意图"></svg>
           </div>
         </div>
+        <details id="keyTools">
+          <summary>键盘预设 · 保存与载入</summary>
+          <div class="keybar" id="keyBar">
+            <input type="text" id="kbPresetName" maxlength="24" placeholder="自定义键盘预设名称">
+            <button type="button" class="btn-pill" onclick="saveKeyboardPreset()">保存键盘配色</button>
+          </div>
+          <div class="kbpreset-strip" id="kbPresetStrip"></div>
+        </details>
         <div id="presetList" class="preset-strip"></div>
       </div>
 
       <aside class="inspector">
         <div class="insp-head">
           <div>
-            <div class="insp-kicker">SELECTED ZONE</div>
+            <div class="insp-kicker">当前选择</div>
             <div id="inspName" class="insp-title">触摸板</div>
           </div>
           <div id="inspMeta" class="insp-meta">10 LED</div>
         </div>
 
+        <select hidden class="sc-select" id="homeWave" aria-label="当前分区彩虹波动" onchange="chooseHomeWave(this.value)">
+          <option value="off">关闭彩虹</option>
+          <option value="slow">彩虹波动 · 慢（各区共速）</option>
+          <option value="medium">彩虹波动 · 中（各区共速）</option>
+          <option value="fast">彩虹波动 · 快（各区共速）</option>
+        </select>
         <div class="color-controls">
           <div id="hueBar" class="hue-wrap" title="拖动或点击调节色相">
             <div id="hueThumb" class="hue-thumb" style="left:54%"></div>
@@ -1517,7 +1578,7 @@ body.kbd-only .stage-views{display:none}
 
         <div id="zoneList" class="zone-list"></div>
 
-        <div class="insp-actions">
+        <div class="insp-actions" id="globalPaint">
           <button type="button" class="btn-pill primary" onclick="applyPaint(false)">应用全部改动</button>
           <button type="button" class="btn-pill" onclick="paintAllZones()">全区同色</button>
         </div>
@@ -1572,7 +1633,7 @@ body.kbd-only .stage-views{display:none}
           <button type="button" class="btn-pill primary" id="rbSync" onclick="rbSync()">同步</button>
         </div>
         <div class="rb-status" id="rbStatus" aria-live="polite"></div>
-        <div class="rb-note">速度对所有打开的分区生效，改速度会让打开的分区一起重新开始。「同步」让所有打开的分区同时从头开始。关掉一个分区时，它会回到 YMCC 上次写下的颜色（YMCC 没写过时为黑色），其它分区继续流动。打开分区前会先停止 YMCC 正在运行的灯效（动画、快捷键、技能联动、单键自定义等）。之后在 YMCC 里改某个分区的颜色，只会结束那个分区的彩虹。一键退出后，彩虹会继续播放。</div>
+        <div class="rb-note">所有分区共用速度。调速或点「同步」会让已开启的分区一起重新开始。关闭某个分区会恢复上次的静态颜色，未设过颜色时为黑色。<span id="rbCoexist">开启彩虹会停止当前后台灯效。</span>一键退出后，彩虹会继续播放。</div>
       </div>
 
       <div class="grid-2">
@@ -1628,6 +1689,7 @@ body.kbd-only .stage-views{display:none}
             <button type="button" class="btn-pill primary" onclick="saveConfig()">保存规则</button>
           </div>
         </div>
+        <div id="gameHint" class="panel-sub" style="margin-bottom:12px"></div>
         <div id="ruleList"></div>
         <div id="lolLiveBox" style="display:none;margin-top:14px;border-top:1px solid rgba(255,255,255,.08);padding-top:12px">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1814,7 +1876,7 @@ body.kbd-only .stage-views{display:none}
         <div class="panel-head">
           <div>
             <div class="panel-title">常用软件快捷键</div>
-            <div class="panel-sub">点一个软件，键盘就按该软件的单按键快捷键分色点亮；按住 Ctrl / Shift / Alt 时，键盘立刻改亮这一组组合键，松开恢复单键配色 · 只读取修饰键是否按下，不拦截按键</div>
+            <div class="panel-sub">在「光效」页可直接切换软件并查看键帽功能。这里可以查阅组合键、导入和管理预设。</div>
           </div>
           <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
             <label class="btn-pill" style="cursor:pointer">导入快捷键文件<input type="file" id="scImportFile" accept=".json,application/json" style="display:none" onchange="scImport(this)"></label>
@@ -1822,7 +1884,11 @@ body.kbd-only .stage-views{display:none}
             <button type="button" class="btn-pill" onclick="scStop()">退出快捷键灯效</button>
           </div>
         </div>
-        <div id="scApps" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px"></div>
+        <div id="scApps" style="display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:14px">
+          <label for="detailShortcut">软件或游戏</label>
+          <select class="sc-select" id="detailShortcut" disabled onchange="scChoose(this.value)"><option value="">选择软件或游戏</option></select>
+          <button class="kb-chip" type="button" onclick="switchTab('t1');setStageView('top')">查看键盘图</button>
+        </div>
         <div class="side-note" id="scStatus" style="margin-top:10px"></div>
         <div class="side-note" id="scSource" style="margin-top:4px"></div>
       </div>
@@ -2532,15 +2598,38 @@ function buildRig(){
     ]
   ];
 
+  var wide = hwInfo && hwInfo.device_profile==='aa18250';
+  var pitch = wide ? U*16/19 : U;
+  if(wide){
+    // 18 寸音量键移到功能行，数字区与主键区共用同一坐标系。
+    ROWS[0].splice(16,0,ROWS[2].pop(),ROWS[3].pop(),ROWS[4].pop());
+    ROWS[1].pop();
+    ROWS[5][6][0]='WIN'; ROWS[5][6][5]=109; ROWS[5][7][0]='COP'; ROWS[5][7][5]=112;
+    AA18_NUMPAD.forEach(function(row,i){
+      row.forEach(function(p){ ROWS[i+1].push([p[1],1,'keyboard_all',null,null,p[0]]); });
+    });
+  }
   var gKeys = svgEl('g', {}, deck);
   var curY = startY;
   ROWS.forEach(function(row, rIdx){
-    var h = rowH[rIdx];
+    var rowHeight = rowH[rIdx];
     var curX = startX;
     row.forEach(function(k, cIdx){
       var label = k[0], units = k[1], z = k[2], numIdx = k[3], iconType = k[4];
-      var w = units * U - GAP;
+      var w = units * pitch - GAP;
+      var h = wide && k[5]===79 ? rowHeight+rowGap+rowH[3] : rowHeight;
       var nx = ((curX - startX) + w/2) / (16 * U);
+      var lid = k[5] == null ? keyNodeId(label,rIdx,cIdx) : k[5];
+      if(wide){
+        var ids={35:34,61:60,81:94,94:80,103:102,107:106,17:18,18:17};
+        if(lid in ids) lid=ids[lid];
+        if(rIdx===0 && cIdx>=1 && cIdx<=4) label='F'+cIdx;
+      }
+      if(hwInfo && hwInfo.device_profile==='g16_7630'){
+        if(lid===107) lid=null;
+        if(lid===109) label='WINLK';
+        if(lid===114) label='PgUp';
+      }
       var kg = svgEl('g', {class:'keycap','data-zone':z}, gKeys);
 
       // Soft diffused under-keycap glow (underneath matte cap)
@@ -2603,17 +2692,22 @@ function buildRig(){
       }
 
       bindZoneHit(kg, z);
-      keyNodes.push({zone:z, numIdx:numIdx, nx:nx, under:under, body:body, legend:legendEl, isStrokeIcon:!!iconType, g:kg, lightId:keyNodeId(label, rIdx, cIdx)});
-      kg.addEventListener('click', function(e){ if(perKeyMode){ e.stopImmediatePropagation(); e.stopPropagation(); onKeyCapClick(keyNodes[keyNodes.length-1]); } }, true);
-      curX += units * U;
+      var node = {zone:z, numIdx:numIdx, nx:nx, under:under, body:body, legend:legendEl, isStrokeIcon:!!iconType, g:kg, lightId:lid};
+      node.action = svgEl('text', {class:'key-action', x:cx, y:cy+h*0.32,'font-size':9.5,'text-anchor':'middle'},kg);
+      node.capacity = Math.floor((w-3)/9.5);
+      kg.addEventListener('mouseenter', function(){ if(node.description) $('stageHint').textContent=node.description; });
+      if(lid==null && (z!=='power' || (hwInfo && hwInfo.has_chassis===false))) kg.setAttribute('class','keycap unlit');
+      keyNodes.push(node);
+      kg.addEventListener('click', function(e){ if((perKeyMode || e.shiftKey) && z!=='power'){ e.stopImmediatePropagation(); e.stopPropagation(); onKeyCapClick(node); } }, true);
+      curX += units * pitch;
     });
-    curY += h + rowGap;
+    curY += rowHeight + rowGap;
   });
 
   // ---------- 3. FULL-SURFACE FROSTED GLASS TOUCHPAD (real-machine proportions) ----------
   // Slightly left of centre (aligned under the spacebar), wider-than-tall ~1.65:1
   var tpW = 258, tpH = 156;
-  var tpX = 419 - tpW/2, tpY = 492;
+  var tpX = (wide ? 370 : 419) - tpW/2, tpY = 492;
   var gTp = svgEl('g',{class:'zone-hit',id:'touchpadGroup','data-zone':'touchpad'},deck);
   // Ambient glow cast onto dark anodized palmrest
   svgEl('rect',{id:'tpHalo',x:tpX-4,y:tpY-4,width:tpW+8,height:tpH+8,rx:13,fill:'url(#tpAurora)',opacity:'0.42',filter:'url(#glowTp)'},gTp);
@@ -2717,9 +2811,8 @@ function bindZoneHit(node, zone){
     h.classList.add('active');
   });
   node.addEventListener('mouseleave', function(){
-    var m = zoneMeta(selected);
     var h = $('stageHint');
-    h.textContent = '当前选中：' + m[1] + ' · 点击任意区域切换';
+    h.textContent = selectionHint();
     h.classList.remove('active');
   });
 }
@@ -2852,7 +2945,10 @@ function renderRig(){
 
   // Keyboard keys
   var numArr = Array.isArray(f.number_row) ? f.number_row : [];
-  var keyMap = (!auroraMode && f.keys && typeof f.keys === 'object') ? f.keys : null;
+  var shortcuts = studioStatus && studioStatus.mode === 'shortcuts';
+  var demoKeys = auroraMode && !shortcuts;
+  var keyMap = (!demoKeys && f.keys && typeof f.keys === 'object') ? f.keys : null;
+
   keyNodes.forEach(function(k){
     var c = '#000000';
     var pk = (keyMap && k.lightId!=null) ? normHex(keyMap[String(k.lightId)]) : null;
@@ -2865,13 +2961,16 @@ function renderRig(){
     else if(k.zone==='number_row') c = normHex(numArr[k.numIdx]) || normHex(f.kb_rest) || '#000000';
     else c = normHex(f.kb_rest) || normHex(f.keyboard_all) || '#000000';
 
+    if(k.lightId==null && k.zone!=='power') c='#000000';
     var lit = lum(c) > 8;
-    var disp = (auroraMode && lit) ? auroraKeyColor(k.nx) : c;
+    var disp = (demoKeys && lit) ? auroraKeyColor(k.nx) : c;
+    var mapped = shortcuts && pk && lit;
     k.under.setAttribute('stroke', disp);
     k.under.setAttribute('opacity', lit ? '0.52' : '0');
-    k.body.setAttribute('stroke', lit ? mixHex(disp, '#182030', 0.72) : 'rgba(255,255,255,.05)');
+    k.body.setAttribute('fill', mapped ? mixHex(disp, '#0C1019', 0.76) : 'url(#keyMatte)');
+    k.body.setAttribute('stroke', mapped ? disp : (lit ? mixHex(disp, '#182030', 0.72) : 'rgba(255,255,255,.05)'));
     if(k.legend){
-      var legCol = lit ? mixHex(disp, '#ffffff', 0.36) : '#414b5e';
+      var legCol = mapped ? (lum(disp)<38 ? '#58677B' : disp) : (lit ? mixHex(disp, '#ffffff', 0.36) : '#414b5e');
       if(k.isStrokeIcon) k.legend.setAttribute('stroke', legCol);
       else k.legend.setAttribute('fill', legCol);
     }
@@ -2906,7 +3005,7 @@ function renderZoneList(){
     var id = z[0], name = z[1], leds = z[2];
     var col = zoneColors[id] || '#38D9E8';
     var item = document.createElement('div');
-    item.className = 'zone-item' + (id===selected ? ' sel' : '');
+    item.className = 'zone-item' + (!perKeyMode && id===selected ? ' sel' : '');
     item.dataset.zone = id;
     var lit = lum(col) > 10;
     item.innerHTML =
@@ -2919,17 +3018,22 @@ function renderZoneList(){
 }
 
 function selectZone(id){
+  if(!ZONES.some(function(z){return z[0]===id;})) return;
   selected = id;
+  perKeyMode=false; keySel={}; $('paintTarget').value='';
+  if(id==='head') setStageView('rear');
+  else if(id!=='rear_bar' && id!=='fans' && id!=='all' && id!=='chassis_all') setStageView('top');
+  updateKeySelUi();
   var m = zoneMeta(id);
   $('inspName').textContent = m[1];
   $('inspMeta').textContent = m[2] + ' LED';
-  $('stageHint').textContent = '当前选中：' + m[1] + ' · 点击任意区域切换';
+
   var col = normHex(zoneColors[id]) || '#38D9E8';
   setInspectorColor(col, false);
   document.querySelectorAll('#zoneList .zone-item').forEach(function(el){
     el.classList.toggle('sel', el.dataset.zone === id);
   });
-  if(typeof syncHeadBadge === 'function') syncHeadBadge();
+  syncHeadBadge();
 }
 
 function setInspectorColor(hex, updateHueBar){
@@ -2955,7 +3059,7 @@ function buildSwatches(){
     b.title = sw[1];
     b.onclick = function(){
       setInspectorColor(sw[0]);
-      applyColorToZone(selected, sw[0]);
+      applyToSelected();
     };
     box.appendChild(b);
   });
@@ -2970,6 +3074,7 @@ function setupHueBar(){
     $('hueThumb').style.left = (pct*100).toFixed(1) + '%';
     var hex = hslToHex(pct * 360, 86, 58);
     setInspectorColor(hex, false);
+    if(perKeyMode) return;
     zoneColors[selected] = hex;
     auroraMode = false;
     if(offline){ modelSet(demoModel, selected, hex); renderRig(); }
@@ -2998,13 +3103,14 @@ async function applyColorToZone(z, hex){
 }
 
 function applyToSelected(){
-  applyColorToZone(selected, $('inspHex').value);
+  if(perKeyMode) return paintSelectedKeys($('inspHex').value);
+  return applyColorToZone(selected, $('inspHex').value);
 }
 
 async function applyPaint(clearFirst){
   var map = {};
   ['head','rear_bar','power','fans','touchpad','esc','wasd','qwer','number_row','f_row'].forEach(function(k){
-    if(zoneColors[k]) map[k] = zoneColors[k];
+    if(ZONES.some(function(z){return z[0]===k;}) && zoneColors[k]) map[k] = zoneColors[k];
   });
   var body = {zones:map};
   if(clearFirst) body.base = '#000000';
@@ -3098,6 +3204,30 @@ async function allOff(){
 
 // ================= Modes / Apps / Bands =================
 // ================= 彩虹波动（原版） =================
+function homeWaveZone(){
+  var z = {head:'alienhead',rear_bar:'rear',touchpad:'touchpad',fans:'fans',keyboard_all:'keyboard'}[selected];
+  var rb = studioStatus && studioStatus.rainbow;
+  return !perKeyMode && z && rb && rb.available && rb.available[z] ? z : null;
+}
+function syncHomeWave(){
+  var menu=$('homeWave'); if(!menu) return;
+  var z=homeWaveZone();
+  menu.hidden=!z;
+  if(!z) return;
+  var rb=studioStatus.rainbow;
+  menu.disabled=rbBusy || offline;
+  menu.value=rb.zones && rb.zones[z] ? rb.speed || 'medium' : 'off';
+  menu.options[0].textContent=menu.value==='off' ? '彩虹波动 · 关' : '关闭本区彩虹';
+  menu.title='速度由所有彩虹分区共用。开启会替换冲突的灯效。';
+}
+async function chooseHomeWave(value){
+  var z=homeWaveZone(); if(!z || rbBusy) return;
+  var zones={}; zones[z]=value!=='off';
+  var body={zones:zones};
+  if(zones[z]) body.speed=value;
+  await rbSend(body);
+  if(rbMsg) toast(rbMsg,rbMsgKind==='bad');
+}
 var rbSpeed = null, rbBusy = false, rbMsg = '', rbMsgKind = '';
 var RB_LABEL = {fast:'快', medium:'中', slow:'慢'};
 var RB_ZONES = ['keyboard','touchpad','rear','alienhead','fans'];
@@ -3117,7 +3247,10 @@ function rbPick(sp){
   renderRainbow();
 }
 function renderRainbow(){
+  syncHomeWave();
   var p = $('rainbowPanel'); if(!p) return;
+  var note = $('rbCoexist');
+  if(note && studioStatus && studioStatus.shortcutsKeyboardOnly) note.textContent = '机身彩虹可与快捷键配色同时使用。开启键盘彩虹会退出快捷键模式。开启彩虹会停止其它后台灯效。';
   var rb = studioStatus && studioStatus.rainbow;
   var av = rb && rb.available;
   if(rbPlaying(rb) && rb.speed) rbSpeed = rb.speed;
@@ -3350,19 +3483,28 @@ function renderRules(){
   var box = $('ruleList');
   box.innerHTML = '';
   if(!cfg || !cfg.game_rules || !cfg.game_rules[curGame]) return;
+  var styles = studioStatus && studioStatus.gameRhythms;
+  $('gameHint').textContent=styles ? '模拟会在真机播放当前编辑的效果，保存后用于对局。强光衰减只亮一次，段数控制余辉。次数为 0 时保持颜色。' : '当前服务使用已保存的规则。安装更新后请重启 YMCC。';
   var rules = cfg.game_rules[curGame];
   Object.keys(rules).forEach(function(ev){
     var r = rules[ev];
     var row = document.createElement('div');
     row.className = 'row-item';
     row.dataset.ev = ev;
+    var style=styles && styles[ev];
+    if(curGame==='lol' && ev==='death' && styles){
+      row.textContent='阵亡白幕 · 实战中逐排熄灭，使用专用动画';
+      box.appendChild(row);
+      return;
+    }
     row.innerHTML =
       '<input type="color" data-f="color" value="' + esc(normHex(r.color)||'#FFFFFF') + '">' +
       '<strong style="min-width:110px;font-weight:500">' + esc(r.label||ev) + '</strong>' +
-      '<span style="font-size:11.5px;color:var(--ink-3)">闪烁</span>' +
-      '<input type="number" data-f="flashes" min="0" max="10" value="' + Number(r.flashes||1) + '" style="width:56px">' +
+      '<span style="font-size:12px;color:var(--acc)">' + esc(style || '闪烁') + '</span>' +
+      '<span style="font-size:11.5px;color:var(--ink-3)">' + (style==='强光衰减'?'段数':'次数') + '</span>' +
+      '<input type="number" data-f="flashes" min="0" max="10" value="' + Number(r.flashes==null?1:r.flashes) + '" style="width:56px">' +
       '<span style="font-size:11.5px;color:var(--ink-3)">持续(ms)</span>' +
-      '<input type="number" data-f="holdMs" min="0" max="5000" step="50" value="' + Number(r.holdMs||300) + '" style="width:74px">' +
+      '<input type="number" data-f="holdMs" min="0" max="5000" step="50" value="' + Number(r.holdMs==null?300:r.holdMs) + '" style="width:74px">' +
       '<button type="button" class="btn-pill" style="margin-left:auto;height:28px;padding:0 12px" onclick="simulate(\''+esc(curGame)+'\',\''+esc(ev)+'\')">模拟特效</button>' +
       '<div class="z-checks">' + zoneChecksHtml(r.zones) + '</div>';
     box.appendChild(row);
@@ -3373,20 +3515,29 @@ function collectRulesSafe(){
   var rows = document.querySelectorAll('#ruleList .row-item');
   if(!rows.length) return;
   rows.forEach(function(row){
+    if(!row.querySelector('input')) return;
     var ev = row.dataset.ev;
     var r = cfg.game_rules[curGame][ev];
     if(!r) return;
     r.color = row.querySelector('[data-f="color"]').value;
     r.flashes = Number(row.querySelector('[data-f="flashes"]').value) || 0;
-    r.holdMs = Number(row.querySelector('[data-f="holdMs"]').value) || 200;
+    r.holdMs = Number(row.querySelector('[data-f="holdMs"]').value) || 0;
     var zs = [];
     row.querySelectorAll('.z-checks input:checked').forEach(function(c){ zs.push(c.value); });
     r.zones = zs.length ? zs : ['all'];
   });
 }
 async function simulate(game, ev){
-  var r = await api('/api/simulate', {game:game, event:ev});
-  if(r && r.ok !== false) toast('已模拟 ' + game.toUpperCase() + ' · ' + ev);
+  if(simulate.busy) return;
+  collectRulesSafe();
+  var rule=cfg.game_rules[game][ev];
+  var body={game:game,event:ev};
+  if(studioStatus && studioStatus.gameRhythms) body.preview=rule;
+  simulate.busy=true;
+  try{
+    var r=await api('/api/simulate',body);
+    if(r && r.ok!==false) toast('已模拟 · '+(rule.label || ev));
+  }finally{simulate.busy=false;}
 }
 
 // ================= Webhooks & Config =================
@@ -3517,6 +3668,9 @@ function renderStatus(){
   renderRainbow();
   renderPresets();
   renderRig();
+  renderHomeShortcuts();
+  if(studioStatus.mode==='shortcuts' && studioStatus.modeInfo && scData &&
+     scData.currentApp!==studioStatus.modeInfo.app && !scBusy) scLoad();
   renderSkillStatus();
   renderLolLive();
 }
@@ -3559,20 +3713,35 @@ async function quitYmcc(){
   var backNote = rbOn ? '「彩虹波动（原版）」由键盘和机身灯自己播放，退出后会继续播放。要用 AWCC 时，请打开 AWCC，重新选择并应用你的主题。' : ymccBackNote;
   showYmccVeil('YMCC 已退出', ['YMCC 的全部灯效已停止，程序已关闭，启动窗口会自己关闭。这个页面可以关掉。', backNote, '下次使用：再双击一次「<b>双击启动 YMCC</b>」。']);
 }
+var refreshSeq = 0;
+var modifierRefresh;
+function refreshShortcutKeys(e){
+  if(offline || !studioStatus || studioStatus.mode !== 'shortcuts' || e.repeat) return;
+  if(!['Control','Shift','Alt'].includes(e.key)) return;
+  clearTimeout(modifierRefresh);
+  modifierRefresh = setTimeout(refresh, 120);
+}
+window.addEventListener('keydown', refreshShortcutKeys);
+window.addEventListener('keyup', refreshShortcutKeys);
 async function refresh(){
   if(ymccStopped) return;
+  var seq = ++refreshSeq;
   var s;
   try{
     var rr = await fetch('/api/status');
     s = await rr.json();
+    if(seq !== refreshSeq || ymccStopped) return;
     if($('ymccVeil').dataset.lost === '1'){ $('ymccVeil').classList.remove('show'); $('ymccVeil').dataset.lost = ''; }
   }catch(e){
+    if(seq !== refreshSeq || ymccStopped) return;
     $('ymccVeil').dataset.lost = '1';
     showYmccVeil('YMCC 已停止运行', ['这个页面连不上 YMCC，说明软件已经退出或没有启动。', '请回到 YMCC 文件夹，再双击一次「<b>双击启动 YMCC</b>」，页面会重新打开。', ymccBackNote]);
     return;
   }
   if(s && s.ok !== false){
     studioStatus = s;
+    if(s.hardware) applyHardwareProfile(s.hardware);
+    if(s.mode === 'shortcuts') auroraMode = false;
     if(s.frame && !auroraMode) syncZoneColorsFromFrame(s.frame);
     renderZoneList();
     renderStatus();
@@ -3597,7 +3766,7 @@ function enterOffline(){
   selectZone('touchpad');
   renderStatus();
   loadDeviceProfile();
-  loadHardwareProfile();
+
   loadSkillSlots();
 }
 
@@ -3610,11 +3779,11 @@ var KEY_IDS = {
   '[':52,']':53,'\\':55,'MUTE':16,'CAPS':61,'A':62,'S':63,'D':64,'F':65,'G':66,'H':67,'J':68,'K':69,'L':70,
   ';':71,"'":72,'ENTER':74,'VOL+':18,'SHIFT_L':81,'Z':83,'X':84,'C':85,'V':86,'B':87,'N':88,'M':89,',':90,'.':91,'/':92,
   'SHIFT_R':94,'VOL-':17,'CTRL_L':100,'FN':101,'WIN':103,'ALT_L':104,'ALT_R':111,'CTRL_R':112,'⊞':109,
-  '◀':133,'▶':135
+  '◀':133,'▶':135,'▲':114,'▼':134
 };
 var KEY_GROUPS = {
   wasd:[43,62,63,64], skill:[21,22,23,24,25,26], qwer:[42,43,44,45],
-  frow:[1,2,3,4,5,6,7,8,9,10,11,12], arrows:[133,135], all:null
+  frow:[1,2,3,4,5,6,7,8,9,10,11,12], arrows:[133,134,135,114], all:null
 };
 var perKeyMode = false;
 var keySel = {};
@@ -3629,51 +3798,48 @@ function keyNodeId(label, rowIdx, colIdx){
   if(label==='SHIFT') return rowIdx===4 ? (colIdx===0 ? 81 : 94) : null;
   if(label==='CTRL') return colIdx===0 ? 100 : 112;
   if(label==='ALT') return colIdx===3 ? 104 : 111;
-  if(label==='') return null; // 空格键在灯位表中没有独立灯号
+  if(label==='') return 107; // A51 空格键中间灯珠
   if(label==='⏻') return null;
   return KEY_IDS.hasOwnProperty(label) ? KEY_IDS[label] : null;
 }
 
 function togglePerKey(force){
-  perKeyMode = (force===undefined) ? !perKeyMode : !!force;
-  var b = $('kbPerKey'); if(b) b.classList.toggle('on', perKeyMode);
-  if(!perKeyMode){ keySel = {}; }
+  choosePaintTarget((force===undefined ? !perKeyMode : force) ? 'pick' : '');
+}
+function choosePaintTarget(value){
+  if(!value) return selectZone(selected);
+  keySel={}; perKeyMode=true;
+  (KEY_GROUPS[value] || []).forEach(function(id){keySel[id]=true;});
+  setStageView('top');
   updateKeySelUi();
+}
+function selectionHint(){
+  return perKeyMode ? '点键帽增减选择 · 切回分区调色可清空' : '当前选中：'+zoneMeta(selected)[1]+' · Shift + 点击可多选键帽';
 }
 function updateKeySelUi(){
-  var n = Object.keys(keySel).length;
+  var n=Object.keys(keySel).length;
   keyNodes.forEach(function(k){
-    if(!k.g) return;
-    k.g.classList.toggle('ksel', k.lightId!=null && !!keySel[k.lightId]);
+    k.g.classList.toggle('ksel',perKeyMode && !!keySel[k.lightId]);
+    var group=KEY_GROUPS[selected==='f_row' ? 'frow' : selected];
+    var hit=group ? group.includes(k.lightId) : k.zone===selected;
+    if(selected==='keyboard_all') hit=k.zone!=='power';
+    k.g.classList.toggle('focus-zone',!perKeyMode && (hit || selected==='all'));
   });
-  document.querySelectorAll('.kb-chip[data-grp]').forEach(function(b){
-    var grp = KEY_GROUPS[b.dataset.grp];
-    var on = false;
-    if(n>0){
-      if(grp===null){ on = n >= allKeyIds().length; }
-      else on = grp.every(function(id){ return keySel[id]; }) && n===grp.length;
-    }
-    b.classList.toggle('on', on);
+  document.querySelectorAll('#rigSvg .zone-hit').forEach(function(g){
+    g.classList.toggle('focus-zone',!perKeyMode && (g.dataset.zone===selected || selected==='chassis_all' || selected==='all'));
   });
-  var st = $('kbStatus');
-  if(st) st.textContent = n>0 ? ('已选 ' + n + ' 个键') : (perKeyMode ? '逐个点击键帽选择，可多选' : '点「单键点选」后可逐个点击键帽');
+  $('globalPaint').hidden=perKeyMode || !!(hwInfo && hwInfo.has_chassis===false);
+  if(perKeyMode){
+    $('inspName').textContent='键帽多选';
+    $('inspMeta').textContent='已选 '+n+' 键';
+    document.querySelectorAll('#zoneList .sel').forEach(function(el){el.classList.remove('sel');});
+  }
+  $('stageHint').textContent=selectionHint();
+  syncHomeWave();
 }
-function allKeyIds(){
-  var ids = [];
-  keyNodes.forEach(function(k){ if(k.lightId!=null && ids.indexOf(k.lightId)<0) ids.push(k.lightId); });
-  return ids;
-}
-function selectKeyGroup(g){
-  perKeyMode = true;
-  var b = $('kbPerKey'); if(b) b.classList.add('on');
-  keySel = {};
-  var ids = KEY_GROUPS[g]===null ? allKeyIds() : KEY_GROUPS[g];
-  ids.forEach(function(id){ keySel[id] = true; });
-  updateKeySelUi();
-}
-function clearKeySelection(){ keySel = {}; updateKeySelUi(); }
 function onKeyCapClick(k){
   if(k.lightId==null){ toast('这个键在灯位表里没有独立灯号', true); return; }
+  perKeyMode=true; $('paintTarget').value='pick';
   if(keySel[k.lightId]) delete keySel[k.lightId]; else keySel[k.lightId] = true;
   updateKeySelUi();
 }
@@ -3684,6 +3850,7 @@ async function paintSelectedKeys(hex){
   if(ids.length===0){ toast('请先选择要涂色的键', true); return; }
   var keys = {};
   ids.forEach(function(id){ keys[id] = hex; });
+  if(keys[107] && (!hwInfo || hwInfo.device_profile==='a51')) keys[105] = keys[110] = hex;
   auroraMode = false;
   var r = await api('/api/keys', {keys:keys});
   if(r && r.ok !== false){ toast('已涂色 ' + ids.length + ' 个键'); await refresh(); renderRig(); }
@@ -3751,7 +3918,7 @@ async function loadDeviceProfile(){
   try{
     var r = await fetch('/api/device-profile');
     var j = await r.json();
-    if(j && j.hardware && j.hardware.device_profile){ applyHardwareProfile(j.hardware); if(j.hardware.has_chassis === false) return; }
+    if(j && j.hardware && j.hardware.device_profile){ applyHardwareProfile(j.hardware); return; }
     if(j && j.active){
       var n = (j.profiles || []).length;
       badge.querySelector('.hw-name').textContent = (j.active.name || 'Alienware 16 Area-51') + (n>1 ? (' · 配置 ' + n + ' 套') : '');
@@ -3765,107 +3932,46 @@ async function loadDeviceProfile(){
 var hwInfo = null;
 var CHASSIS_ZONES = ['head','rear_bar','power','fans','touchpad','chassis_all'];
 var AA18_NUMPAD = [
-  [36,'NumLk'],[37,'/'],[38,'*'],[39,'-'],
-  [56,'7'],[57,'8'],[58,'9'],[79,'+'],
-  [76,'4'],[77,'5'],[78,'6'],[99,'Ent'],
-  [96,'1'],[97,'2'],[98,'3'],[119,'Ent2'],
-  [116,'0'],[118,'Del']
+  [[36,'Num'],[37,'/'],[38,'*'],[39,'-']],
+  [[56,'7'],[57,'8'],[58,'9'],[79,'+']],
+  [[76,'4'],[77,'5'],[78,'6']],
+  [[96,'1'],[97,'2'],[98,'3'],[99,'Ent']],
+  [[116,'0'],[118,'Del'],[119,'Ent']]
 ];
-function syncAA18NumpadColors(keys){
-  var box = document.getElementById('aa18NumpadBox'); if(!box || !keys) return;
-  box.querySelectorAll('.np-key').forEach(function(el){
-    var id = el.getAttribute('data-lid');
-    var c = keys[id];
-    if(c){ el.style.borderColor = c; el.style.boxShadow = 'inset 0 0 8px ' + c + '55'; }
-  });
+var defaultZones=ZONES.map(function(z){return z.slice();});
+function zonesForHardware(h){
+  var counts={rear_bar:h.rear_bar_leds,chassis_all:h.chassis_leds,keyboard_all:h.keyboard_leds,all:h.led_count};
+  return defaultZones.filter(function(z){
+    if(h.has_chassis===false && (CHASSIS_ZONES.includes(z[0]) || z[0]==='all')) return false;
+    return z[0]!=='touchpad' || h.has_touchpad!==false;
+  }).map(function(z){return [z[0],z[1],counts[z[0]] || z[2]];});
 }
 function applyHardwareProfile(h){
   if(!h || !h.device_profile) return;
-  hwInfo = h;
-  var badge = $('hwBadge');
-  if(badge){
-    badge.querySelector('.hw-name').textContent = h.device_label || h.device_profile;
-    badge.classList.add('ok');
-    var devDesc = '键盘设备 #' + h.kbd_dev + (h.has_chassis && typeof h.chassis_dev === 'number' ? ' / 机身设备 #' + h.chassis_dev : '');
-    badge.title = '当前识别机型：' + (h.device_label || '') + '（' + devDesc + '）';
-  }
-  if(h.device_profile === 'aa18250'){
-    ZONES.forEach(function(z){
-      if(z[0]==='rear_bar') z[2] = h.rear_bar_leds || 31;
-      if(z[0]==='chassis_all') z[2] = h.chassis_leds || 44;
-      if(z[0]==='keyboard_all') z[2] = h.keyboard_leds || 103;
-      if(z[0]==='all') z[2] = h.led_count || 147;
-    });
-    renderZoneList();
-    var lab18 = $('zoneCountLabel');
-    if(lab18) lab18.textContent = ZONES.length + ' 分区 · ' + (h.led_count || 147) + ' LED';
-    var hint18 = $('stageHint');
-    if(hint18 && !document.getElementById('aa18Note')){
-      var note18 = document.createElement('div');
-      note18.id = 'aa18Note';
-      note18.className = 'stage-hint';
-      note18.style.marginTop = '4px';
-      note18.textContent = '已启用 18 寸 AA18250 开源社区映射（含右侧小键盘共 103 键 + 机身 44 颗灯：尾灯 0-30、外星人头 32、风扇 33-34、触控板 35-44）。';
-      hint18.parentNode.insertBefore(note18, hint18.nextSibling);
-      var np = document.createElement('div');
-      np.id = 'aa18NumpadBox';
-      np.style.cssText = 'margin-top:6px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:11px;color:var(--ink-2)';
-      np.innerHTML = '<span style="margin-right:4px;opacity:.8">18 寸小键盘区：</span>' + AA18_NUMPAD.map(function(p){
-        return '<button type="button" class="np-key" data-lid="'+p[0]+'" title="灯号 #'+p[0]+'" style="padding:2px 6px;border-radius:4px;border:1px solid rgba(110,220,240,.28);background:rgba(8,18,32,.75);color:#e6f2ff;font-size:11px;cursor:pointer">'+p[1]+'</button>';
-      }).join('');
-      np.addEventListener('click', function(ev){
-        var btn = ev.target && ev.target.closest ? ev.target.closest('.np-key') : null;
-        if(!btn) return;
-        var lid = parseInt(btn.getAttribute('data-lid'), 10);
-        if(typeof onKeyCapClick === 'function'){ if(typeof perKeyMode !== 'undefined' && !perKeyMode){ perKeyMode = true; var kbBtn = $('kbPerKey'); if(kbBtn) kbBtn.classList.add('on'); } onKeyCapClick({ lightId: lid }); }
-      });
-      note18.parentNode.insertBefore(np, note18.nextSibling);
-    }
-  }
-  if(h.has_chassis === false){
-    document.body.classList.add('kbd-only');
-    for(var i=ZONES.length-1;i>=0;i--){ if(CHASSIS_ZONES.indexOf(ZONES[i][0])>=0) ZONES.splice(i,1); }
-    ZONES.forEach(function(z){
-      if(z[0]==='all'){ z[1] = '键盘全部'; z[2] = h.keyboard_leds || 88; }
-      if(z[0]==='keyboard_all'){ z[2] = h.keyboard_leds || 88; }
-    });
-    var shelf = document.getElementById('chassisShelf'); if(shelf) shelf.style.display = 'none';
-    var intakeEl = document.getElementById('intakeDeck'); if(intakeEl) intakeEl.style.display = 'none';
-    var hingeEl = document.getElementById('hingeBar'); if(hingeEl) hingeEl.style.display = 'none';
-    setStageView('top');
-    syncStageViewControls();
-    var tp = document.getElementById('touchpadGroup'); if(tp) tp.style.display = 'none';
-    document.querySelectorAll('#rigSvg .zone-hit').forEach(function(g){
-      if(CHASSIS_ZONES.indexOf(g.getAttribute('data-zone'))>=0) g.style.display = 'none';
-    });
-    if(CHASSIS_ZONES.indexOf(selected)>=0) selectZone('keyboard_all');
-    renderZoneList();
-    var lab = $('zoneCountLabel');
-    if(lab) lab.textContent = ZONES.length + ' 分区 · ' + (h.keyboard_leds || 88) + ' 键灯';
-    var hint = $('stageHint');
-    if(hint && !document.getElementById('kbdOnlyNote')){
-      var note = document.createElement('div');
-      note.id = 'kbdOnlyNote';
-      note.className = 'stage-hint';
-      note.style.marginTop = '4px';
-      note.textContent = '当前机型仅配备单键背光键盘，机身灯区（尾灯、风扇灯、外星人头、触控板）已自动隐藏。空格键无灯珠；底排右 Alt 与右 Ctrl 之间的 ⊞ 位置为 WinLock；Backspace、Caps、左 Shift、左 Win 为双灯珠同步点亮。';
-      hint.parentNode.insertBefore(note, hint.nextSibling);
-    }
-    if(typeof keyNodes !== 'undefined'){
-      keyNodes.forEach(function(k){
-        if(k.lightId === 109 && k.legend && !k.isStrokeIcon){ k.legend.textContent = 'WINLK'; k.legend.setAttribute('font-size', '7.2'); }
-      });
-    }
-  }
+  if(hwInfo && ['device_profile','device_label','has_chassis','has_touchpad','keyboard_leds','chassis_leds','rear_bar_leds','led_count','kbd_dev','chassis_dev'].every(function(k){return hwInfo[k]===h[k];})) return;
+  hwInfo=h;
+  var onlyKeys=h.has_chassis===false;
+  document.body.classList.toggle('kbd-only',onlyKeys);
+  ZONES=zonesForHardware(h);
+  buildRig();
+  var svg=$('rigSvg');
+  svg.setAttribute('viewBox',onlyKeys ? '76 224 768 266' : '0 0 920 676');
+  svg.setAttribute('aria-label',(h.device_label || h.device_profile)+' 交互灯效示意图');
+  if(h.has_touchpad===false) $('touchpadGroup').style.display='none';
+  if(onlyKeys) svg.querySelectorAll('.zone-hit,[data-zone="power"]').forEach(function(g){g.style.display='none';});
+  $('zoneCountLabel').textContent=ZONES.length+' 分区 · '+(onlyKeys ? h.keyboard_leds : h.led_count)+' LED';
+  var badge=$('hwBadge');
+  badge.querySelector('.hw-name').textContent=h.device_label || h.device_profile;
+  badge.classList.add('ok');
+  badge.title=(h.device_label || h.device_profile)+' · 键盘 #'+h.kbd_dev+(onlyKeys ? '' : ' / 机身 #'+h.chassis_dev);
+  setStageView('top');
+  syncStageViewControls();
+  selectZone(ZONES.some(function(z){return z[0]===selected;}) ? selected : 'keyboard_all');
+  renderZoneList();
+  renderRig();
+  renderHomeShortcuts();
 }
-async function loadHardwareProfile(){
-  if(offline) return;
-  try{
-    var r = await fetch('/api/status');
-    var j = await r.json();
-    if(j && j.hardware) applyHardwareProfile(j.hardware); if(j && j.frame && j.frame.keys) syncAA18NumpadColors(j.frame.keys);
-  }catch(e){}
-}
+
 
 
 // ---------- 技能位 ----------
@@ -4046,6 +4152,7 @@ async function init(){
 
   $('inspPicker').addEventListener('input', function(e){
     setInspectorColor(e.target.value);
+    if(perKeyMode) return;
     zoneColors[selected] = e.target.value.toUpperCase();
     auroraMode = false;
     if(offline){ modelSet(demoModel, selected, e.target.value); renderRig(); }
@@ -4068,8 +4175,8 @@ async function init(){
     cfg = await cRes.json();
     // If live server has no lit colors yet, keep default AW30 aurora showcase visually subtle until user paints
     var hasLit = s.frame && (lum(s.frame.head)>10 || lum(s.frame.rear_bar)>10 || lum(s.frame.touchpad)>10);
-    auroraMode = !hasLit;
-    if(hasLit) syncZoneColorsFromFrame(s.frame);
+    auroraMode = !hasLit && s.mode !== 'shortcuts';
+    if(!auroraMode) syncZoneColorsFromFrame(s.frame);
     else {
       demoModel = newModel();
       modelApplyMap(demoModel, DEMO_CFG.presets['极光漫游'].zones);
@@ -4079,10 +4186,10 @@ async function init(){
     renderZoneList();
     selectZone('touchpad');
     renderStatus();
-    loadDeviceProfile();
-    loadHardwareProfile();
+    if(s.hardware) applyHardwareProfile(s.hardware); else loadDeviceProfile();
     loadKeyboardPresets();
     loadSkillSlots();
+    scLoad();
     setInterval(refresh, 1500);
   }catch(e){
     enterOffline();
@@ -4093,9 +4200,65 @@ async function init(){
 var scData = null;
 var scLayerView = null; // 页面上正在查看的图层（null = 跟随键盘实际状态）
 var scTimer = null;
+var scBusy = false, scLoading = false, scNames = true, scRevision = 0;
+function toggleShortcutNames(){
+  scNames = !scNames;
+  renderHomeShortcuts();
+}
+function shortAction(label, capacity){
+  var name = String(label || '').trim();
+  if(name.length > capacity) name = name.split(/[（(／/]/)[0].trim().replace(/工具$|模式$/,'');
+  return name.length <= capacity ? name : name.slice(0,capacity-1)+'…';
+}
+function renderHomeShortcuts(){
+  var active = studioStatus && studioStatus.mode==='shortcuts';
+  var info = active && studioStatus.modeInfo || {};
+  var id = info.app || '';
+  var layer = info.layer || info.modifiers || 'single';
+  var matches = scData && scData.currentApp===id;
+  var layout = matches && scData.layers && scData.layers[layer];
+  var items = {};
+  ((layout && layout.legend) || []).forEach(function(e){
+    if(e.lit!==false && e.label) (e.ids || []).forEach(function(n){ items[n]=e; });
+  });
+  keyNodes.forEach(function(k){
+    var e = items[k.lightId];
+    var text = e && scNames && !k.isStrokeIcon ? shortAction(e.label,k.capacity) : '';
+    k.description = e ? (e.display || e.key)+' · '+e.label : '';
+    if(k.action.textContent !== text) k.action.textContent = text;
+    if(k.legend && !k.isStrokeIcon) k.legend.setAttribute('dy',text ? '-5.5' : '0');
+  });
+  ['homeShortcut','detailShortcut'].forEach(function(key){
+    var select = $(key);
+    select.disabled = offline || scBusy || !scData || !scData.apps || !scData.apps.length;
+    if(!scBusy && select.value !== id) select.value=id;
+  });
+  $('homeLayer').textContent = scBusy ? '正在切换…' : offline ? '离线预览' :
+    id ? scLayerName(layer) : '按功能分色';
+  ['homeNames','homeReapply','homeStop'].forEach(function(key){
+    $(key).hidden = !id;
+    $(key).disabled = scBusy;
+  });
+  $('homeNames').textContent = scNames ? '隐藏功能名' : '显示功能名';
+  $('homeNames').setAttribute('aria-pressed',String(scNames));
+}
+async function scChoose(id){
+  if(scBusy || offline) return;
+  scBusy = true; scRevision++;
+  renderHomeShortcuts();
+  try{
+    if(id) { await scApply(id); if(studioStatus.mode==='shortcuts') setStageView('top'); }
+    else await scStop();
+  }finally{ scBusy=false; renderHomeShortcuts(); }
+}
 function scEsc(t){ return String(t==null?'':t).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 async function scLoad(){
-  var j = await api('/api/shortcuts');
+  if(scLoading || scBusy || offline) return;
+  var rev = scRevision;
+  scLoading = true;
+  var j;
+  try { j = await api('/api/shortcuts'); } finally { scLoading = false; }
+  if(rev!==scRevision) return;
   if(!j || j.ok===false){ var st=$('scStatus'); if(st) st.textContent = (j && j.error) ? ('快捷键文件：' + j.error) : '读不到快捷键列表'; if(j && j.apps) scData=j; scRenderApps(); return; }
   scData = j;
   scRenderApps();
@@ -4105,10 +4268,11 @@ async function scLoad(){
 async function scPoll(){
   var t6 = $('t6');
   if(!t6 || !t6.classList.contains('on')){ return; }
-  if(offline) return;
+  if(offline || scBusy || scLoading) return;
+  var rev = scRevision;
   try{
     var r = await fetch('/api/shortcuts'); var j = await r.json();
-    if(!j || !j.ok) return;
+    if(rev!==scRevision || !j || !j.ok) return;
     var changed = !scData || scData.currentApp !== j.currentApp || scData.active !== j.active || scData.modifiers !== j.modifiers;
     scData = j;
     if(changed){ scRenderApps(); if(scLayerView===null) scRenderLegend(); else scRenderStatus(); }
@@ -4117,26 +4281,39 @@ async function scPoll(){
   }catch(e){}
 }
 function scRenderApps(){
-  var box = $('scApps'); if(!box) return;
-  if(!scData || !scData.apps || !scData.apps.length){ box.innerHTML = '<span class="side-note">没有可用的软件快捷键，可点「导入快捷键文件」。</span>'; return; }
-  box.innerHTML = scData.apps.map(function(a){
-    var on = scData.active && scData.currentApp === a.id;
-    return '<button type="button" class="btn-pill' + (on?' primary':'') + '" data-scapp="' + scEsc(a.id) + '" onclick="scApply(\'' + scEsc(a.id) + '\')" title="' + scEsc(a.variant||'') + '">' +
-      scEsc(a.name) + '<span style="opacity:.65;margin-left:6px;font-size:11px">单键 ' + a.singleCount + ' · 组合 ' + a.comboCount + '</span></button>';
-  }).join('');
+  var apps = scData && scData.apps || [];
+  ['homeShortcut','detailShortcut'].forEach(function(key){
+    var select = $(key);
+    select.replaceChildren(new Option(apps.length ? '选择游戏或软件 · '+apps.length+' 套' : '暂无预设',''));
+    var categories=new Map();
+    apps.forEach(function(a){
+      var name=a.category || '其他预设';
+      if(!categories.has(name)) categories.set(name,[]);
+      categories.get(name).push(a);
+    });
+    categories.forEach(function(list,name){
+      var group=document.createElement('optgroup');
+      group.label=name+' · '+list.length;
+      list.forEach(function(a){group.appendChild(new Option(a.name,a.id));});
+      select.appendChild(group);
+    });
+  });
+  renderHomeShortcuts();
 }
 async function scApply(id){
   var j = await api('/api/shortcuts', {action:'apply', id:id});
   if(!j || j.ok===false) return;
   scData = j; scLayerView = null;
+  auroraMode = false;
   scRenderApps(); scRenderLegend();
+  await refresh();
   var a = (j.apps||[]).filter(function(x){ return x.id===id; })[0];
   toast('已切换到「' + (a?a.name:id) + '」快捷键灯效，按住 Ctrl / Shift / Alt 看组合键');
   if(!scTimer) scTimer = setInterval(scPoll, 400);
 }
 async function scStop(){
   var j = await api('/api/shortcuts', {action:'stop'});
-  if(j && j.ok){ scData = j; scRenderApps(); scRenderStatus(); toast('已退出快捷键灯效'); }
+  if(j && j.ok){ scData = j; scRenderApps(); scRenderStatus(); await refresh(); toast('已退出快捷键灯效'); }
 }
 async function scReload(){
   var j = await api('/api/shortcuts', {action:'reload'});
@@ -4162,10 +4339,13 @@ function scRenderStatus(){
   var st = $('scStatus'); if(!st || !scData) return;
   var a = (scData.apps||[]).filter(function(x){ return x.id===scData.currentApp; })[0];
   if(!scData.currentApp || !a){ st.textContent = '还没有选择软件。'; }
-  else if(!scData.active){ st.textContent = '当前不在快捷键灯效（已被其它模式或熄灯接管）。上次选择：「' + a.name + '」，点上面的软件可重新点亮。'; }
+  else if(!scData.active){ st.textContent = '当前不在快捷键灯效（已被其它模式或熄灯接管）。上次选择：「' + a.name + '」，在上方选择预设可重新点亮。'; }
   else {
     var m = scData.modifiers ? ('按住 ' + scLayerName(scData.modifiers) + ' → 显示组合键') : '未按修饰键 → 显示单按键快捷键';
     st.textContent = '键盘当前：「' + a.name + '」 · ' + m + (scData.modifierReader===false ? ' · 修饰键读取不可用' : '');
+    if(studioStatus && studioStatus.shortcutsKeyboardOnly){
+      st.textContent += '。如果其它软件切换了灯色，可以在首页点「重新应用」。';
+    }
   }
   var src = $('scSource');
   if(src) src.textContent = a ? ((a.variant ? a.variant + ' · ' : '') + (a.source ? '来源：' + a.source : '') + (a.note ? ' · ' + a.note : '')) : '';
@@ -4187,7 +4367,7 @@ function scRenderLegend(){
   var L = layers[view];
   var a = (scData.apps||[]).filter(function(x){ return x.id===scData.currentApp; })[0];
   if($('scLegendTitle')) $('scLegendTitle').textContent = a ? ('颜色图例 · ' + a.name + ' · ' + scLayerName(view)) : '颜色图例';
-  if($('scLegendSub')) $('scLegendSub').textContent = !a ? '选择软件后显示键名、功能和颜色' : (view==='single' ? '默认显示单按键快捷键，按功能分色' : ('按住 ' + scLayerName(view) + ' 时亮起的组合键；修饰键本身用标识色'));
+  if($('scLegendSub')) $('scLegendSub').textContent = a && a.keepSingle && view!=='single' ? '按住修饰键时保留基础键位，有组合键时优先显示组合功能' : !a ? '选择软件后显示键名、功能和颜色' : (view==='single' ? '默认显示单按键快捷键，按功能分色' : ('按住 ' + scLayerName(view) + ' 时亮起的组合键；修饰键本身用标识色'));
   if(!L){ if(lg) lg.innerHTML=''; if(gp) gp.innerHTML=''; if(ms) ms.textContent=''; return; }
   var used = {};
   (L.legend||[]).forEach(function(e){ used[e.group] = true; });
@@ -4210,7 +4390,6 @@ function scRenderLegend(){
 }
 function scShowLayer(n){ scLayerView = n; scRenderLegend(); }
 
-init();
 
 // ---------- 血条联动键盘底色 ----------
 var hpBar = {enabled:false, x1:0, y1:0, x2:0, y2:0, full_rgb:[220,220,220], healthy_color:'#00A838', mid_color:'#5C2A08', low_color:'#A80E1C', low_threshold:30, mid_threshold:60, sync_rear:true, death_white:true};
@@ -4991,6 +5170,7 @@ function adApplyHash(){
 }
 window.addEventListener('hashchange', adApplyHash);
 if(document.readyState === 'complete') setTimeout(adApplyHash, 60); else window.addEventListener('load', function(){ setTimeout(adApplyHash, 60); });
+init();
 </script>
 </body>
 </html>
